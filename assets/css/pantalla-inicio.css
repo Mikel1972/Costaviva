@@ -4,7 +4,7 @@
    Mientras la app comprueba la sesión (#comprobandoAcceso) salía una
    pantalla crema casi vacía con "Comprobando acceso…" y los enlaces azules
    del navegador. Ahora: foto a pantalla completa, degradado de --mar para el
-   contraste, la marca en estilo Amanecer y un indicador discreto. En
+   contraste, la marca (logo blanco y cobalto) y un indicador discreto. En
    index.html el texto y los enlaces para los buscadores siguen en el DOM
    (abajo, en claro sobre la foto): no quitarlos.
    Foto (2026-11-19, elegida por Mikel): pescador en la orilla con el mar en
@@ -13,7 +13,7 @@
    scripts/inicio/generar-pantallas-inicio.mjs. La marca va ARRIBA, sobre el
    cielo, y el texto abajo, para no tapar al pescador. Cada página carga
    esta hoja después de costaviva.css (usa sus tokens).
-   Los rgba(11, 30, 63, x) son --mar con transparencia, como en costaviva.css.
+   Los rgba(9, 26, 102, x) son --mar con transparencia, como en costaviva.css.
    ========================================================================= */
 .pantalla-inicio {
   position: fixed; inset: 0; z-index: 9999; overflow: hidden;
@@ -30,14 +30,14 @@
 .pantalla-inicio::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg,
-    rgba(11, 30, 63, 0.7) 0%, rgba(11, 30, 63, 0.35) 22%, rgba(11, 30, 63, 0) 34%,
-    rgba(11, 30, 63, 0) 70%, rgba(11, 30, 63, 0.85) 84%, rgba(11, 30, 63, 0.96) 100%);
+    rgba(9, 26, 102, 0.7) 0%, rgba(9, 26, 102, 0.35) 22%, rgba(9, 26, 102, 0) 34%,
+    rgba(9, 26, 102, 0) 70%, rgba(9, 26, 102, 0.85) 84%, rgba(9, 26, 102, 0.96) 100%);
 }
 .pantalla-inicio__marca { margin-top: max(4vh, 16px); }
 .pantalla-inicio > :not(picture) { position: relative; z-index: 1; max-width: 460px; }
 
 .pantalla-inicio__marca { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.pantalla-inicio__marca .marca-logo { width: 64px; height: 64px; filter: drop-shadow(0 4px 14px rgba(11, 30, 63, 0.5)); }
+.pantalla-inicio__marca .marca-logo { width: 64px; height: 64px; filter: drop-shadow(0 4px 14px rgba(9, 26, 102, 0.5)); }
 .pantalla-inicio__nombre { margin: 0; font-size: 34px; letter-spacing: 1px; line-height: 1.1; }
 .pantalla-inicio__frase { margin: 0; font-size: 16px; font-weight: 600; color: var(--blanco); }
 .pantalla-inicio__estado {
@@ -62,7 +62,7 @@
 .pantalla-inicio__seo a {
   display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 16px;
   color: var(--blanco); text-decoration: none; font-weight: 600;
-  border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(11, 30, 63, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(9, 26, 102, 0.35);
 }
 .pantalla-inicio__seo a:hover, .pantalla-inicio__seo a:focus-visible { border-color: var(--naranja); }
 
@@ -76,7 +76,7 @@
 @media (max-height: 500px) {
   .pantalla-inicio { gap: 12px; padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
   .pantalla-inicio::after {
-    background: linear-gradient(180deg, rgba(11, 30, 63, 0.5) 0%, rgba(11, 30, 63, 0.78) 35%, rgba(11, 30, 63, 0.95) 75%);
+    background: linear-gradient(180deg, rgba(9, 26, 102, 0.5) 0%, rgba(9, 26, 102, 0.78) 35%, rgba(9, 26, 102, 0.95) 75%);
   }
   .pantalla-inicio__marca { gap: 6px; }
   .pantalla-inicio__marca .marca-logo { width: 40px; height: 40px; }

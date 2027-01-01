@@ -17,6 +17,7 @@
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { pathToFileURL } from "node:url";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 export const MIN_USUARIOS = 2;
 const DIA = 24 * 3600e3;
@@ -135,9 +136,9 @@ async function leerTodo(tabla, select) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const filas = [];
   for (let desde = 0; ; desde += 1000) {
-    const r = await fetch(`${url}/rest/v1/${tabla}?select=${select}&order=creado_en.asc`, {
+    const r = await fetchConTiempo(`${url}/rest/v1/${tabla}?select=${select}&order=creado_en.asc`, {
       headers: { apikey: key, Authorization: `Bearer ${key}`, Range: `${desde}-${desde + 999}` },
-    });
+    }, TIEMPO.lote);
     if (!r.ok) throw new Error(`${tabla}: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
     const pagina = await r.json();
     filas.push(...pagina);

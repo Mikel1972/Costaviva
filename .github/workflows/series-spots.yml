@@ -1,0 +1,82 @@
+name: Series históricas por spot (sin IA)
+
+# Mikel (2026-12-04): «series históricas continuas de todo el año, y de años
+# anteriores si se puede». Cada noche, sin IA: los últimos 3 días de cada spot
+# público desde las fuentes libres de uso comercial (functions/_lib/fuentes.js:
+# Copernicus Marine, MET Norway, ERA5), la turbidez de las cámaras, la capa
+# 〰 Frentes de ayer y la instantánea de caudales de los ríos. Nunca
+# Open-Meteo (2026-12-14): el antiguo relleno hacia atrás desde 2022 solo
+# existía con Open-Meteo y se quitó.
+# Todo va a Supabase Storage, bucket público fuentes-gratuitas, carpeta
+# series/ (un JSON comprimido por spot y mes; nada de usuarios). Detalle,
+# tamaño y cuota: CLAUDE.md, «Series históricas por spot».
+#
+# A mano: modo `capas-historicas` vuelca una vez la turbidez y los frentes que
+# ya teníamos guardados.
+#
+# Hora (trampa 15 de comun: un `schedule:` diario de GitHub puede salir horas
+# tarde o saltarse días): la lanza pg_cron a las 01:03 UTC (02:03 en invierno,
+# 03:03 en verano en Madrid) con
+# 20261204230000_programador_series_matriz.sql (pendiente del sí de Mikel),
+# antes de matriz-momentos.yml (03:03 UTC), que lee estas series. El
+# `schedule:` de las 03:37 UTC queda de respaldo, como en flota-ais.yml: si
+# pg_cron ya la lanzó hoy, no se repite.
+
+on:
+  schedule:
+    - cron: "37 3 * * *" # respaldo: 03:37 UTC (lo normal es pg_cron a las 01:03; trampa 15)
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "al-dia (lo normal) o capas-historicas"
+        type: choice
+        default: todo
+        options: [todo, al-dia, capas-historicas]
+
+permissions:
+  contents: read
+  actions: read # ¿ya la lanzó pg_cron hoy? (respaldo)
+
+concurrency:
+  group: series-spots
+  cancel-in-progress: false
+
+jobs:
+  series:
+    # Interruptor de pausa (comun pruebas-y-alertas.md P8). Solo en main.
+    if: ${{ vars.AUTOMATION_PAUSED != 'true' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      MODO: ${{ inputs.modo || 'todo' }}
+    steps:
+      - name: ¿Ya corrió hoy? (solo el respaldo del schedule)
+        id: ya
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          desde=$(date -u +%Y-%m-%dT00:00:00Z)
+          n=$(curl -sfS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/series-spots.yml/runs?event=workflow_dispatch&created=%3E%3D$desde&per_page=5" \
+            | jq '[.workflow_runs[] | select(.conclusion != "failure" and .conclusion != "cancelled")] | length' || echo 0)
+          if [ "${n:-0}" -gt 0 ]; then
+            echo "pg_cron ya la lanzó hoy (UTC): el respaldo no la repite."
+            echo "saltar=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.ya.outputs.saltar != 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.ya.outputs.saltar != 'true'
+        with:
+          node-version: "20"
+
+      - name: Al día (últimos 3 días, turbidez, frentes y caudales)
+        if: ${{ steps.ya.outputs.saltar != 'true' && (env.MODO == 'todo' || env.MODO == 'al-dia') }}
+        run: node scripts/series/actualizar.mjs --al-dia
+
+      - name: Turbidez y frentes ya guardados (una vez)
+        if: ${{ steps.ya.outputs.saltar != 'true' && env.MODO == 'capas-historicas' }}
+        run: node scripts/series/actualizar.mjs --capas-historicas

@@ -66,8 +66,17 @@ const flecha = (a, b) => `${a} → ${b}`;
 // después (desde el día siguiente al cambio hasta ayer: solo días completos;
 // el día del cambio va a medias y el de hoy aún no ha terminado), en media
 // por día. Devuelve la fila de la tabla de efectividad.
+export function nombreMedida(m) {
+  if (m.nombre) return m.nombre;
+  const t = String(m.titulo || m.id || "").split(/(?<=[.:;])\s|\s\(/)[0].trim();
+  return t.length > 70 ? `${t.slice(0, 69).replace(/\s+\S*$/, "")}…` : t;
+}
+
 export function filaMedida(m, antes, despues, diasDespues) {
-  const cambio = `${m.titulo}${m.pr?.length ? ` (PR ${m.pr.join(", ")})` : ""}`;
+  // 2026-12-31 (Mikel: «ponle nombre corto»): el título entero estiraba la
+  // tabla del email en el móvil. `nombre` si la medida lo tiene; si no, el
+  // título recortado a la primera frase y como mucho 70 caracteres.
+  const cambio = `${nombreMedida(m)}${m.pr?.length ? ` (PR ${m.pr.join(", ")})` : ""}`;
   if (!(diasDespues > 0)) return [cambio, fechaCorta(m.fecha), "0", "–", "–", "–", "–", "⏳ esperando días completos"];
   const iA = antes.impresiones / 7, iD = despues.impresiones / diasDespues;
   const cA = antes.clics / 7, cD = despues.clics / diasDespues;
@@ -99,7 +108,10 @@ export function tablaDias(filas, hoy) {
 
 // Nuestro contador (visitas_publicas: dia, pagina, fuente, campana, visitas).
 const REDES = new Set(["facebook", "instagram", "x", "whatsapp", "telegram"]);
-export function tablaVisitas(filas, hoy) {
+export function tablaVisitas(filasTodas, hoy) {
+  // Los pasos del embudo (paso_cta, paso_alta, paso_alta_ok) van en la misma
+  // tabla pero no son visitas (2026-12-02): fuera del total.
+  const filas = (filasTodas || []).filter((f) => !String(f.pagina || "").startsWith("paso_"));
   const ayer = sumarDias(hoy, -1);
   const semanaAntes = sumarDias(ayer, -7);
   const de = (dia, cond = () => true) => (filas || []).filter((f) => f.dia === dia && cond(f)).reduce((n, f) => n + (f.visitas || 0), 0);

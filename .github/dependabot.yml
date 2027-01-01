@@ -1,0 +1,56 @@
+# Dependabot: actualizaciones de versión (gratis, sin IA). comun,
+# estandares/seguridad.md, «Ampliaciones previstas» 4 (2026-12-01).
+# Poco ruido (regla de coste de Mikel): una vez por semana, como mucho 3 PR
+# abiertas por ecosistema y las actualizaciones agrupadas en una sola PR.
+# Las de seguridad (alertas) son aparte: se activan en Settings del repo.
+# Sin etiquetas (labels: []), para que Dependabot no cree ninguna.
+version: 2
+updates:
+  # Acciones de .github/workflows: todas (también las versiones mayores) en
+  # una sola PR semanal. Las que van por tag (@v4) o por SHA con comentario
+  # (# v4.0.0) se actualizan igual. Las reutilizables de comun@main no.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: tuesday
+      time: "19:07"
+      timezone: Europe/Madrid
+    open-pull-requests-limit: 3
+    labels: []
+    commit-message:
+      prefix: Dependencias
+    groups:
+      acciones:
+        patterns: ["*"]
+
+  # npm: las menores y parches juntas en una PR; una mayor va en la suya.
+  # cooldown: no proponer una versión hasta 7 días después de publicada.
+  - package-ecosystem: npm
+    # Los scripts de los robots (fuera del deploy de Pages), cada uno con su
+    # package-lock.json. scripts/fuentes (pip) no se incluye.
+    directories:
+      - /scripts/camaras
+      - /scripts/marketing
+      - /scripts/seo
+      - /scripts/turbidez
+    schedule:
+      interval: weekly
+      day: tuesday
+      time: "19:07"
+      timezone: Europe/Madrid
+    open-pull-requests-limit: 3
+    labels: []
+    commit-message:
+      prefix: Dependencias
+    cooldown:
+      default-days: 7
+    groups:
+      npm-menores:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      # Fijado a mano a 1.56.1 igual que en navegador.yml, capturas-gfw.yml y
+      # los robots de Instagram (y su runs-on: ubuntu-24.04): se sube a la vez
+      # en todos, no desde aquí.
+      - dependency-name: playwright

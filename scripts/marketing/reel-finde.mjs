@@ -107,7 +107,7 @@ async function main() {
       sub: x.marea,
     })),
     lema: LEMA,
-    credito: `${clip.credito} · Datos: Open-Meteo (CC BY 4.0) · Índice de Costaviva`,
+    credito: `${clip.credito} · Datos: MET Norway (CC BY 4.0) · E.U. Copernicus Marine Service · Índice de Costaviva`,
   };
   const rutaRelativa = `assets/marketing/reels/${fecha}-finde-${region}.mp4`;
   await montarVideo({ datos, clip, rutaRelativa });
@@ -122,7 +122,7 @@ async function main() {
     `🔗 El índice de tu spot hora a hora, mareas, olas y cámaras, 14 días gratis y sin tarjeta: ${MARCA_ENLACE}`,
     "",
     "El índice es una orientación con reglas públicas, no una garantía. Antes de salir, mira el estado del mar.",
-    `${clip.credito} · Datos: Open-Meteo (CC BY 4.0)`,
+    `${clip.credito} · Datos: MET Norway (CC BY 4.0) · E.U. Copernicus Marine Service`,
     "",
     `#pesca #pescafindesemana ${hashtagsDe(SPOTS.find((s) => s.slug === top[0].slug).lat, SPOTS.find((s) => s.slug === top[0].slug).lon).split(" ")[0] || ""} #surfcasting #costaviva`.replace(/\s+/g, " ").trim(),
   ].join("\n");

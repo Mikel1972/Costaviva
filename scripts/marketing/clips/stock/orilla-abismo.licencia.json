@@ -1,0 +1,14 @@
+{
+  "reel": "2026-12-31-orilla-abismo.mp4 (assets/marketing/reels/datos)",
+  "datos": [
+    {"que": "Isóbatas cerca de la orilla", "fuente": "Batimetría de la Plataforma Continental, MAPA, 1:50.000", "licencia": "CC BY 4.0"},
+    {"que": "Profundidades mar adentro (talud, cañón de Capbreton)", "fuente": "EMODnet Bathymetry Consortium, DTM 2024", "licencia": "CC BY 4.0"},
+    {"que": "Foto aérea", "fuente": "PNOA © Instituto Geográfico Nacional", "licencia": "CC BY 4.0"},
+    {"que": "Relieve de tierra", "fuente": "Copernicus DEM GLO-30 (© DLR y © Airbus, Copernicus UE/ESA)", "licencia": "Licencia Copernicus DEM, con atribución"},
+    {"que": "Tipo de fondo", "fuente": "EMODnet Seabed Habitats, EUSeaMap 2025", "licencia": "CC BY 4.0"},
+    {"que": "Puntos de costa", "fuente": "© OpenStreetMap contributors", "licencia": "ODbL"}
+  ],
+  "nota": "Relieve exagerado (×6 cerca de la orilla, ×3 en el golfo). Estimación orientativa; no sirve para navegar.",
+  "musica": {"tema": "Sports Rock", "autor": "Ahjay Stelino", "origen": "https://assets.mixkit.co/music/78/78.mp3", "licencia": "Mixkit Stock Music Free License"},
+  "fecha": "2026-12-31"
+}

@@ -10,7 +10,6 @@ import * as VA from "../../../assets/js/ventana-actividad.js";
 import { contextoFondo } from "../../../assets/js/capa-tipo-fondo.js";
 import { coeficienteDesdeParametros } from "../oleaje-costero.js";
 import { factorCamara, horasEntreLocales } from "../oleaje-camaras.js";
-import { factorOleaje } from "../../prevision.js";
 import { RIOS_SPOT } from "./datos.js";
 import { isoLocal, paramZona, zonaDeSpot } from "../../../assets/js/regiones.js";
 
@@ -24,7 +23,7 @@ export function consultasMeteo(spot) {
   };
 }
 
-// Serie horaria como datosHorariosSpot de index.html: factor de Gipuzkoa,
+// Serie horaria como datosHorariosSpot de index.html: ola del modelo,
 // abrigo del spot (zonaOleaje.parametros de /prevision) y corrección por
 // cámara (oleajeCamara de /prevision).
 export function serieHorariaSpot(spotPrev, marino, tiempo) {
@@ -38,7 +37,6 @@ export function serieHorariaSpot(spotPrev, marino, tiempo) {
       presion: tiempo.hourly.pressure_msl?.[i] ?? null, lluvia: tiempo.hourly.precipitation?.[i] ?? null,
     };
   });
-  const factor = factorOleaje(spotPrev.lat, spotPrev.lon);
   const mar = {};
   (marino?.hourly?.time || []).forEach((t, i) => {
     const ola = marino.hourly.wave_height?.[i];
@@ -46,7 +44,7 @@ export function serieHorariaSpot(spotPrev, marino, tiempo) {
     const fCam = cam ? factorCamara(cam.cociente, horasEntreLocales(horaCam, t), cam.peso) : 1;
     mar[t] = {
       nivelMar: marino.hourly.sea_level_height_msl?.[i] ?? null,
-      ola: ola === null || ola === undefined ? null : ola * factor * coef * fCam,
+      ola: ola === null || ola === undefined ? null : ola * coef * fCam,
       tempAgua: marino.hourly.sea_surface_temperature?.[i] ?? null,
     };
   });
@@ -59,18 +57,25 @@ export function serieHorariaSpot(spotPrev, marino, tiempo) {
 }
 
 // Índice de pesca desde costa de esta hora, o null (sin datos, sin especie).
-export function indiceDeHoy(especiesDatos, spotPrev, horas, { ahoraISO, tipoFondoEntrada = null, batimetria = null, turbidez = null, caudalRio = null } = {}) {
-  if (!especiesDatos || !horas?.length) return null;
-  const i = horas.findIndex((h) => h.hora.slice(0, 13) === ahoraISO.slice(0, 13));
-  if (i < 0) return null;
+// Contexto del índice desde costa de un spot (el de la ficha de la app).
+// Exportado para mejor-hora.js (la mejor hora del día con la misma cuenta).
+export function contextoIndiceSpot(especiesDatos, spotPrev, { ahoraISO, tipoFondoEntrada = null, batimetria = null, turbidez = null, caudalRio = null } = {}) {
   const rio = RIOS_SPOT[spotPrev.slug] ? { nombre: RIOS_SPOT[spotPrev.slug].rio, distancia_desembocadura_km: null } : null;
-  const contexto = {
+  return {
     lat: spotPrev.lat, lon: spotPrev.lon, modalidad: "costa",
     reglasModalidad: especiesDatos.reglas_por_modalidad, reglasExpertas: especiesDatos.reglas_expertas,
     b0: especiesDatos.indice?.b0_logodds ?? 0,
     fondo: contextoFondo(tipoFondoEntrada, "costa"),
     turbidez, caudalRio, rio, batimetria, horaActual: ahoraISO,
   };
+}
+
+export function indiceDeHoy(especiesDatos, spotPrev, horas, opciones = {}) {
+  const { ahoraISO } = opciones;
+  if (!especiesDatos || !horas?.length) return null;
+  const i = horas.findIndex((h) => h.hora.slice(0, 13) === ahoraISO.slice(0, 13));
+  if (i < 0) return null;
+  const contexto = contextoIndiceSpot(especiesDatos, spotPrev, opciones);
   let ind;
   try {
     ind = VA.indiceSpot(especiesDatos, horas, i, contexto);

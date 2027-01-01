@@ -21,6 +21,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFile
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FUENTE_POR_SPOT, BANDAS_OLA } from "../../functions/_lib/oleaje-camaras.js";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const DIR = join(RAIZ, "datos-robots", "oleaje-camaras");
@@ -49,6 +50,10 @@ export function capturas(prevision, ahora = Date.now()) {
     const f = FUENTE_POR_SPOT[s?.slug];
     const b = s?.bloques?.[0];
     if (!f?.propia || !Array.isArray(b?.altura)) return [];
+    // Techo fuera de calibración (coef-costa.js, 2026-12-23): una estimación
+    // con el coeficiente de mar mediano, no lo que la cámara sabe; no examina
+    // (ni castiga) a la cámara.
+    if (b.orillaTecho === true) return [];
     return [{ fecha, camara: f.camara, spot: s.slug, altura: b.altura, fuente: b.fuenteAltura || "modelo" }];
   });
 }
@@ -117,7 +122,7 @@ async function etiquetasUsuarios(desdeIso) {
   if (!clave) return [];
   const url = `https://imncbmizxkorotpeisic.supabase.co/rest/v1/oleaje_etiquetas?select=origen,banda,spot_slug,observado_en&observado_en=gte.${encodeURIComponent(desdeIso)}&spot_slug=not.is.null&limit=5000`;
   try {
-    const r = await fetch(url, { headers: { apikey: clave, authorization: `Bearer ${clave}` } });
+    const r = await fetchConTiempo(url, { headers: { apikey: clave, authorization: `Bearer ${clave}` } }, TIEMPO.lote);
     return r.ok ? await r.json() : [];
   } catch { return []; }
 }
@@ -128,7 +133,7 @@ async function main() {
   const dia = new Date(ahora).toISOString().slice(0, 10);
   for (const u of URLS) {
     try {
-      const r = await fetch(u, { headers: { "user-agent": "costaviva-robot-examen" } });
+      const r = await fetchConTiempo(u, { headers: { "user-agent": "costaviva-robot-examen" } }, TIEMPO.lote);
       if (!r.ok) { console.log(`::warning::${u}: HTTP ${r.status}`); continue; }
       const filas = capturas(await r.json(), ahora);
       if (filas.length) appendFileSync(join(DIR_MOSTRADO, `${dia}.jsonl`), filas.map((x) => JSON.stringify(x)).join("\n") + "\n");

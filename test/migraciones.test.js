@@ -91,3 +91,12 @@ test("workflows: el check se reevalúa al etiquetar y aplicar exige la migració
   const push = aplicar.indexOf("supabase db push");
   assert.ok(filtro > 0 && push > filtro, "el filtro tiene que ir antes de supabase db push");
 });
+
+test("varias aprobadas separadas por comas: se aplican juntas si son las únicas pendientes", () => {
+  const A = "20261202113700_retencion_datos.sql", B = "20261202120000_errores_navegador.sql", C = "20261203000000_otra.sql";
+  assert.equal(M.decidirAplicar({ migracion: `${A}, ${B}`, enRepo: [A, B], aplicadas: [] }).ok, true);
+  const d = M.decidirAplicar({ migracion: `${A},${B}`, enRepo: [A, B, C], aplicadas: [] });
+  assert.equal(d.ok, false);
+  assert.match(d.mensaje, /20261203000000_otra\.sql/);
+  assert.equal(M.decidirAplicar({ migracion: `${A},no-existe.sql`, enRepo: [A, B], aplicadas: [] }).ok, false);
+});

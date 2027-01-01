@@ -1,9 +1,15 @@
 {
- "generado_en": "2026-11-30T16:10:22.036Z",
- "semana": "2026-W49",
- "nota": "Sesgo del modelo de temperatura del agua: media de (sonda − modelo) en °C por zona y modelo (Open-Meteo de la serie de la salida, capa IBI de Copernicus, boya). Solo grupos de 5 personas distintas o más; los del dueño solo, en admin. Barreras: aprendizaje/config.json → sesgo_temp_agua. Código: scripts/aprendizaje/sesgo-temp-agua.mjs.",
- "medidas": 3,
+ "generado_en": "2026-12-28T13:41:26.474Z",
+ "semana": "2026-W53",
+ "nota": "Sesgo del modelo de temperatura del agua: media de (sonda − modelo) en °C por zona y modelo (serie de la salida —Copernicus; Open-Meteo en las salidas antiguas—, capa IBI de Copernicus, boya). Solo grupos de 5 personas distintas o más; los del dueño solo, en admin. Barreras: aprendizaje/config.json → sesgo_temp_agua. Código: scripts/aprendizaje/sesgo-temp-agua.mjs.",
+ "medidas": 7,
  "grupos": [
+  {
+   "zona": "cantabrico",
+   "modelo": "serie",
+   "oculto": true,
+   "motivo": "solo medidas del dueño: las ve en admin"
+  },
   {
    "zona": "cantabrico",
    "modelo": "open_meteo",

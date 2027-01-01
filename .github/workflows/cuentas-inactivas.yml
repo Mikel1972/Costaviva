@@ -1,0 +1,60 @@
+name: Cuentas inactivas
+
+# 2026-12-02 (CLAUDE.md "Retención de datos", RGPD R9 de comun; decisión de
+# Mikel): aviso a los 24 meses sin entrar, segundo aviso a los 35, borrado a
+# los 36 solo si se enviaron los dos y no ha vuelto. Nunca cuentas con pago
+# vivo. Sin IA. Llama una vez por semana a /cuentas-inactivas, que hace el
+# trabajo (functions/_lib/cuentas-inactivas.js).
+#
+# Por defecto SOLO CUENTA. Para escribir hacen falta las dos llaves:
+#   - aquí, modo "aplicar" (a mano, o la variable de repositorio
+#     CUENTAS_INACTIVAS_MODO=aplicar para la pasada semanal);
+#   - en Cloudflare Pages, CUENTAS_INACTIVAS_ACTIVO=true (y redeploy).
+# Repo público: no se imprime la respuesta (los recuentos van al log de
+# Cloudflare y a la tabla cuentas_inactivas_pasadas).
+#
+# Secret PRESION_CRON_SECRET (mismo valor que CRON_SECRET en Cloudflare
+# Pages), como aviso-mar-bueno.yml.
+
+on:
+  schedule:
+    # Martes 09:47 UTC.
+    - cron: "47 9 * * 2"
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "contar (no escribe nada) o aplicar (envía avisos y borra)"
+        type: choice
+        options: [contar, aplicar]
+        default: contar
+
+concurrency:
+  group: cuentas-inactivas
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  pasada:
+    # Interruptor de pausa (comun pruebas-y-alertas.md P8) y solo desde main.
+    if: ${{ vars.AUTOMATION_PAUSED != 'true' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Llamar a /cuentas-inactivas
+        env:
+          CRON_SECRET: ${{ secrets.PRESION_CRON_SECRET }}
+          MODO: ${{ github.event_name == 'workflow_dispatch' && inputs.modo || vars.CUENTAS_INACTIVAS_MODO || 'contar' }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "::error::Falta el secret PRESION_CRON_SECRET"; exit 1; fi
+          [ "$MODO" = "aplicar" ] || MODO=contar
+          code=$(curl -sS -o /tmp/resp.json -w "%{http_code}" -X POST \
+            -H "X-Cron-Secret: $CRON_SECRET" -H "Content-Type: application/json" \
+            --data "{\"modo\":\"$MODO\"}" \
+            --max-time 300 "https://costaviva.org/cuentas-inactivas")
+          echo "Modo pedido: $MODO · HTTP $code"
+          if grep -q migracion_pendiente /tmp/resp.json; then
+            echo "::warning::La migración 20261202171000_cuentas_inactivas.sql aún no está aplicada: no se ha hecho nada."
+          fi
+          [ "$code" = "200" ]

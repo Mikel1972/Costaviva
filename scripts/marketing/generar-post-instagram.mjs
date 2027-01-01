@@ -180,7 +180,7 @@ async function generarCondiciones(objetivo) {
     `Marea y oleaje de ${nombre}, gratis y sin cuenta: ${paginaMareas(slug)}`,
     "El índice es una orientación con reglas públicas, no una garantía.",
     "",
-    "Datos: Open-Meteo (CC BY 4.0) · Batimetría: EMODnet",
+    "Datos: MET Norway (CC BY 4.0) · E.U. Copernicus Marine Service · Batimetría: EMODnet",
     "",
     [`#pesca #fishing #pescadeportiva #pescadesdecosta #surfcasting #costaviva ${hashtagsRegionales(slug)}`, ...hashtagsDemanda(PALABRAS, `#pesca #fishing #pescadeportiva #pescadesdecosta #surfcasting #costaviva ${hashtagsRegionales(slug)}`, { mes: MES })].join(" "),
   ].join("\n");

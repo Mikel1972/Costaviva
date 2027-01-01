@@ -15,6 +15,7 @@
 
 // URL y clave publicable de Supabase: un solo sitio, ../../assets/js/supabase-publica.js.
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../../assets/js/supabase-publica.js";
+import { fetchConTiempo } from "./fetch-con-tiempo.js";
 export { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY };
 
 export function tokenDe(request) {
@@ -28,7 +29,7 @@ export async function requireSesion(request) {
   const token = tokenDe(request);
   if (!token) return { ok: false, status: 401, error: "Falta la sesión." };
   try {
-    const resp = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    const resp = await fetchConTiempo(`${SUPABASE_URL}/auth/v1/user`, {
       headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` },
     });
     if (!resp.ok) return { ok: false, status: 401, error: "La sesión no es válida o ha caducado." };
@@ -45,7 +46,7 @@ export async function requireAdmin(request) {
   const sesion = await requireSesion(request);
   if (!sesion.ok) return sesion;
   try {
-    const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/es_admin`, {
+    const resp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/rpc/es_admin`, {
       method: "POST",
       headers: {
         apikey: SUPABASE_PUBLISHABLE_KEY,

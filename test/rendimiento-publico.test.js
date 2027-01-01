@@ -56,7 +56,7 @@ test("páginas públicas: sin Google Fonts, sin hojas externas ni scripts que bl
 });
 
 test("páginas públicas: precargan las dos letras latin, con crossorigin y antes del <style>", () => {
-  assert.deepEqual(FUENTES_PRECARGA, ["/assets/fonts/Manrope-latin.woff2", "/assets/fonts/Unbounded-latin.woff2"]);
+  assert.deepEqual(FUENTES_PRECARGA, ["/assets/fonts/Atkinson-400-latin.woff2", "/assets/fonts/Fraunces-latin.woff2"]);
   for (const [nombre, html] of paginasPublicas()) {
     for (const f of FUENTES_PRECARGA) {
       const etiqueta = `<link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin>`;
@@ -74,11 +74,11 @@ test("estilos.js al día con costaviva.css + publico.css", () => {
 });
 
 test("letras: ficheros y licencias OFL en assets/fonts, @font-face con swap y sin Google", () => {
-  for (const f of ["Manrope-latin", "Manrope-latin-ext", "Unbounded-latin", "Unbounded-latin-ext"]) {
+  for (const f of ["Atkinson-400-latin", "Atkinson-400-latin-ext", "Atkinson-700-latin", "Atkinson-700-latin-ext", "Atkinson-400i-latin", "Atkinson-400i-latin-ext", "Fraunces-latin", "Fraunces-latin-ext"]) {
     const b = readFileSync(join(RAIZ, "assets/fonts", `${f}.woff2`));
     assert.equal(b.subarray(0, 4).toString("latin1"), "wOF2", `${f}.woff2 no es woff2`);
   }
-  for (const f of ["OFL-Manrope.txt", "OFL-Unbounded.txt"]) assert.match(leer(`assets/fonts/${f}`), /SIL OPEN FONT LICENSE/i, f);
+  for (const f of ["OFL-AtkinsonHyperlegible.txt", "OFL-Fraunces.txt"]) assert.match(leer(`assets/fonts/${f}`), /SIL OPEN FONT LICENSE/i, f);
   for (const hoja of ["assets/css/costaviva.css", "assets/css/publico.css"]) {
     // Las de reserva ("... fallback", solo local()) no bajan nada.
     const reglas = (leer(hoja).match(/@font-face\s*\{[^}]*\}/g) || []).filter((r) => !/fallback"/.test(r));
@@ -91,15 +91,15 @@ test("letras: ficheros y licencias OFL en assets/fonts, @font-face con swap y si
     }
   }
   // Las páginas públicas usan solo sus pesos sueltos (los que pedían a
-  // Google), no los rangos de la app: un 700 en Manrope se sigue viendo a 800.
+  // Google), no los rangos de la app.
   const pesos = (cssEnLinea().match(/font-weight: ?[\d ]+;font-display/g) || []).map((x) => x.match(/[\d ]+(?=;)/)[0].trim());
   assert.deepEqual([...new Set(pesos)].sort(), ["400", "600", "700", "800"]);
   // Letras de reserva con medidas ajustadas (sin CLS al cambiar de letra).
   const css = cssEnLinea();
-  for (const f of ["Manrope fallback", "Unbounded fallback"]) {
+  for (const f of ["Atkinson fallback", "Fraunces fallback"]) {
     assert.match(css, new RegExp(`@font-face\\{font-family: "${f}";[^}]*src: local\\([^}]*size-adjust:`), `${f} sin medidas`);
   }
-  assert.match(css, /--f-texto: "Manrope", "Manrope fallback"/);
+  assert.match(css, /--f-texto: "Atkinson Hyperlegible", "Atkinson fallback"/);
 });
 
 test("app: ninguna página .html pide Google Fonts; index y login precargan las letras", () => {

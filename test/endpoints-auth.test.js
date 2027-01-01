@@ -165,6 +165,30 @@ async function comprobarAislamientoCruzado() {
   }
 }
 
+// «Borrar mi cuenta» y cuentas inactivas (2026-12-02, RGPD R5/R9): sin
+// sesión (o sin X-Cron-Secret) no borran nada. Con la palabra de
+// confirmación en el cuerpo, para que lo único que falte sea la sesión.
+async function comprobarBorrarCuentaSinSesion() {
+  for (const [desc, headers] of [
+    ["sin token", { "Content-Type": "application/json" }],
+    ["token inválido", { "Content-Type": "application/json", Authorization: "Bearer esto-no-es-un-token-valido" }],
+  ]) {
+    const resp = await fetch(`${PRODUCCION_URL}/borrar-cuenta`, { method: "POST", headers, body: JSON.stringify({ confirmacion: "BORRAR" }) });
+    if (resp.status === 401) ok(`/borrar-cuenta: rechaza ${desc} (401)`);
+    else fail(`/borrar-cuenta: NO rechaza ${desc}`, `HTTP ${resp.status}`);
+  }
+}
+
+async function comprobarCuentasInactivasSinSecreto() {
+  const resp = await fetch(`${PRODUCCION_URL}/cuentas-inactivas`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Cron-Secret": "no-es-el-secreto" },
+    body: JSON.stringify({ modo: "aplicar" }),
+  });
+  if (resp.status === 401) ok("/cuentas-inactivas: rechaza sin el secreto (401)");
+  else fail("/cuentas-inactivas: NO rechaza sin el secreto", `HTTP ${resp.status}`);
+}
+
 async function main() {
   console.log(`Objetivo: ${PRODUCCION_URL}\n`);
   console.log("Tablas de usuario en Supabase (sin token, solo anon apikey):");
@@ -174,6 +198,10 @@ async function main() {
   console.log("\nEndpoint /sos-alerta:");
   await comprobarSosAlertaSinToken();
   await comprobarSosAlertaTokenBasura();
+
+  console.log("\nBorrado de cuentas:");
+  await comprobarBorrarCuentaSinSesion();
+  await comprobarCuentasInactivasSinSecreto();
 
   console.log("\nAislamiento entre usuarios (RLS, caso más estricto):");
   await comprobarAislamientoCruzado();

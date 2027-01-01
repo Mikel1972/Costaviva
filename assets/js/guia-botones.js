@@ -81,11 +81,11 @@ export function abrirBotones() {
       .gb-punto.activo { background: #7B2FF7; color: #fff; animation: none; }
       @keyframes gb-latido { 0%, 100% { box-shadow: 0 0 0 3px #7B2FF7, 0 0 0 0 rgba(123,47,247,0.5); } 50% { box-shadow: 0 0 0 3px #7B2FF7, 0 0 0 9px rgba(123,47,247,0); } }
       @media (prefers-reduced-motion: reduce) { .gb-punto { animation: none; } }
-      .gb-globo { z-index: 3; position: fixed; max-width: min(280px, calc(100vw - 20px)); background: #fff; color: #0B1E3F; border-radius: 14px; padding: 12px 14px; pointer-events: none;
+      .gb-globo { z-index: 3; position: fixed; max-width: min(280px, calc(100vw - 20px)); background: #fff; color: #0F2A8F; border-radius: 14px; padding: 12px 14px; pointer-events: none;
         box-shadow: 0 10px 30px rgba(0,0,0,0.3); font: 14px/1.4 var(--f-texto, system-ui); }
       .gb-globo b { display: block; font: 700 15px/1.25 var(--f-titulo, system-ui); margin-bottom: 4px; }
       .gb-barra { z-index: 2; position: fixed; left: 50%; bottom: calc(68px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
-        width: max-content; max-width: calc(100vw - 24px); background: #0B1E3F; color: #fff; border-radius: 999px; padding: 8px 8px 8px 16px; pointer-events: auto;
+        width: max-content; max-width: calc(100vw - 24px); background: #0F2A8F; color: #fff; border-radius: 999px; padding: 8px 8px 8px 16px; pointer-events: auto;
         box-shadow: 0 8px 24px rgba(0,0,0,0.35); font: 600 14px/1.3 var(--f-texto, system-ui); }
       @media (max-width: 720px) { .gb-barra { bottom: calc(124px + env(safe-area-inset-bottom)); font-size: 13px; } }
       .gb-barra button { border: 0; border-radius: 999px; padding: 8px 14px; font: 700 14px/1 var(--f-texto, system-ui); cursor: pointer; }

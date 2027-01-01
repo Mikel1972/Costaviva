@@ -101,3 +101,36 @@ export function cuerpoIssue({ pieza, previa, cuando, caduca, facebookListo, auto
     incrustarPieza(pieza),
   ].join("\n");
 }
+
+// Línea «más datos reales» en todos los textos de reels y posts (2026-12-18,
+// Mikel: «en el de mañana y en los demás pon que para más datos reales, vaya
+// a la página»). Se añade al publicar, para todos los robots y formatos, una
+// sola vez (si el texto ya la trae, no se toca). Va justo DEBAJO DE LA PRIMERA
+// FRASE (2026-12-18, Mikel: «si no, no vienen»): Instagram solo enseña las
+// primeras líneas sin pulsar «más».
+export const LINEA_MAS_DATOS = {
+  es: "📊 Para más datos reales de tu zona (boyas, oleaje, viento y mareas, hora a hora), entra en costaviva.org",
+  en: "📊 For more real data for your spot (buoys, swell, wind and tides, hour by hour), visit costaviva.org/en",
+  pt: "📊 Para mais dados reais da sua zona (boias, ondulação, vento e marés, hora a hora), visite costaviva.org/pt",
+};
+
+export function conMasDatos(texto, idioma = "es") {
+  if (typeof texto !== "string" || !texto.trim()) return texto;
+  // Ya la trae (p. ej. añadida a mano más abajo): se quita para ponerla arriba.
+  texto = texto.split("\n\n").filter((p) => !Object.values(LINEA_MAS_DATOS).includes(p.trim())).join("\n\n");
+  if (texto.includes("📊")) return texto;
+  const linea = LINEA_MAS_DATOS[idioma] || LINEA_MAS_DATOS.es;
+  // Si el texto ya trae una línea antigua de «más datos» (sin 📊 no puede ser),
+  // se coloca tras el primer párrafo (el gancho).
+  const parrafos = texto.split("\n\n");
+  parrafos.splice(Math.min(1, parrafos.length), 0, linea);
+  return parrafos.join("\n\n");
+}
+
+const IDIOMA_CUENTA = { es: "es", nz: "en", pt: "pt" };
+
+export function piezaConMasDatos(pieza, cuenta = "es") {
+  if (!pieza) return pieza;
+  const idioma = IDIOMA_CUENTA[cuenta] || "es";
+  return { ...pieza, captionInstagram: conMasDatos(pieza.captionInstagram, idioma), captionFacebook: conMasDatos(pieza.captionFacebook, idioma) };
+}

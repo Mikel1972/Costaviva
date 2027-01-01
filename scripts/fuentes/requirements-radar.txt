@@ -1,0 +1,4 @@
+# Dependencias de descargar-radar-hf.py (corrientes-radar.yml). Versión fija.
+# netCDF4 trae libnetcdf/HDF5 dentro de la rueda.
+netCDF4==1.7.2
+numpy==2.2.6

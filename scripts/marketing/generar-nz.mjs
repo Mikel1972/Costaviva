@@ -81,7 +81,7 @@ export async function datosCondicionesNZ(objetivo, spotForzado = "") {
     slug, zona, nombre, resumen: r, tarjetas,
     pieza: {
       tipo: "condiciones", idioma: "en", spot: nombre, fecha: fechaLegibleNZ(cuando), modalidad: "from the shore",
-      resumen: r, tarjetas, mapa: null, fuentes: "Weather: Open-Meteo (CC BY 4.0) · Tides: LINZ (CC BY 4.0)",
+      resumen: r, tarjetas, mapa: null, fuentes: "Weather: MET Norway (CC BY 4.0) · E.U. Copernicus Marine Service · Tides: LINZ (CC BY 4.0)",
     },
   };
 }
@@ -106,7 +106,7 @@ export async function postCondicionesNZ(objetivo) {
     `Free tide times for ${nombre}, no account needed: ${mareas}`,
     "The index is a guide built on public rules, not a guarantee. Always check the MPI fishing rules and any rāhui.",
     "",
-    "Data: Open-Meteo (CC BY 4.0) · Tides: sourced from LINZ data (CC BY 4.0), not official tide tables",
+    "Data: MET Norway (CC BY 4.0) · E.U. Copernicus Marine Service · Tides: sourced from LINZ data (CC BY 4.0), not official tide tables",
     "",
     [base, ...hashtagsDemanda(PALABRAS_NZ, base, { mes: mesEnNZ(instante(objetivo)), mercado: "nz" })].join(" "),
   ].join("\n");

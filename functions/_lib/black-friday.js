@@ -56,7 +56,7 @@ const TEXTO_CINTA = {
   en: { txt: "🖤 Black Friday 2-for-1: pay the annual plan and give a friend a free year of Premium", hasta: "until Monday 30th", ultimo: "last day!", ir: "See the offer →" },
   pt: { txt: "🖤 Black Friday 2x1: pague o plano anual e ofereça mais um ano de Premium a um amigo", hasta: "até segunda-feira, dia 30", ultimo: "último dia!", ir: "Ver oferta →" },
 };
-export const CSS_CINTA_BF = ".cinta-bf{display:block;margin:0;padding:9px 14px;background:#0B1E3F;color:#fff;text-align:center;font:700 14px/1.4 system-ui,sans-serif;text-decoration:none;border-bottom:3px solid #E8467C}.cinta-bf b{color:#FFC24B;white-space:nowrap}";
+export const CSS_CINTA_BF = ".cinta-bf{display:block;margin:0;padding:9px 14px;background:#0F2A8F;color:#fff;text-align:center;font:700 14px/1.4 system-ui,sans-serif;text-decoration:none;border-bottom:3px solid #E8467C}.cinta-bf b{color:#FFC24B;white-space:nowrap}";
 export function cintaBfHtml(idioma = "es", ahora = new Date()) {
   if (!enVentanaBf(ahora)) return "";
   const t = TEXTO_CINTA[idioma] || TEXTO_CINTA.es;

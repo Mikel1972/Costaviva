@@ -35,3 +35,20 @@ test("HTML sin filas: todo null, sin excepción", () => {
   const v = parsearCaudalCantabrico("<table></table>");
   assert.deepEqual(v, { sella: null, besaya: null, pas: null, ason: null, eo: null });
 });
+
+// 2026-12-14: el SAIH renombró «Arriondas» a «Arriondas - Sella» (y
+// «Arriondas - Piloña», sin dato) y `sella` salía null en el vigía de
+// frescura. Fixture: filas reales del 14/12 recortadas. Se busca por código.
+test("sella con la estación renombrada «Arriondas - Sella» (código 1292)", () => {
+  const v = parsearCaudalCantabrico(readFileSync(new URL("./fixtures/saich-cantabrico-2026-12-14.html", import.meta.url), "utf8"));
+  assert.deepEqual(v.sella, { caudal: 6.46, actualizado: "10:15 | 14-12-2026", estacion: "Arriondas", umbralBajo: 438, umbralAlto: 885 });
+  assert.equal(v.ason?.caudal, 6.63);
+  assert.equal(v.besaya?.estacion, "Puente de Torres");
+});
+
+test("sin código conocido, por río + nombre que empieza por la estación; nunca la del Piloña", () => {
+  const fila = (codigo, rio, est, q) => `<tr title="x" data-codigo="${codigo}"><td><span class="_texto">${codigo}</span></td><td><span class="_texto">${rio}</span></td><td><span class="_texto">${est}</span></td><td><a title="Caudal río "><span class="verde">${q}</span></a></td><td class="td-actualizacion">10:15 | 14-12-2026</td></tr>`;
+  const v = parsearCaudalCantabrico(fila("9001", "Piloña", "Arriondas - Piloña", "9.9") + fila("9002", "Sella", "Arriondas - Sella", "7.5"));
+  assert.equal(v.sella?.caudal, 7.5);
+  assert.equal(v.sella.estacion, "Arriondas");
+});

@@ -13,6 +13,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { RAIZ } from "../precios/fuentes.mjs";
 import { paramsPreviewSubida, paramsSubida, paramsBajada, resumenPreview, cambioProgramado } from "../../functions/_lib/cambio-plan.js";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const clave = process.env.STRIPE_SECRET_KEY || "";
 if (!/^(sk|rk)_test_/.test(clave)) { console.error("::error::Hace falta una clave de TEST (STRIPE_SECRET_KEY_TEST)."); process.exit(1); }
@@ -22,11 +23,11 @@ const precio = (k) => ids.precios[`cv_${k}_v${version}`];
 
 async function stripe(metodo, ruta, params) {
   const body = params ? new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])).toString() : undefined;
-  const r = await fetch(`https://api.stripe.com/v1${ruta}`, {
+  const r = await fetchConTiempo(`https://api.stripe.com/v1${ruta}`, {
     method: metodo,
     headers: { Authorization: `Bearer ${clave}`, ...(body ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) },
     body,
-  });
+  }, TIEMPO.lote);
   const j = await r.json();
   if (!r.ok) throw new Error(`${metodo} ${ruta.split("?")[0]} -> ${r.status}: ${j?.error?.message}`);
   return j;

@@ -3,15 +3,16 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Privacidad de tus capturas — Costaviva</title>
-<meta name="description" content="Qué hace Costaviva con las capturas de tu diario de pesca, qué se comparte de forma anónima y cómo retirarlo." />
+<title>Política de privacidad — Costaviva</title>
+<meta name="description" content="Qué datos trata Costaviva, para qué y durante cuánto tiempo: tu diario de pesca, la cuenta, Entrar con Google, los pagos, las cookies y tus derechos." />
 <link rel="canonical" href="https://costaviva.org/privacidad" />
 <link rel="alternate" hreflang="es" href="https://costaviva.org/privacidad">
-<link rel="alternate" hreflang="en" href="https://costaviva.org/en/privacidad">
-<link rel="alternate" hreflang="pt-PT" href="https://costaviva.org/pt/privacidad">
+<link rel="alternate" hreflang="en" href="https://costaviva.org/en/privacy">
+<link rel="alternate" hreflang="pt-PT" href="https://costaviva.org/pt/privacidade">
 <link rel="alternate" hreflang="x-default" href="https://costaviva.org/privacidad">
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
-<meta name="theme-color" content="#0B1E3F" />
+<meta name="theme-color" content="#0F2A8F" />
+<link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/costaviva.css">
 <style>
   * { box-sizing: border-box; }
@@ -25,6 +26,8 @@
   h2 { font-family: var(--f-titulo); font-size: 19px; margin: 26px 0 6px; }
   p, li { font-size: 14px; }
   .sub { color: var(--tinta-2); font-size: 13px; margin: 0 0 16px; }
+  .idiomas { font-size: 13px; margin: 0 0 12px; }
+  .legal-pie { font-size: 13px; margin-top: 24px; }
   .nota { background: var(--aviso-fondo); border: 1px solid var(--aviso-borde); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
   a { color: var(--acento); }
   table { border-collapse: collapse; width: 100%; font-size: 13px; }
@@ -42,8 +45,9 @@
 <body>
 <main>
   <p><a href="/">← Volver a Costaviva</a></p>
-  <h1>Privacidad de tus capturas</h1>
-  <p class="sub">Qué hacemos con lo que apuntas en el diario de pesca y con los datos de pago. Última actualización: 22 de octubre de 2026.</p>
+  <p class="idiomas" data-idiomas>Español · <a href="/en/privacy" hreflang="en" lang="en">English</a> · <a href="/pt/privacidade" hreflang="pt-PT" lang="pt-PT">Português</a></p>
+  <h1>Política de privacidad</h1>
+  <p class="sub">Qué hacemos con lo que apuntas en el diario de pesca, con tu cuenta y con los datos de pago. Última actualización: 17 de diciembre de 2026.</p>
 
   <h2 id="diario">Tu diario es privado</h2>
   <p>Las salidas, capturas, fotos, notas y ubicaciones que guardas en el diario no se muestran a otros
@@ -58,8 +62,8 @@
   <p><strong>Base legal: interés legítimo</strong> (art. 6.1.f del RGPD): mejorar el servicio con datos que no te
   identifican. <strong>Puedes oponerte cuando quieras</strong> en 👤 → Mi suscripción → «Tus datos»
   (desmarca la casilla), y desde ese momento dejamos de usar tus capturas para esto. Lo que ya se hubiera sumado
-  a un contador no se puede separar, porque el contador no guarda quién fue. Lo explicamos en la hoja de
-  condiciones que aceptas al crear la cuenta.</p>
+  a un contador no se puede separar, porque el contador no guarda quién fue. Te lo avisamos también
+  junto al botón de crear la cuenta.</p>
 
   <h2 id="comparte-tu-captura">Comparte tu captura</h2>
   <p>Esto es distinto de las estadísticas anónimas de arriba: es voluntario y se elige captura a captura. Cada captura tiene una casilla <strong>"Compartir esta captura de forma anónima"</strong>, desmarcada
@@ -102,8 +106,10 @@
   <p>Para saber qué funciona para darnos a conocer, contamos las visitas a las páginas públicas (mareas, spots,
   especies, la página de entrada y la de acceso) <strong>solo como un número por día</strong>, tipo de página y
   de dónde llegan (por ejemplo "Instagram", "Google" o "entrada directa"). No guardamos tu IP, tu navegador,
-  la página desde la que vienes ni ningún identificador, y no usamos cookies ni rastreadores de terceros para
-  esto.</p>
+  la página desde la que vienes ni ningún identificador, y no usamos cookies para esto. Además, Cloudflare,
+  nuestro proveedor de alojamiento, mide las visitas a las páginas públicas y a la de acceso con su Web
+  Analytics, que tampoco usa cookies ni guarda nada en tu dispositivo. Del mismo modo, como un número por día y sin saber quién, contamos los pasos del alta (ver el
+  formulario, pedir el enlace, volver del email) para saber dónde se queda la gente.</p>
   <p>Cuando creas una cuenta, guardamos junto a ella por dónde llegaste la primera vez: la fuente (de una lista
   cerrada: Instagram, Facebook, Google, un amigo…), el medio y el nombre de la campaña (por ejemplo
   "20261013-condiciones-bakio"). Hasta que creas la cuenta, ese dato se queda solo en tu navegador (hasta 90
@@ -116,15 +122,75 @@
   no el email; y para evitar abusos comprobamos con nuestro proveedor de pagos (Stripe) si se paga con la misma
   tarjeta, guardando solo otro resumen cifrado de la huella de la tarjeta, nunca su número.</p>
 
+  <h2 id="google">Entrar con Google</h2>
+  <p>Si eliges «Continuar con Google» para crear la cuenta o para entrar, Google comprueba quién eres y nos envía tu
+  nombre, tu email, tu foto de perfil y el identificador de tu cuenta de Google. Los guardamos junto a tu cuenta y
+  los usamos solo para crearla y dejarte entrar (base legal: el contrato contigo, art. 6.1.b del RGPD). No
+  recibimos tu contraseña de Google ni tenemos acceso a nada más de tu cuenta de Google (correo, contactos,
+  archivos).</p>
+  <p>Google trata esos datos como <strong>responsable independiente</strong>, según su
+  <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">política de privacidad</a>, y sabe
+  que has usado tu cuenta de Google para entrar en Costaviva. Puedes quitar ese acceso cuando quieras en
+  <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener">tu cuenta de Google</a>; tu
+  cuenta de Costaviva sigue existiendo y puedes entrar con el enlace que te enviamos por email.</p>
+
   <h2>Pagos y suscripción</h2>
   <p>Si te suscribes a Premium, el cobro lo hace nuestro proveedor de pagos, <a href="https://stripe.com/es/privacy" target="_blank" rel="noopener">Stripe</a>,
   que recibe tu email, tu nombre, tu dirección de facturación y los datos de la tarjeta. Nosotros nunca vemos ni guardamos el número de la tarjeta.
   Junto a tu cuenta guardamos solo lo necesario para darte el servicio y cumplir con Hacienda: el identificador de cliente y de suscripción de Stripe,
   el plan (mensual o anual, regional o Mundial, fundador), su estado y fechas, la moneda, el país de facturación (decide el IVA), la zona de precios
   y el código promocional que hayas usado. Para cobrarte el precio de tu zona guardamos también el país emisor de tu tarjeta (lo da Stripe; nunca el número) y, mientras pagues con tarjeta, el país (solo el código de 2 letras, nunca la IP ni la ubicación) desde el que abres la app cada día, solo de los últimos 14 días; si tu tarjeta o tu uso continuado son de otra zona, te avisamos por email y desde la siguiente renovación pagas el precio de esa zona. Antes de pagar nos dices tu país de residencia y lo guardamos (solo el código del país): decide tu precio y es una de las pruebas de tu residencia que exige la ley del IVA para aplicar los impuestos de tu país. Las facturas las conserva Stripe y nosotros los datos de facturación durante los plazos que exige la ley fiscal.</p>
-  <p>Los emails sobre tu prueba gratis (bienvenida, aviso 3 días antes y fin de la prueba) y sobre tu suscripción (aviso antes de la renovación anual)
+  <p>Los emails sobre tu prueba gratis (bienvenida, unos consejos de uso el día 3, aviso unos días antes del final y fin de la prueba, con la oferta de un spot gratis y un único recordatorio 30 días después de elegirlo; de los consejos y del recordatorio te das de baja con un clic desde el propio email) y sobre tu suscripción (aviso antes de la renovación anual), y el aviso de temporal (solo cuando nuestra previsión marca un temporal fuerte en la costa, como mucho uno por temporal, con baja en un clic) y, de vez en cuando, un email con las novedades del servicio a quien está en la prueba o tiene Premium (con baja en un clic)
   son avisos de servicio de tu propia cuenta, no publicidad. Las condiciones de la suscripción, la renovación automática, la cancelación y el desistimiento
   están en los <a href="/terminos">términos y condiciones</a>.</p>
+  <p>Avisos que tú activas en tu cuenta (desactivados por defecto): el aviso de mar bueno y «El mar de tu finde» (un email cada jueves por la tarde con la previsión del fin de semana de tu spot), con baja en un clic desde el propio email. Si pulsas «🔔 Avisarme en el móvil» y das permiso, guardamos la dirección de notificaciones que nos da tu navegador (y si es iPhone, Android u ordenador) para enviarte esos mismos avisos; se borra al desactivarlo en el navegador, cuando el navegador deja de aceptarla o al borrar tu cuenta.</p>
+
+  <h2 id="ideas-y-mejoras">Ideas y mejoras</h2>
+  <p>Si nos escribes desde «💬 Ideas y mejoras», guardamos tu mensaje junto a tu cuenta para mejorar la app, con
+  la página desde la que escribes, el idioma, el tipo de dispositivo y el navegador (solo nombre y versión). Lo
+  leemos nosotros; no se publica. Si marcas «Podéis responderme por email», podremos escribirte a tu email para
+  contestarte. Como mucho 10 mensajes al día.</p>
+
+  <h2 id="comunidad">Comunidad</h2>
+  <p>Lo que publicas en la Comunidad (foto de una captura de tu diario, preguntas, cebos y consejos) lo ven las
+  personas con cuenta cuando lo aprobamos, con tu apodo si tienes uno y solo la zona, nunca el sitio exacto. La foto
+  se sube sin datos ocultos (EXIF). Guardar la ubicación exacta es opcional y solo con tu consentimiento, para
+  mejorar las previsiones; nunca se muestra. Guardamos la fecha y la versión de las condiciones que aceptas. Todo el
+  detalle en las <a href="/comunidad-condiciones">condiciones de la comunidad</a>.</p>
+
+  <h2 id="cookies">Cookies y almacenamiento local</h2>
+  <p>No usamos cookies de publicidad ni de analítica. La web guarda en tu dispositivo solo lo necesario para
+  funcionar (tu sesión, el diario sin cobertura) y las preferencias que tú eliges (idioma, capas del mapa…), y
+  para eso no hace falta tu consentimiento. Las webcams que emiten por YouTube se abren como enlace, así que YouTube no pone cookies desde Costaviva. La lista completa, con cada nombre, para
+  qué sirve y cuánto dura, está en la <a href="/cookies">política de cookies</a>.</p>
+
+  <h2 id="plazos">Cuánto tiempo guardamos cada dato</h2>
+  <p>Lo que apuntas en la app se guarda mientras tengas la cuenta. Los datos técnicos que genera su uso se
+  borran antes, solos, cada semana:</p>
+  <table>
+    <tr><th>Dato</th><th>Cuánto tiempo</th></tr>
+    <tr><td>Tu cuenta y tu diario (salidas, capturas, fotos, marcas), tus spots, grupos y contactos de emergencia</td><td>Mientras tengas la cuenta.</td></tr>
+    <tr><td>Tus mensajes de «Ideas y mejoras»</td><td>Mientras tengas la cuenta.</td></tr>
+    <tr><td>Lo que publicas en la Comunidad y, si lo aceptas, la ubicación exacta de esas capturas</td><td>Mientras exista la publicación (la ubicación, hasta que retires el permiso).</td></tr>
+    <tr><td>Por dónde llegaste y la prueba de que aceptaste las condiciones del pago</td><td>Mientras tengas la cuenta.</td></tr>
+    <tr><td>Datos de facturación</td><td>Los años que exige la ley fiscal.</td></tr>
+    <tr><td>Qué funciones de la app usas</td><td>24 meses.</td></tr>
+    <tr><td>Tus consultas de rayos (para el límite diario)</td><td>90 días.</td></tr>
+    <tr><td>Códigos para unirse a un grupo</td><td>30 días después de caducar.</td></tr>
+    <tr><td>Ubicación de tus alertas SOS</td><td>12 meses.</td></tr>
+    <tr><td>Invitaciones con descuento que no se canjearon (llevan el email de la persona invitada)</td><td>30 días después de caducar o anularse. Si se canjeó, mientras exista la cuenta y 30 días más.</td></tr>
+    <tr><td>Cuentas sin usar</td><td>Si no entras en 24 meses, te avisamos por email; a los 35 meses, un segundo aviso; y a los 36 meses borramos la cuenta con todos sus datos, solo si te enviamos los dos avisos y no has vuelto a entrar. Nunca si tienes una suscripción de pago en curso.</td></tr>
+    <tr><td>Registro de las consultas a la IA (cuántas y de qué tamaño, para controlar el gasto)</td><td>A los 13 meses, o al borrar tu cuenta, deja de estar ligado a ti: queda solo el gasto.</td></tr>
+    <tr><td>País desde el que abres la app (si pagas con tarjeta)</td><td>Los últimos 14 días.</td></tr>
+    <tr><td>Copias de seguridad</td><td>30 días.</td></tr>
+  </table>
+  <p>Las visitas a las páginas públicas y las estadísticas anónimas no llevan datos personales.</p>
+
+  <h2 id="borrar-cuenta">Borrar tu cuenta</h2>
+  <p>Puedes borrar tu cuenta cuando quieras en <a href="/suscripcion#borrar-cuenta">Tu cuenta → Borrar mi cuenta</a>. Se borran al momento
+  tu diario, tus fotos, tus spots, tus contactos de emergencia y el resto de tus datos; si tienes una suscripción, se cancela
+  en ese momento (sin devolución del tiempo ya pagado). En los grupos, tus datos se van contigo y el grupo sigue para los demás
+  miembros. Te enviamos un email de confirmación. Los datos de facturación los guarda Stripe los años que exige la ley fiscal.</p>
 
   <h2 id="copias">Copias de seguridad</h2>
   <p>Para no perder tu diario si algo falla, cada noche hacemos una copia de seguridad de la base de datos. Se guarda cifrada en GitHub,
@@ -132,21 +198,23 @@
   en ese plazo como máximo.</p>
 
   <h2 id="responsable">Responsable, encargados y tus derechos</h2>
-  <p><strong>Responsable:</strong> Costaviva (costaviva.org). Titular: pendiente de completar (nombre, NIF y
-  dirección). Contacto: <a href="mailto:datos@costaviva.org">datos@costaviva.org</a>.</p>
+  <p><strong>Responsable:</strong> Costaviva (costaviva.org). Titular: Mikel Etxeberria, NIF 30658807Z. Contacto: <a href="mailto:datos@costaviva.org">datos@costaviva.org</a>.</p>
   <p><strong>Base legal:</strong> el contrato contigo (art. 6.1.b del RGPD) para la cuenta y el servicio; las
   obligaciones legales (art. 6.1.c) para la facturación; y nuestro interés legítimo (art. 6.1.f) para mejorar la
   app y para las estadísticas anónimas. Guardamos tus datos mientras tengas la cuenta; los de facturación, los
   años que exige la ley fiscal.</p>
   <p><strong>Encargados</strong> (tratan datos solo para darnos el servicio): Supabase (base de datos y acceso),
-  Cloudflare (alojamiento de la web y CAPTCHA), Stripe (pagos), Resend (emails), Anthropic (identificar la especie
+  Cloudflare (alojamiento de la web, CAPTCHA y recuento de visitas sin cookies), Stripe (pagos), Resend (emails), Anthropic (identificar la especie
   de la foto que tú envíes) y GitHub (copia de seguridad cifrada). Algunos están fuera de la Unión Europea y
-  tratan los datos con las garantías que exige el RGPD. No vendemos tus datos ni los usamos para publicidad.</p>
+  tratan los datos con las garantías que exige el RGPD. No vendemos tus datos ni los usamos para publicidad.
+  Si entras con Google, Google es responsable independiente de lo que trata en su lado (ver
+  <a href="#google">Entrar con Google</a>).</p>
   <p class="nota">Para ejercer tus derechos (acceso, rectificación, supresión, oposición, limitación y
   portabilidad) sobre cualquier dato de tu cuenta, escribe a <a href="mailto:datos@costaviva.org">datos@costaviva.org</a>.
   Si crees que no los respetamos, puedes reclamar ante la Agencia Española de Protección de Datos
   (<a href="https://www.aepd.es" target="_blank" rel="noopener">aepd.es</a>).</p>
   <p><a href="/diario">Volver al diario</a></p>
+  <p class="legal-pie"><a href="/privacidad">Privacidad</a> · <a href="/terminos">Términos</a> · <a href="/cookies">Cookies</a></p>
 </main>
 </body>
 </html>

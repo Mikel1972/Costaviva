@@ -1,0 +1,29 @@
+{
+  "_leeme": "Incumplimientos de los requisitos de comun/estandares/supabase.md (D5, D7, D9, D10, D19, D20) aceptados A PROPÓSITO. Los lee vigia-esquema.yml: cada fila tiene que coincidir exactamente (requisito, objeto, detalle) con lo que da producción y llevar un motivo. Nunca para tapar un fallo real: eso se arregla con una migración.",
+  "excepciones": [
+    {
+      "requisito": "D19",
+      "objeto": "bucket fuentes-gratuitas",
+      "detalle": "bucket público: sus ficheros se leen sin sesión",
+      "motivo": "Instantáneas de datos abiertos (MET Norway, Copernicus, ECMWF, boyas) que lee el mapa sin sesión. No hay datos de usuarios; lo escriben solo los robots con la clave secreta."
+    },
+    {
+      "requisito": "D19",
+      "objeto": "bucket oleaje-camaras",
+      "detalle": "bucket público: sus ficheros se leen sin sesión",
+      "motivo": "Fotogramas de webcams de terceros con permiso de su dueño, que se enseñan en la web pública. Sin datos de usuarios."
+    },
+    {
+      "requisito": "D20",
+      "objeto": "sugerencias · authenticated · INSERT",
+      "detalle": "grant por columna (dispositivo, idioma, navegador, pagina, responder, texto, tipo, user_id, version_app)",
+      "motivo": "Buzón «Ideas y mejoras»: el usuario solo puede escribir estas columnas (estado y creado_en no); la RLS exige que user_id sea el suyo."
+    },
+    {
+      "requisito": "D20",
+      "objeto": "sugerencias · authenticated · SELECT",
+      "detalle": "grant por columna (creado_en, dispositivo, estado, id, idioma, navegador, pagina, responder, texto, tipo, user_id, version_app)",
+      "motivo": "Buzón «Ideas y mejoras»: cada usuario ve sus propias sugerencias (RLS por user_id); la respuesta interna del admin queda fuera de las columnas."
+    }
+  ]
+}

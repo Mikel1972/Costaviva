@@ -29,6 +29,7 @@
 // la app sigue con EUMETSAT: nunca rompe el mapa.
 
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../assets/js/supabase-publica.js";
+import { fetchConTiempo } from "./_lib/fetch-con-tiempo.js";
 // 1.500 gratis al mes; se deja margen por si alguna llamada se reintenta.
 export const LIMITE_MENSUAL = 1400;
 export const LIMITE_DIARIO_USUARIO = 60;
@@ -75,7 +76,7 @@ export function interpretarReserva(valor) {
 // Reserva atómica por usuario y día + cupo global del mes; si la migración
 // aún no está aplicada (404), la reserva global de siempre.
 async function reservarConsulta(cab, userId) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/reservar_consulta_rayos_usuario`, {
+  const r = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/rpc/reservar_consulta_rayos_usuario`, {
     method: "POST",
     headers: cab,
     body: JSON.stringify({ p_user_id: userId, p_limite: LIMITE_MENSUAL, p_limite_dia: LIMITE_DIARIO_USUARIO }),
@@ -83,7 +84,7 @@ async function reservarConsulta(cab, userId) {
   if (r.ok) return interpretarReserva(await r.json());
   if (r.status !== 404) throw new Error(`reserva HTTP ${r.status}`);
   console.warn("rayos-cerca: falta reservar_consulta_rayos_usuario; solo cupo global");
-  const g = await fetch(`${SUPABASE_URL}/rest/v1/rpc/reservar_consulta_rayos`, {
+  const g = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/rpc/reservar_consulta_rayos`, {
     method: "POST",
     headers: cab,
     body: JSON.stringify({ p_limite: LIMITE_MENSUAL }),
@@ -103,7 +104,7 @@ export async function onRequestGet(context) {
 
   const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   if (!token) return json(401, { error: "falta sesión" });
-  const verif = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+  const verif = await fetchConTiempo(`${SUPABASE_URL}/auth/v1/user`, {
     headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` },
   });
   if (!verif.ok) return json(401, { error: "sesión no válida" });
@@ -119,7 +120,7 @@ export async function onRequestGet(context) {
   const celda = celdaDe(lat, lon);
 
   try {
-    const enCache = await fetch(
+    const enCache = await fetchConTiempo(
       `${SUPABASE_URL}/rest/v1/rayos_xweather_cache?celda=eq.${encodeURIComponent(celda.clave)}&select=datos,consultado_en`,
       { headers: cab }
     );
@@ -131,13 +132,13 @@ export async function onRequestGet(context) {
     const resultado = await reservarConsulta(cab, userId);
     if (resultado !== "ok") return json(200, { fuente: resultado, rayos: [] });
 
-    const xw = await fetch(
+    const xw = await fetchConTiempo(
       `https://data.api.xweather.com/lightning/closest?p=${celda.lat},${celda.lon}&radius=100km&limit=500` +
         `&client_id=${encodeURIComponent(env.XWEATHER_CLIENT_ID)}&client_secret=${encodeURIComponent(env.XWEATHER_CLIENT_SECRET)}`
     );
     const rayos = rayosDesdeXweather(await xw.json());
     const ahora = new Date().toISOString();
-    await fetch(`${SUPABASE_URL}/rest/v1/rayos_xweather_cache?on_conflict=celda`, {
+    await fetchConTiempo(`${SUPABASE_URL}/rest/v1/rayos_xweather_cache?on_conflict=celda`, {
       method: "POST",
       headers: { ...cab, Prefer: "resolution=merge-duplicates,return=minimal" },
       body: JSON.stringify({ celda: celda.clave, datos: rayos, consultado_en: ahora }),

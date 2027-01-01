@@ -1,120 +1,5 @@
 {
   "generadas": {
-    "2026-10-31-reel": {
-      "tipo": "reel-peces",
-      "campana": "20261031-reel-peces-cullera",
-      "en": "2026-10-30T17:14:36.606Z"
-    },
-    "2026-10-31-reel-nz": {
-      "tipo": "reel-condiciones",
-      "campana": "20261031-reel-condiciones-nz-napier",
-      "en": "2026-10-30T05:21:46.218Z"
-    },
-    "2026-11-01-post": {
-      "tipo": "especies",
-      "campana": "20261101-especies-calamar-chipiron",
-      "en": "2026-10-29T00:26:27.877Z"
-    },
-    "2026-11-01-reel": {
-      "tipo": "reel-peces",
-      "campana": "20261101-reel-peces-valencia",
-      "en": "2026-11-01T07:58:40.202Z"
-    },
-    "2026-11-02-post-nz": {
-      "tipo": "especies-nz",
-      "campana": "20261102-especies-nz-kingfish",
-      "en": "2026-11-01T05:16:22.102Z"
-    },
-    "2026-11-02-reel": {
-      "tipo": "reel-peces",
-      "campana": "20261102-reel-peces-burriana",
-      "en": "2026-11-01T18:05:43.212Z"
-    },
-    "2026-11-03-post-nz": {
-      "tipo": "especies-nz",
-      "campana": "20261103-especies-nz-kingfish",
-      "en": "2026-11-02T05:40:39.723Z"
-    },
-    "2026-11-03-reel": {
-      "tipo": "reel-peces",
-      "campana": "20261103-reel-peces-suances",
-      "en": "2026-11-02T17:36:10.228Z"
-    },
-    "2026-11-04-post-nz": {
-      "tipo": "condiciones-nz",
-      "campana": "20261104-condiciones-nz-kawhia",
-      "en": "2026-11-03T05:31:58.534Z"
-    },
-    "2026-11-04-reel": {
-      "tipo": "reel-peces",
-      "campana": "20261104-reel-peces-santander",
-      "en": "2026-11-03T17:07:45.839Z"
-    },
-    "2026-11-05-reel": {
-      "tipo": "reel-peces",
-      "campana": "20261105-reel-peces-santona",
-      "en": "2026-11-04T17:35:09.492Z"
-    },
-    "2026-11-05-reel-nz": {
-      "tipo": "reel-especie",
-      "campana": "20261105-reel-especie-nz-kingfish",
-      "en": "2026-11-04T05:32:31.768Z"
-    },
-    "2026-11-06-post-nz": {
-      "tipo": "condiciones-nz",
-      "campana": "20261106-condiciones-nz-opunake",
-      "en": "2026-11-05T05:40:42.044Z"
-    },
-    "2026-11-06-reel": {
-      "tipo": "reel-peces",
-      "campana": "20261106-reel-peces-ribadeo",
-      "en": "2026-11-04T23:59:25.106Z"
-    },
-    "2026-11-07-reel": {
-      "tipo": "reel-peces",
-      "campana": "20261107-reel-peces-cullera",
-      "en": "2026-11-06T17:26:59.663Z"
-    },
-    "2026-11-07-reel-nz": {
-      "tipo": "reel-especie",
-      "campana": "20261107-reel-especie-nz-kingfish",
-      "en": "2026-11-06T05:22:45.175Z"
-    },
-    "2026-11-08-post-nz": {
-      "tipo": "especies-nz",
-      "campana": "20261108-especies-nz-kingfish",
-      "en": "2026-11-07T06:02:01.596Z"
-    },
-    "2026-11-10-post-nz": {
-      "tipo": "especies-nz",
-      "campana": "20261110-especies-nz-kingfish",
-      "en": "2026-11-09T05:41:34.805Z"
-    },
-    "2026-11-10-reel": {
-      "tipo": "reel-peces",
-      "campana": "20261110-reel-peces-valencia",
-      "en": "2026-11-09T17:34:04.800Z"
-    },
-    "2026-11-12-reel": {
-      "tipo": "reel-peces",
-      "campana": "20261112-reel-peces-suances",
-      "en": "2026-11-11T17:36:57.520Z"
-    },
-    "2026-11-13-post-nz": {
-      "tipo": "condiciones-nz",
-      "campana": "20261113-condiciones-nz-palliser-bay",
-      "en": "2026-11-12T05:40:50.901Z"
-    },
-    "2026-11-14-reel": {
-      "tipo": "reel-peces",
-      "campana": "20261114-reel-peces-santander",
-      "en": "2026-11-13T17:15:39.705Z"
-    },
-    "2026-11-14-reel-nz": {
-      "tipo": "reel-condiciones",
-      "campana": "20261114-reel-condiciones-nz-kaiteriteri",
-      "en": "2026-11-13T05:21:48.408Z"
-    },
     "2026-11-17-post-nz": {
       "tipo": "especies-nz",
       "campana": "20261117-especies-nz-kingfish",
@@ -199,6 +84,121 @@
       "tipo": "reel-normas",
       "campana": "20261201-reel-normas-dorada",
       "en": "2026-11-30T17:35:00.850Z"
+    },
+    "2026-12-03-reel": {
+      "tipo": "reel-region-mediterraneo",
+      "campana": "20261203-reel-region-mediterraneo",
+      "en": "2026-12-02T17:34:01.756Z"
+    },
+    "2026-12-04-reel": {
+      "tipo": "reel-finde",
+      "campana": "20261204-reel-finde-mediterraneo",
+      "en": "2026-12-03T17:35:39.943Z"
+    },
+    "2026-12-05-reel": {
+      "tipo": "reel-visibilidad",
+      "campana": "20261205-reel-visibilidad",
+      "en": "2026-12-04T17:14:28.186Z"
+    },
+    "2026-12-05-reel-acierto": {
+      "tipo": "reel-acierto-calamar",
+      "campana": "20261205-reel-acierto-b-calamar",
+      "en": "2026-12-05T00:05:26.354Z"
+    },
+    "2026-12-05-reel-acierto-nz": {
+      "tipo": "reel-acierto-nz-calamar",
+      "campana": "20261205-reel-acierto-nz-calamar",
+      "en": "2026-12-04T18:45:32.156Z"
+    },
+    "2026-12-05-reel-nz": {
+      "tipo": "reel-condiciones",
+      "campana": "20261205-reel-condiciones-nz-te-waewae-bay",
+      "en": "2026-12-04T05:22:36.455Z"
+    },
+    "2026-12-06-reel-acierto": {
+      "tipo": "reel-acierto-calamar",
+      "campana": "20261206-reel-acierto-b-calamar",
+      "en": "2026-12-05T20:25:42.973Z"
+    },
+    "2026-12-06-reel-acierto-nz": {
+      "tipo": "reel-acierto-nz-calamar",
+      "campana": "20261206-reel-acierto-nz-b-calamar",
+      "en": "2026-12-05T00:10:37.169Z"
+    },
+    "2026-12-07-reel-acierto-nz": {
+      "tipo": "reel-acierto-nz-calamar",
+      "campana": "20261207-reel-acierto-nz-b-calamar",
+      "en": "2026-12-05T20:30:44.265Z"
+    },
+    "2026-12-08-reel": {
+      "tipo": "reel-normas",
+      "campana": "20261208-reel-normas-abadejo",
+      "en": "2026-12-07T17:35:19.767Z"
+    },
+    "2026-12-10-reel": {
+      "tipo": "reel-region-asturias",
+      "campana": "20261210-reel-region-asturias",
+      "en": "2026-12-09T17:35:10.024Z"
+    },
+    "2026-12-11-reel": {
+      "tipo": "reel-finde",
+      "campana": "20261211-reel-finde-atlantico-norte",
+      "en": "2026-12-10T17:36:02.282Z"
+    },
+    "2026-12-12-reel": {
+      "tipo": "reel-peces",
+      "campana": "20261212-reel-peces-aguilas",
+      "en": "2026-12-11T17:14:06.495Z"
+    },
+    "2026-12-12-reel-nz": {
+      "tipo": "reel-condiciones",
+      "campana": "20261212-reel-condiciones-nz-hokitika-beach",
+      "en": "2026-12-11T05:22:04.801Z"
+    },
+    "2026-12-15-reel": {
+      "tipo": "reel-normas",
+      "campana": "20261215-reel-normas-gallo",
+      "en": "2026-12-14T17:35:19.600Z"
+    },
+    "2026-12-17-reel": {
+      "tipo": "reel-region-canarias",
+      "campana": "20261217-reel-region-canarias",
+      "en": "2026-12-16T17:35:17.230Z"
+    },
+    "2026-12-18-reel": {
+      "tipo": "reel-finde",
+      "campana": "20261218-reel-finde-golfo-cadiz",
+      "en": "2026-12-17T17:35:56.151Z"
+    },
+    "2026-12-19-reel": {
+      "tipo": "reel-peces",
+      "campana": "20261219-reel-peces-alboraya",
+      "en": "2026-12-18T17:14:48.240Z"
+    },
+    "2026-12-19-reel-nz": {
+      "tipo": "reel-condiciones",
+      "campana": "20261219-reel-condiciones-nz-tairua",
+      "en": "2026-12-18T05:21:56.571Z"
+    },
+    "2026-12-22-reel": {
+      "tipo": "reel-normas",
+      "campana": "20261222-reel-normas-merluza",
+      "en": "2026-12-21T17:36:17.359Z"
+    },
+    "2027-01-01-reel": {
+      "tipo": "reel-finde",
+      "campana": "20270101-reel-finde-canarias",
+      "en": "2026-12-31T17:34:51.287Z"
+    },
+    "2027-01-02-reel": {
+      "tipo": "reel-visibilidad",
+      "campana": "20270102-reel-visibilidad",
+      "en": "2027-01-01T17:15:20.237Z"
+    },
+    "2027-01-02-reel-nz": {
+      "tipo": "reel-condiciones",
+      "campana": "20270102-reel-condiciones-nz-cape-reinga",
+      "en": "2027-01-01T05:22:26.496Z"
     }
   },
   "ultimaFuncion": "alarma"

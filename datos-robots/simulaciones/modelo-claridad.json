@@ -1,0 +1,358 @@
+{
+ "v": 1,
+ "entrenado_en": "2026-12-27T14:53:43Z",
+ "metodo": "ordinal",
+ "descripcion": "Regresión logística ordinal (odds proporcionales) sobre la clase de la cámara del día objetivo, con la última clase conocida, el oleaje (relativo a la mediana del spot), el periodo, la lluvia de 24 y 72 h, el viento hacia tierra y las nubes del mediodía.",
+ "clases": [
+  "muy turbia",
+  "turbia",
+  "no turbia"
+ ],
+ "caracteristicas": [
+  "posicion_ultima",
+  "ola_rel_36h",
+  "ola_rel_72h",
+  "periodo_36h",
+  "lluvia_24h",
+  "lluvia_72h",
+  "viento_tierra_24h",
+  "nubes_mediodia"
+ ],
+ "fuentes": {
+  "clase": "turbidez_historico (cámaras, saturación relativa a los 90 días del spot)",
+  "oleaje": "cmems_mod_ibi_wav_anfc_0.027deg_PT1H-i (Copernicus Marine, 10.48670/moi-00025)",
+  "atmosfera_entrenamiento": "ERA5 (C3S, CC BY 4.0, DOI 10.24381/cds.adbb2d47) y pasado de MET Norway",
+  "atmosfera_prevision": "MET Norway Locationforecast (CC BY 4.0)",
+  "costa": "OpenStreetMap (ODbL), assets/datos/tierra/es.geojson"
+ },
+ "datos": {
+  "desde": "2026-09-14",
+  "hasta": "2026-12-26",
+  "lecturas": 3711,
+  "spots": 43
+ },
+ "rumbo_mar": {
+  "mundaka": 19,
+  "bakio": 0,
+  "sopelana": 318,
+  "mutriku": 21,
+  "deba": 14,
+  "zarautz": 2,
+  "orio": 350,
+  "donostia": 341,
+  "hondarribia": 356,
+  "baiona": 308,
+  "cangas": 224,
+  "cies": 296,
+  "acoruna": 352,
+  "camarinas": 285,
+  "ribadeo": 360,
+  "suances": 341,
+  "comillas": 357,
+  "sanvicente": 3,
+  "santona": 47,
+  "laredo": 22,
+  "castrourdiales": 29,
+  "peniscola": 118,
+  "gandia": 60,
+  "calpe": 153,
+  "aguilas": 154,
+  "alicante": 135,
+  "altea": 128,
+  "benidorm": 160,
+  "guardamardelsegura": 95,
+  "vilajoiosa": 159,
+  "pilardelahoradada": 106,
+  "santapola": 150,
+  "javea": 64,
+  "alcossebre": 132,
+  "benicassim": 136,
+  "xilxes": 116,
+  "oropesa": 125,
+  "torreblanca": 131,
+  "vinaros": 121,
+  "alboraya": 97,
+  "pobladefarnals": 118,
+  "oliva": 49,
+  "piles": 51
+ },
+ "ola_mediana": {
+  "mundaka": 1.18,
+  "bakio": 1.66,
+  "sopelana": 1.48,
+  "mutriku": 1,
+  "deba": 0.96,
+  "zarautz": 1.07,
+  "orio": 1.18,
+  "donostia": 1.49,
+  "hondarribia": 1.55,
+  "baiona": 1.52,
+  "cangas": 1,
+  "cies": 0.06,
+  "acoruna": 1.85,
+  "camarinas": 2.16,
+  "ribadeo": 1.39,
+  "suances": 1.68,
+  "comillas": 1.61,
+  "sanvicente": 1.6,
+  "santona": 1.12,
+  "laredo": 0.85,
+  "castrourdiales": 1.34,
+  "peniscola": 0.37,
+  "gandia": 0.28,
+  "calpe": 0.38,
+  "aguilas": 0.37,
+  "alicante": 0.3,
+  "altea": 0.2,
+  "benidorm": 0.34,
+  "guardamardelsegura": 0.37,
+  "vilajoiosa": 0.33,
+  "pilardelahoradada": 0.28,
+  "santapola": 0.35,
+  "javea": 0.36,
+  "alcossebre": 0.36,
+  "benicassim": 0.31,
+  "xilxes": 0.19,
+  "oropesa": 0.38,
+  "torreblanca": 0.29,
+  "vinaros": 0.34,
+  "alboraya": 0.3,
+  "pobladefarnals": 0.28,
+  "oliva": 0.29,
+  "piles": 0.3
+ },
+ "por_lead": {
+  "0": {
+   "filas": 3104,
+   "w": [
+    0.52824,
+    -0.11958,
+    -0.03759,
+    0.06834,
+    0.09033,
+    0.0081,
+    -0.01064,
+    -0.13295
+   ],
+   "cortes": [
+    -0.49657,
+    0.94512
+   ],
+   "media": [
+    0.46761,
+    1.81033,
+    2.14705,
+    8.68919,
+    0.75426,
+    1.48526,
+    -0.7584,
+    0.5895
+   ],
+   "escala": [
+    0.29769,
+    1.11379,
+    1.25271,
+    3.47948,
+    1.01225,
+    1.30418,
+    2.36522,
+    0.36312
+   ],
+   "backtest": {
+    "n": 2200,
+    "fechas": 59,
+    "error": 0.6555,
+    "error_persistencia": 0.6582,
+    "error_normal": 0.6836,
+    "habilidad": 0.004,
+    "t_persistencia": 0.1,
+    "publicable": false,
+    "rps": {
+     "modelo": 0.2091,
+     "persistencia": 0.3291,
+     "normal": 0.2247
+    },
+    "acierto": {
+     "modelo": 0.387,
+     "persistencia": 0.485,
+     "normal": 0.316
+    },
+    "tipo": "retrospectiva"
+   }
+  },
+  "1": {
+   "filas": 3060,
+   "w": [
+    0.38502,
+    -0.12598,
+    -0.05017,
+    0.07918,
+    0.07015,
+    0.02635,
+    -0.02511,
+    -0.13725
+   ],
+   "cortes": [
+    -0.49502,
+    0.90874
+   ],
+   "media": [
+    0.46511,
+    1.81184,
+    2.14974,
+    8.69545,
+    0.75129,
+    1.48816,
+    -0.77791,
+    0.58888
+   ],
+   "escala": [
+    0.29686,
+    1.1195,
+    1.25675,
+    3.49061,
+    1.0152,
+    1.30866,
+    2.37709,
+    0.36422
+   ],
+   "backtest": {
+    "n": 2160,
+    "fechas": 58,
+    "error": 0.6838,
+    "error_persistencia": 0.7,
+    "error_normal": 0.6819,
+    "habilidad": 0.023,
+    "t_persistencia": 0.68,
+    "publicable": false,
+    "rps": {
+     "modelo": 0.2166,
+     "persistencia": 0.35,
+     "normal": 0.2243
+    },
+    "acierto": {
+     "modelo": 0.339,
+     "persistencia": 0.453,
+     "normal": 0.318
+    },
+    "tipo": "retrospectiva"
+   }
+  },
+  "2": {
+   "filas": 3016,
+   "w": [
+    0.31803,
+    -0.14531,
+    -0.04412,
+    0.08594,
+    0.06652,
+    0.02284,
+    -0.03253,
+    -0.12709
+   ],
+   "cortes": [
+    -0.50169,
+    0.89224
+   ],
+   "media": [
+    0.46517,
+    1.81226,
+    2.15059,
+    8.69135,
+    0.7528,
+    1.49009,
+    -0.78578,
+    0.58654
+   ],
+   "escala": [
+    0.29755,
+    1.12666,
+    1.26299,
+    3.50045,
+    1.0181,
+    1.31496,
+    2.37426,
+    0.3643
+   ],
+   "backtest": {
+    "n": 2120,
+    "fechas": 57,
+    "error": 0.6906,
+    "error_persistencia": 0.7226,
+    "error_normal": 0.6821,
+    "habilidad": 0.044,
+    "t_persistencia": 1.43,
+    "publicable": false,
+    "rps": {
+     "modelo": 0.2191,
+     "persistencia": 0.3613,
+     "normal": 0.2243
+    },
+    "acierto": {
+     "modelo": 0.33,
+     "persistencia": 0.447,
+     "normal": 0.318
+    },
+    "tipo": "retrospectiva"
+   }
+  },
+  "3": {
+   "filas": 2976,
+   "w": [
+    0.34961,
+    -0.12701,
+    -0.06374,
+    0.09312,
+    0.0699,
+    -0.00888,
+    -0.02462,
+    -0.11548
+   ],
+   "cortes": [
+    -0.51241,
+    0.89486
+   ],
+   "media": [
+    0.46391,
+    1.81246,
+    2.15334,
+    8.68906,
+    0.75516,
+    1.48995,
+    -0.78568,
+    0.58356
+   ],
+   "escala": [
+    0.29665,
+    1.12938,
+    1.26985,
+    3.50907,
+    1.01829,
+    1.31953,
+    2.38272,
+    0.36483
+   ],
+   "backtest": {
+    "n": 2083,
+    "fechas": 56,
+    "error": 0.6942,
+    "error_persistencia": 0.7086,
+    "error_normal": 0.6822,
+    "habilidad": 0.02,
+    "t_persistencia": 0.64,
+    "publicable": false,
+    "rps": {
+     "modelo": 0.2189,
+     "persistencia": 0.3543,
+     "normal": 0.2246
+    },
+    "acierto": {
+     "modelo": 0.322,
+     "persistencia": 0.451,
+     "normal": 0.318
+    },
+    "tipo": "retrospectiva"
+   }
+  }
+ }
+}

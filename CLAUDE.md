@@ -6,319 +6,2135 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
-## Auditoría de seguridad (2026-11-30, Mikel: «arréglalo todo»)
+## Vigías de seguridad y de «nada roto» (2027-01-01, Mikel: «refuerza o crea los robots/agentes necesarios para revisar que no haya nada roto, que sea seguro, sin fuga de datos ni interacciones que no se deban dar»)
 
-Migraciones **sin aplicar** (cada una necesita su sí y `sql-aprobado`):
-`miembros_grupo_update_columnas` (en `20261130100000_seguridad_auditoria.sql`) (UPDATE de miembros_grupo
-solo en las columnas `compartir_*`; WITH CHECK en salidas_pesca y
-spots_usuario), `contactos_emergencia_maximo` (en `20261130100000_seguridad_auditoria.sql`) (5 contactos
-por usuario), `regalo_black_friday_unico` (en `20261130100000_seguridad_auditoria.sql`) (un regalo BF por
-comprador), `rayos_tope_usuario` (en `20261130100000_seguridad_auditoria.sql`) (60 consultas de Xweather
-por usuario y día; tabla nueva en el baseline),
-`invitaciones_grupo_rpc` (en `20261130100000_seguridad_auditoria.sql`) (las invitaciones de grupo las crea
-`crear_invitacion_grupo`; fuera el INSERT del cliente) y
-`permisos_funciones` (en `20261130100000_seguridad_auditoria.sql`) (es_miembro_de solo responde por uno
-mismo; rls_auto_enable sin EXECUTE). El código funciona con y sin ellas.
+Todo sin IA, gratis (minutos de Actions del repo público) y solo lectura.
+Cada uno abre **un** Issue (que le llega por email a Mikel) solo cuando algo
+falla, lo comenta mientras siga fallando y **lo cierra solo** al volver a
+estar bien (el patrón de `vigia-alta.yml`).
 
-- `/sos-alerta`: 3 avisos por email por hora y usuario, 5 destinatarios
-  como mucho; el aviso lo registra el servidor (alarma.html ya no inserta
-  en alertas_sos). Si no se puede contar, se envía (es una emergencia).
-- `/identificar-captura` falla cerrado (503 `sin_comprobar`) y reserva la
-  fila de uso_claude antes de llamar a Claude (PATCH después).
-- Texto de la base en innerHTML: siempre escapado (`esc` en grupos.html,
-  `escaparHtmlCam` en index.html, `escNombre` en diario.html).
-- Workflows: `permissions` mínimo en todos; inputs por `env:`, nunca
-  `${{ inputs.* }}` dentro de `run:`. Pendiente: fijar acciones a SHA.
-- Test: `test/seguridad-2026-11-30.test.js`, `test/escapar-html.test.js`,
-  `test/sos-limite.test.js`.
+**1. `vigia-esquema.yml` ampliado (D15 de comun `estandares/supabase.md`)**,
+03:41 UTC, ~1 min. Además de RLS, nombres de políticas y migraciones, ahora
+compara con `supabase/baseline-seguridad.json`:
+- el `using` y el `with check` de cada política (una política que conserva
+  nombre y alcance pero pasa de `auth.uid() = user_id` a `true` salta);
+- las funciones SECURITY DEFINER de `public`: `search_path` y si `anon` /
+  `authenticated` pueden ejecutarlas (sección `funciones`);
+- Storage: buckets (público/privado) y políticas de `storage.objects`
+  (sección `storage`);
+- los requisitos D5/D7/D9/D10/D19/D20 de comun con la lógica de
+  `comun/consultas/supabase-seguridad.sql`; lo aceptado a propósito va en
+  `supabase/excepciones-seguridad.json` (requisito, objeto y detalle
+  exactos + motivo). Hoy: los buckets públicos `fuentes-gratuitas` y
+  `oleaje-camaras` y los grants por columna de `sugerencias`.
+- **Invariantes de datos** (`.github/scripts/invariantes-query.sql`, solo
+  recuentos; lógica `scripts/vigia/invariantes-logica.mjs`): ningún aviso
+  enviado después de su baja (mar bueno, temporal, consejos de la prueba,
+  recordatorio del spot gratis, finde con los dos canales apagados,
+  novedades por `app_metadata`) y ninguna suscripción «activa» con el
+  periodo acabado hace más de 3 días (webhook de Stripe que no se entera).
+  Una clave que no llega es rojo, no verde.
+- Las dos consultas corren con `default_transaction_read_only=on`.
+- El baseline **no se escribe solo**: cada pasada sube el artefacto
+  `baseline-propuesto` (estado vivo normalizado). En la PR de una migración
+  se copia de ahí lo que cambia (tablas/políticas con su using/check,
+  funciones, storage). Si el baseline aún no tiene una sección o el
+  using/check de una política (políticas añadidas antes del 2027-01-01),
+  sale `::warning::`, no rojo; una vez guardado, cualquier cambio es rojo.
+- Issue: «🔐 Vigía de esquema: cambios sin revisar o datos que no cuadran».
+- Tests: `test/vigia-esquema.test.js`, `test/vigia-invariantes.test.js`.
 
-## Aviso de mar bueno (2026-12-01, Mikel: «hazlo»; APAGADO hasta que lo encienda)
+**2. `vigia-robots.yml` (nuevo)**, 08:47 UTC, ~2-4 min/día. Un job:
+- `scripts/vigia/robots.mjs` (API REST de GitHub): cada workflow con
+  `schedule` ha corrido desde su última hora programada (con 12 h de
+  holgura por los retrasos de GitHub; cuentan también los
+  `workflow_dispatch` que lanza pg_cron) y no lleva 3 ejecuciones seguidas
+  en rojo; `tests.yml` y `secretos.yml` en verde en el último push a main;
+  el último despliegue de **Cloudflare Pages** de main bien; cada
+  publicación de `scripts/marketing/posts-*.jsonl` de los últimos 14 días
+  tiene su Issue de PIEZA con «marketing», sin «veto», y no se publicó dos
+  veces. Un workflow desactivado a mano es una nota; por inactividad, rojo.
+- `scripts/vigia/fugas.mjs` (desde fuera, sin sesión, clave publicable):
+  ninguna tabla del baseline devuelve filas a `anon` salvo las de
+  `TABLAS_PUBLICAS` de `fugas-logica.mjs` (cada una con su motivo; una
+  tabla pública nueva se añade ahí en la PR de su migración), y esas sin
+  columnas personales (`user_id`, `email`, `creado_por`…); cada Function
+  con GET, sin sesión, no devuelve emails ajenos, JWT, claves, ni ids de
+  usuario ni da 5xx; las de admin (`SOLO_CON_SESION`) dicen que no sin
+  sesión y con un token falso. Nunca imprime valores, solo el tipo y dónde.
+- **Puertas de Supabase Auth** (`scripts/vigia/auth-logica.mjs`, tras el
+  aviso de Supabase de ataques de credenciales, 2027-01-01): `GET
+  /auth/v1/settings` con confirmación de email obligatoria, sin anónimos y
+  solo email + Google; y `/otp` (`create_user: false`),
+  `/token?grant_type=password` y `/recover` **sin** `captcha_token` tienen
+  que dar `captcha_failed` (CAPTCHA exigido en el servidor, no solo en
+  `login.html`). Email inventado `@costaviva.invalid`: aunque faltara el
+  CAPTCHA no se crea nadie ni sale ningún email. `/signup` no se prueba
+  (sin CAPTCHA crearía una cuenta). Test: `test/vigia-auth.test.js`.
+- Issue: «🛠️ Vigía de robots y fugas: algo está roto o se ve lo que no debe».
+- Tests: `test/vigia-robots.test.js`, `test/vigia-fugas.test.js`.
 
-Retención (robot de patrones de uso, 30/11: cuentas que se enfrían). Email
-«🌊 Mar bueno en <spot>» **solo a quien lo pide** (LSSI): casilla «Avísame
-por email cuando el mar esté bueno en mi spot favorito» en «Tu cuenta»
-(`suscripcion.html#mar-bueno`), **desmarcada por defecto**. Sin IA ni APIs de
-pago.
+**Ubicaciones propias sin anon y las públicas sin dueño (2027-01-01,
+Mikel: «1 sí» y «Sí. Si son públicos»)**:
+- `20270101190000_spots_usuario_sin_anon.sql` (aplicada): `anon` sin
+  ningún permiso en `spots_usuario`; ya no está en `TABLAS_PUBLICAS`.
+- `20270101210000_spots_publicos_aproximados.sql` (PENDIENTE de aplicar):
+  la tabla solo da a cada uno **sus** filas (policy «ver solo mis
+  ubicaciones»); las públicas de los demás salen de
+  `ubicaciones_publicas_otros()` (SECURITY DEFINER, `search_path` vacío,
+  solo `authenticated`): `id, nombre, tipo, pais, ccaa` y `lat/lon`
+  redondeadas a 2 decimales (~1 km), **nunca `user_id`** ni el GPS exacto.
+  `index.html`, `diario.html` y `assets/js/tabla-vista.js` leen la tabla con
+  `.eq("user_id", …)` y suman las de la RPC como «públicas de otros» (ni
+  📌 ni borrar). Los grupos (`obtener_ubicaciones_grupo`) siguen igual, a
+  propósito. Tests: `test/spots-publicos.test.js` y el de
+  `test/navegador/tabla.test.mjs`.
+- Si algún día una página pública necesita ubicaciones de usuarios: una
+  Function con la service role, sin `user_id` y redondeadas; nunca un
+  grant a `anon`.
 
-- **Mar bueno** (`functions/_lib/mar-bueno.js`): en las próximas 24 h de la
-  previsión precalculada (`prevision/es.json`, los 8 bloques de 3 h) hay
-  **2 bloques seguidos de día** (empiezan de 6:00 a 18:00, hora del spot) con
-  **índice de mar < 34**: la fórmula de `indiceMar()` de `index.html` (test
-  que lo compara) y el corte del verde «tranquilo» de `nivelMar()`. Solo
-  spots fijos favoritos (los personalizados no están en `/prevision`; NZ
-  tampoco por ahora). Hasta 3 spots por email.
-- **1 email cada 7 días como mucho**: `reservar_aviso_mar_bueno()` marca
-  `perfiles.aviso_mar_bueno_ultimo_en` antes de enviar y
-  `anular_reserva_aviso_mar_bueno()` la quita si Resend falla.
-- **Baja en un clic**: enlace `/baja-mar-bueno?t=<aviso_mar_bueno_token>`
-  (GET apaga y enseña una página; POST para `List-Unsubscribe-Post`, RFC 8058)
-  + cabeceras `List-Unsubscribe` (`enviarEmail` admite `headers`). El email
-  dice por qué lo recibe. es/en/pt por `user_metadata.idioma`.
-- **Interruptor `AVISO_MAR_BUENO_ACTIVO`** (Cloudflare Pages, solo `true`):
-  apagado, `/avisar-mar-bueno` responde 200 `apagado` sin leer nada.
-- Cron: `aviso-mar-bueno.yml` a las 17:43 UTC (mañana entero en las 24 h),
-  `X-Cron-Secret` con `PRESION_CRON_SECRET`. Guarda: más de 100 de golpe, no
-  envía ninguno. Sin previsión precalculada reciente, no envía.
-- Migración **sin aplicar** `20261201090000_aviso_mar_bueno.sql` (columnas
-  en `perfiles` + RPC `fijar_aviso_mar_bueno` para authenticated y 4
-  funciones solo service_role; sin tablas ni policies nuevas). Sin ella la
-  casilla no sale y el endpoint responde `migracion_pendiente`.
+**3. `consultar-bd.yml` (nuevo)**: consultas de solo lectura a producción
+sin el conector de Supabase (que pide el visto bueno de Mikel en cada
+llamada). Lanzado a mano con el nombre de un fichero de
+`supabase/consultas/` (p. ej. `resumen-seguridad.sql`). Barreras
+(`scripts/vigia/consulta-segura.mjs`, `test/consulta-segura.test.js`): un
+solo SELECT/WITH sin escrituras, `set_config` ni meta-comandos; sesión en
+solo lectura y 60 s; y como los registros son públicos, de la salida solo
+pasan números (hasta 8 cifras), booleanos, fechas y textos cortos de
+catálogo; emails, uuids, tokens, coordenadas exactas, teléfonos y textos
+largos salen «(oculto)». Aun así: consultas de recuentos, nunca de filas de
+personas, y ningún recuento de clientes o usuarios (D18).
+
+**Lo que solo se cambia en el panel de Supabase (lista para Mikel,
+2027-01-01)**. Costaviva → https://supabase.com/dashboard/project/imncbmizxkorotpeisic
+1. Authentication → Attack Protection (o Providers → Email) → **Prevent use
+   of leaked passwords**: encender (necesita plan Pro; si no se ofrece,
+   queda dicho aquí). La app entra sobre todo por enlace sin contraseña,
+   pero `signInWithPassword` sigue existiendo.
+2. Authentication → Providers → Email → **Minimum password length: 8** y
+   *Password requirements* con letras y números (A13 de comun).
+3. Authentication → Rate Limits: dejar el envío de emails en ~30/h (el SMTP
+   es Resend), *token verifications* y *sign-ups/sign-ins* en 30 por 5 min
+   por IP; subir solo si el vigía del alta o un usuario real chocan.
+4. Authentication → Multi-Factor: dejar **TOTP** encendido (viene así) para
+   poder exigirlo a los administradores (pendiente de código + SQL, ver la
+   propuesta del 2027-01-01 en el informe de la sesión).
+5. Authentication → Attack Protection → CAPTCHA: comprobar que sigue
+   **Turnstile** encendido (el vigía lo comprueba cada día desde fuera).
+6. Project Settings → Database → **Network Restrictions**: no encender sin
+   más: los runners de GitHub (vigías, copia, migraciones) entran por el
+   pooler desde IPs que cambian. Solo viable con una lista de rangos de
+   GitHub muy larga o un runner propio.
+7. Advisors → Security Advisor: mirarlo una vez al mes (la auditoría
+   mensual de comun); lo que saque de RLS/definer ya lo vigila
+   `vigia-esquema.yml` cada día.
+8. Passkeys (`passkeys_enabled: false` en `/auth/v1/settings`): viable más
+   adelante; no aporta mientras el alta sea por enlace + Google.
+
+Lo que ya había y sigue igual: `pruebas-rls.yml` (copia local del esquema,
+usuarios A/B/C, lunes), `secretos.yml` (gitleaks), `security-scan.yml` (ZAP
+pasivo, lunes), `navegador.yml`, `auth-test.yml`, `smoke-test.yml`,
+`vigia-alta.yml`, `vigia-paginas.yml`, `vigia-frescura.yml`, `copia-bd.yml`,
+Dependabot y `test/sin-emails-personales.test.js`.
+
+## Mapa de robots: dueños, familias y dependencias (2027-01-01, Mikel: «¿organizar jerárquicamente esos robots? ¿Y las interdependencias?»)
+
+Sin IA, sin red, gratis. `node scripts/robots/mapa.mjs` (lógica en
+`scripts/robots/mapa-logica.mjs`, test `test/mapa-robots.test.js`) lee cada
+`.github/workflows/*.yml` y deja `datos-robots/robots/mapa.json` (nodos con
+familia, dueño, cron, nivel y nº de dependientes; aristas; ciclos) y
+`datos-robots/robots/MAPA.md` (por dueño → familia → robot, y un grafo
+Mermaid). Lo regenera cada lunes el job `mapa` de `vigia-robots.yml` (solo
+sube `datos-robots/robots/`, con `[skip ci]`); a mano, Run workflow.
+
+- **Qué ve solo**: lo que sube cada workflow con `git add` (variables `F=`,
+  `env:` y `for f in` resueltas) y lo que escriben/leen sus scripts
+  (`node|python|bash scripts/…`, siguiendo sus imports propios); las
+  Functions que llama por URL (un nivel); de un `functions/_lib/` importado,
+  solo sus `*-datos.js`/`.json`; `subir-storage.mjs <dir> <prefijo>`; y
+  `workflow_run`. La CI (sin cron, push/PR y sin subir nada: `tests.yml`,
+  `navegador.yml`…) no es consumidora. Nivel 0 = no depende de nadie; si
+  no, 1 + el camino más largo; los de un ciclo comparten nivel.
+- **Lo que no se ve** (tablas de Supabase, subidas al Storage sin prefijo,
+  un script que ejecuta el cálculo de `functions/prevision.js`) va a mano en
+  `scripts/robots/dependencias-extra.json`, cada uno con su `motivo`.
+- **Dueños** en `scripts/robots/duenos.json`: CAD (datos del mar, cámaras,
+  algoritmo, previsiones), CTO (vigías, seguridad, copias, pruebas,
+  mantenimiento), CBD (Instagram/reels, SEO, KPIs, lonjas) y
+  Vicepresidente (avisos a usuarios, suscripciones y lo demás). **Un
+  workflow nuevo con cron sin familia pone en rojo `tests.yml`**: se añade
+  ahí en la misma PR.
+- **Salud medida (momento 0, 2027-01-01)**: el job `mapa` corre
+  `mapa.mjs --metricas`, que con el `GITHUB_TOKEN` (solo `actions: read`)
+  baja de la API de Actions las ejecuciones de 30 días de cada workflow
+  (rama main; como mucho 1000, así que los de cada 30 min cubren ~20 días)
+  y añade a cada nodo de `mapa.json`: `ejecuciones_30d`, `exito_30d_pct`,
+  `exito_7d_pct`, `fallos_30d`, `canceladas_30d`, `fallos_seguidos`,
+  `duracion_mediana_min`, `duracion_p90_min`, `minutos_30d`,
+  `ultimo_exito`, `limite_min` (mayor `timeout-minutes`) y
+  `cerca_del_limite` (p90 ≥ 80 % del límite). `MAPA.md` gana la columna
+  «Salud 30 d». Lógica pura en `scripts/robots/metricas-logica.mjs`
+  (`alertasDe`: 3 fallos seguidos, <90 % de éxito en 7 días, p90 cerca del
+  límite o >15 min). Duración = `run_started_at` → `updated_at` (reloj, no
+  minutos facturados). Sin token, el mapa sale como antes.
+- **Reparto del momento 0** (campo `_reparto` de `duenos.json`):
+  `vigia-encuadre-camaras` al CAD, `probar-cambio-plan` y
+  `probar-checkout-stripe` al CTO (Pruebas), `robot-patrones-uso` al
+  Vicepresidente («Experiencia de usuario y uso»). `grabador-temporal.yml`
+  sin `schedule:` (acabó el 21/12; solo a mano).
+- **Causa raíz en el vigía**: si varios robots están en rojo o parados y
+  uno deja lo que usan otros (directa o indirectamente), el Issue de
+  `vigia-robots.yml` dice «causa raíz: X; afecta a: Y, Z» en una línea en
+  vez de un aviso por robot (`lineasRobotsRotos` de
+  `scripts/vigia/robots-logica.mjs`). El mapa se calcula en el momento, no
+  se lee el de la semana.
+
+## El panel de admin, solo para Mikel (2027-01-01, Mikel: «no MFA, solo soy yo. Asegúrate que no le aparece a nadie»)
+
+- `admin.html` llama a `es_admin()` antes de cualquier otra RPC o Function:
+  si da `false`, `location.replace("/")` y el módulo se detiene (espera
+  infinita, sin error); si la RPC falla, el aviso «no es para ti» y nada
+  más. `etiquetar-olas.html` igual. Las dos llevan además `<meta
+  name="robots" content="noindex, nofollow">` (ya tenían `X-Robots-Tag`
+  y no están en el sitemap).
+- El enlace ⚙️ (`#enlaceAdmin`) empieza oculto y solo se enseña con
+  `es_admin() === true`. La seguridad de verdad sigue en el servidor: cada
+  `admin_*` de Postgres comprueba `es_admin()`, y `functions/admin-*.js`
+  usan `requireAdmin` (y están en `SOLO_CON_SESION` del vigía de fugas);
+  `comunidad-moderar` y `escamas-conceder` van por token aleatorio del email.
+- Tests: `test/admin-solo-mikel.test.js` y
+  `test/navegador/admin-solo.test.mjs` (un usuario no admin vuelve a la
+  portada sin pedir nada de admin). `/etiquetar-olas` pasa de `CON_LOGIN` a
+  `SOLO_ADMIN` en `navegador.test.mjs`.
+
+## Capturas por voz y «Hoy voy a por…» (2027-01-01, Mikel: «Haz todo»)
+
+- **🎙 Dictar capturas por voz** (diario, bajo «➕ Añadir captura» de cada
+  entrada): Web Speech API del navegador (`SpeechRecognition` /
+  `webkitSpeechRecognition`, idioma `I18n.locale()`), **sin IA, sin API de
+  pago, sin subir audio**. Sin reconocimiento en el navegador, el botón no
+  sale. `assets/js/voz-capturas.js` (puro) convierte «dos sargos y una lubina
+  de 45», «tres txitxarros», «25 cabrillas devueltas», «una lubina de 2
+  kilos» en líneas con el catálogo del desplegable (`catalogoEspecies`: todos
+  los nombres de especies.json, científico, comunidad; «tx» se lee «ch»;
+  nombres sin «legítimo/vulgar/arrunta/European/Atlantic»; desempate por las
+  especies del spot) y los sinónimos **verificados** de `sinonimos_especie`.
+  Números en palabra es/pt/en (uno..veinte, «treinta y dos», «un par de»,
+  «media docena»), plurales (-s, -es, -ces, -ak) y lo no entendido se dice.
+  Tarjeta con +/- por especie; se guarda como a mano: una fila de `capturas`
+  por pez (`talla_medida`/`peso_medido` = false si se dijo la medida) y las
+  devueltas como su recuento (`Devueltas.filaDevuelta`). Hora = ahora solo si
+  la jornada está en curso hoy. Tests: `test/voz-capturas.test.js`,
+  `test/navegador/diario-voz.test.mjs` (`CAPTURAS_VOZ=<carpeta>`).
+- **🎯 Hoy voy a por…** (botón en el mapa bajo la píldora de modalidad y en
+  /tabla): rejilla con las ≤ 10 especies de temporada sin veda en la región
+  del centro del mapa (o `cv-tabla-centro` en la tabla), en el orden de
+  especies.json, y «Ver todas» del país. Al elegir una: **una llamada a
+  `/hoy-especie?spot=&especie=` por cada uno de los 6 spots más cercanos**
+  (≤ 60 km; la misma cuenta que la ficha, caché de 30 min en el edge; nada de
+  modelo nuevo), ordenados por la nota de su mejor hora de hoy; cebos
+  (`cebosParaRegion`), técnicas habituales (objetivo-tecnica.json, al revés),
+  talla mínima de la zona y veda. Solo España y Portugal (el botón se oculta
+  en NZ/Florida). `/hoy-especie` no recibe la modalidad: la nota es la de
+  costa. Lógica pura `assets/js/voy-a-por.js`, hoja `voy-a-por-vista.js`.
+  Tests: `test/voy-a-por.test.js`, `test/navegador/voy-a-por.test.mjs`
+  (`CAPTURAS_VOY_A_POR=<carpeta>`). Cuenta gratis: solo el mejor spot (con
+  su hora) y «Con Premium ves N más»; Premium, la lista entera
+  (`recortarPorPlan`, `Plan.premiumEn` con `window.estadoPlan`).
+
+## Muro del grupo con reacciones (2027-01-01, PENDIENTE del sí de Mikel para el SQL)
+
+En grupos.html, cada captura compartida del grupo lleva un «👏» con su
+contador: una reacción por persona, captura y grupo; a las propias solo se ve
+el contador. Tabla `reacciones_captura_grupo`
+(`supabase/migrations/20270101120000_reacciones_grupo.sql`): PK
+(grupo_id, captura_id, user_id), FK a `miembros_grupo` (al salir del grupo se
+borran tus reacciones) y a `capturas` (cascade). RLS: ver e insertar solo si
+`captura_visible_en_grupo()` (security definer; es miembro y la captura sigue
+compartida en ESE grupo, el mismo filtro que `obtener_capturas_grupo`);
+insertar solo con `user_id = auth.uid()`; borrar solo la propia; sin UPDATE;
+anon nada. Sin textos ni comentarios. Mientras la migración no esté aplicada
+(PGRST205/42P01), el muro sale como antes, sin botones. Lógica pura
+`assets/js/muro-grupo.js`; tests `test/muro-grupo.test.js` y
+`test/navegador/muro-grupo.test.mjs` (`CAPTURAS_MURO=<carpeta>`).
+
+## Vigía del alta: un alta de prueba cada día por cada entrada (2026-12-31, Mikel: «un agente que, todos los días, intente un alta por cada uno de los sitios posibles»)
+
+El 19/12 el alta se rompió sin avisar: días con 0 altas mientras /empieza
+recibía cientos de visitas de los reels. `vigia-alta.yml` (06:37 UTC y a
+mano; sin IA ni API de pago; `AUTOMATION_PAUSED`; sin Dependabot) hace dos
+comprobaciones contra producción:
+
+- **`scripts/vigia/alta.mjs`** (Playwright 1.56.1, como `navegador.yml`): 10
+  entradas (`/ig`, reel con zona, `/ig/lubina/costa-vasca`, Facebook, `/login`,
+  `/login?alta=1`, `/nz` y `/login?alta=1&lang=en`, `/pt` y `…&lang=pt`) × 6
+  navegadores (Instagram Android e iPhone, Facebook Android, Chrome Android,
+  Safari iPhone, Chrome ordenador, con sus user agents reales). En cada una
+  pulsa como una persona (en `/login`, «Crear cuenta» primero):
+  «Continuar con Google» → tiene que salir a `/auth/v1/authorize` de nuestro
+  Supabase con `provider=google` y vuelta a costaviva.org, y Supabase tiene que
+  contestar 302 a accounts.google.com (un GET sin seguir la redirección, una
+  vez por URL; Google nunca se abre); «Continuar con mi email» con
+  `vigia@example.invalid` → el `POST /auth/v1/otp` (email, `create_user`,
+  CAPTCHA, aceptación, `redirect_to`) **se contesta en el robot y nunca llega a
+  Supabase** (ni cuenta ni email) y tiene que salir «Revisa tu email»; dentro
+  de las apps, «Ábrelo en Safari/Chrome» → `x-safari-https://` o `intent://`
+  bien formado, la pista y un Google que sigue funcionando. Un clic sin
+  efecto en 8 s, un botón que no se ve o está desactivado = FALLO; errores
+  de JS o ficheros propios que no cargan = AVISO. El CAPTCHA no da token a un
+  robot: en esas pruebas se simula, y aparte (una por navegador, en
+  `/login?alta=1`) se mira que el Turnstile de verdad carga y se pinta sin
+  error de sitekey/dominio. Las visitas del robot no cuentan (cookie
+  `cv_interno=1`, `CostavivaVigia` en el UA, `/contar-visita` y `/api/errores`
+  contestados en el robot). Lo puro en `scripts/vigia/alta-logica.mjs`. En
+  local: `npm i --no-save --no-package-lock playwright@1.56.1`, `npx playwright
+  install chromium`, `node scripts/vigia/alta.mjs [--solo entrada,perfil]`.
+- **Google sin desplazar** («pliegue», lo que de verdad se rompió: desde #1063
+  el alta iba debajo de la tarjeta del dato y en `/ig/lubina/costa-vasca`
+  Google acababa en y≈914 de un móvil de 844 px; desde #977 `/` mandaba a
+  /empieza a quien no venía de campaña): en los 5 móviles (todos 390×844) y
+  las 6 entradas tipo /empieza, con la tarjeta «Hoy en tu zona» ya cargada
+  (`#hoyZona` sin `aria-busy` + red en calma + 2 s), el borde inferior de
+  «Continuar con Google» tiene que quedar dentro de la pantalla; si la
+  tarjeta se ocultó porque su dato no llegó, AVISO (la medida no vale). Y la
+  portada, por GET sin cookies: `/` → 302 a /login; `/?utm_source=instagram`
+  → /empieza (#1165).
+- **`scripts/vigia/visitas-sin-altas.mjs`**: 40 visitas o más a /empieza y
+  /login (`visitas_publicas`, días UTC desde hace 48 h) y 0 cuentas nuevas en
+  `auth.users` = FALLO. Es lo que pilla un alta rota por dentro (Supabase,
+  CAPTCHA de verdad, el email que no llega) que el navegador no puede ver sin
+  dar de alta a alguien. Solo los dos números en el log.
+- **Aviso**: Issue «Vigía del alta: el alta falla» (como
+  `aviso-token-programador.yml`; le llega a Mikel por email), un comentario
+  cada día que siga fallando, y se cierra solo el primer día que todo va bien.
+  Solo textos limpios (`limpiar()`): el repo es público.
+- Tests: `test/vigia-alta.test.js` (tests.yml).
+
+## El dato de tu spot: email del día 12 de la prueba (2026-12-25, Mikel: «Monta el email con el dato de su spot»; APAGADO hasta que lo encienda)
+
+De las 33 cuentas que acaban la prueba entre el 26/12 y el 5/1, 0 suscritas:
+24 solo usaron la app el día del alta, 7 guardaron un favorito y ninguna
+apuntó capturas. El email les lleva el valor: el índice de pesca de su spot.
+Sin IA, sin APIs de pago, sin SQL nuevo (app_metadata), nunca Open-Meteo.
+
+- **Lógica pura**: `functions/_lib/dato-spot.js` (es/en/pt). **Spot, en este
+  orden**: 1) primer favorito (`spots_favoritos`, fijo o propio); 2) primer
+  spot propio de costa (`spots_usuario`); 3) zona de la campaña del alta
+  (`origen_altas.campana` o `user_metadata.origen.campana`:
+  `reel-lubina-costa-vasca` → `spotDeZona` de /hoy-especie, con la especie
+  del reel si está de temporada); 4) región de la base (spot fijo ≤ 150 km)
+  o, sin base, la del idioma (pt → Portugal, es → Costa vasca; en inglés,
+  ninguna: no se envía). Solo España y Portugal. En 3 y 4 dice «Spot con
+  mejor mar en <zona>» y el botón «Ver el spot en la app»; **nunca «tu
+  spot»** si lo elegimos nosotros.
+- **Contenido**: mañana y los dos días siguientes (hora del spot), por día la
+  mejor hora de luz (6-21 h) con el mar ≥ 50: pesca 0-100 con nivel
+  (buena/normal/tranquila), especie, mar (perfecta/con ojo), ola, viento y
+  mareas; sin ninguna hora así, «Mar movida todo el día: buen día para
+  preparar la próxima salida». Los motivos ▲ (solo los que suben) de
+  `respuestaHoyEspecie` a la mejor hora del mejor día. **Mismas cuentas que la
+  app**: `serieHorariaSpot`, `indicesMarPorHora` (sacada de `resumenFinde`
+  sin cambiarla), `puntuacionesPorHora`, `mareasDelDia` (desde hoy descarta
+  el extremo de las 00:xx que el ajuste al minuto pasaba al día anterior;
+  también en el finde) y `consultasFinde`. Asunto: «Este finde en Getxo: buen
+  día para pescar lubina el sábado» (pesca ≥ 60) o «Getxo: el martes a las
+  8:00, la mejor hora para pescar lubina». Botón grande a `/?spot=<slug>`
+  (spot propio: `/tabla`), utm `dato-spot-prueba`. Línea suave: «Tu prueba
+  termina el X. Después puedes seguir gratis con un spot para siempre, o con
+  Premium…» (sin `SPOT_GRATIS_ACTIVO`: «…gratis con el mapa, las mareas y
+  las condiciones básicas…») y «Ver los planes». **Solo en positivo**: el
+  test prohíbe «pierdes», «se acaba», «caduca», cuentas atrás, «no salgas»…
+- **Red**: `functions/dato-spot-envio-unico.js` (`ejecutarDatoSpot`). Lee la
+  API de admin de Auth + `perfiles` (`select=*`), `suscripciones`,
+  `accesos_permanentes`, `invitaciones` (100 % canjeadas), favoritos, spots
+  propios y `origen_altas`. Nunca: email sin confirmar, suscriptor o
+  ex-suscriptor, admin y alias, acceso permanente, invitación del 100 %,
+  `desactivado_en`, bajas de cualquier email nuestro; y, justo antes de
+  enviar, `fin_prueba_fuera_de_ciclo()` y relee la marca. Marca
+  `app_metadata.dato_spot_prueba` SOLO tras Resend 2xx (E8). Log y respuesta:
+  solo recuentos e ids.
+- **Automático** (paso de `avisar-fin-prueba.js`, cron de siempre): desde el
+  día 12 hasta el fin de la prueba (`desactivar_previsto_en` o día 14), de
+  9:00 a 20:59 de Madrid, lotes de 2; **solo con `DATO_SPOT_ACTIVO=true`**
+  (apagado: ni lee la lista). Más de 10 pendientes: no envía ninguno, rojo y
+  email al admin.
+- **Envío único** (`dato-spot-envio-unico.yml`, solo a mano): `contar` (cuántas
+  y de dónde sale su spot: favorito/propio/campana/region/sin_spot) → `enviar`
+  escribiendo «enviar»; pruebas que acaban en ≤ 10 días; lotes de 4 en bucle
+  mientras queden; guarda de 80. Misma marca: no repite con el cron.
+- **Encenderlo** (Mikel, tras ver la vista previa): envío único (contar →
+  enviar) y/o `DATO_SPOT_ACTIVO=true` en Cloudflare Pages Production +
+  redeploy (trampa 1).
+- Tests: `test/dato-spot.test.js` (tests.yml) y
+  `test/navegador/emails-dato-spot.test.mjs` (capturas con
+  `CAPTURAS_DATO_SPOT=<carpeta>`); datos inventados en `test/datos-dato-spot.mjs`.
+
+## Caudal de los ríos frente a su normal histórico (2026-12-25, riada del 21-23/12; Mikel: «no me valen los últimos 30 días»)
+
+Los `umbralBajo`/`umbralAlto` del SAIH del Cantábrico son sus niveles de
+**aviso** (amarillo) y **alarma** (rojo) de riada: el Pas avisa a 251 m³/s.
+El caudal se clasifica frente al **caudal normal histórico de ese mes** en su
+estación, con una sola regla para toda la app: `assets/js/caudal-nivel.js`
+(`window.CaudalNivel`, como `indice-mar.js`; los módulos cargan
+`import "./caudal-nivel.js"` y `import "../datos/caudal-normal.js"`).
+
+- **Registro del caudal normal**: `assets/datos/caudal-normal.json` (y el
+  mismo JSON como script clásico, `caudal-normal.js`, `window.CaudalNormal`),
+  generado por `scripts/fuentes/caudal-normal.py` del **Anuario de Aforos del
+  CEDEX** (ROEA, MITECO, edición 2021-2022, `afliq.csv` de cada demarcación):
+  por estación y mes del calendario, mediana, p25, p75 y p90 del caudal
+  diario de los últimos 30 años con ese mes medido (≥ 20 días); null con
+  menos de 3 años. Código ROEA = `data-codigo` del SAIH. Hoy: Sella (1292,
+  4-5 años), Besaya (1237, 26), Pas (1215, 30), Asón (1201, 4; jul-ago sin
+  normal) y Eo (1426, 10). Pendientes, explicados en el script: Segura (la
+  serie ROEA no casa con el SAIH), Júcar/Turia/Mijares (el SAIH no responde)
+  y Lagares, Tordera y Muga (no están en el anuario). Atribución en la leyenda
+  de la capa Ríos. Con un anuario nuevo del CEDEX, se cambia `ANUARIO` y se
+  vuelve a lanzar (`--dir` con los `afliq-<DEM>.csv` bajados con curl).
+- **Regla**: `veces = caudal / normal del mes`. ≥ 3 = «crecido», ≥ 7 o un
+  nivel oficial alcanzado = «riada» (cortes FRE3 y FRE7, Clausen y Biggs
+  2000), < 0,5 = «bajo». `nivel` sigue siendo bajo/normal/alto («alto» =
+  crecido o riada), así que especies.json, la tabla y los textos no cambian;
+  `grado` (normal/crecido/riada), `oficial` (aviso/alarma) y `base_fuente`
+  (historico/oficial) van aparte.
+- **Sin normal histórico** de ese río o mes: solo los niveles oficiales
+  (`nivel` «alto» si se alcanza uno), `grado` null y nada relativo. Nunca se
+  usa lo reciente como normal, tampoco en Nueva Zelanda: Waiwawa y Tairua
+  salen con el número, sin color ni nivel (Waikato no da niveles de aviso por
+  KiWIS). **Normal de NZ pendiente**: ninguna fuente histórica llega desde las
+  sesiones (KiWIS en http :8080 y data.waikatoregion.govt.nz no responden;
+  lawa.org.nz da 403). Lo que haría falta: un workflow a mano en Actions que
+  pida a KiWIS (`getTimeseriesList` de los sitios 1257 y 940) la serie de
+  medias diarias de varios años y la pase por el mismo cálculo que
+  `caudal-normal.py`, con la cita CC BY 4.0 de Waikato; antes, confirmar con
+  WRC (permiso `waikato-rc`, «pocas consultas») que una descarga histórica
+  única entra en el permiso.
+- **Nuestro registro diario** (`series/rios/<AAAA-MM>.json`) sigue creciendo,
+  pero no es el normal. Con un año o más se podrá comparar con el del CEDEX.
+- **Matriz** (`VERSION_MATRIZ` 5): `rio_crecido` = nivel «alto» con esta
+  regla; nuevos `rio_grado`, `rio_aviso_oficial` y, en `momento.rio`,
+  `grado`, `aviso_oficial`, `base_m3s`, `base_fuente` y `veces_base`.
+- Usan la regla: capa Ríos, aviso «Agua dulce del río» y `caudalRio` del
+  índice (`index.html`), la tabla (`rioDeLugar`), las páginas públicas
+  (`categoriaCaudal` de `seo/datos.js`), los avisos del agua y el reel de
+  peces.
+- Conjunto dorado con los datos reales de la riada (Pas 132 m³/s el 23/12 y
+  50 el 25/12 = riada; el 20/12, normal): `test/caudal-nivel.test.js`;
+  el cálculo del registro, `test/caudal_normal_test.py`. Un caso real que
+  salga mal, ahí.
+
+
+## EE. UU., fase 1: Florida OCULTA (2026-12-24, Mikel: «Monta lo de usa sin abrirlo al público»)
+
+A imagen de NZ, reutilizando sus piezas, y **todo oculto**: nada público,
+solo un administrador y solo con el interruptor encendido.
+
+- **Ocultación** (test `test/us-oculto.test.js`, falla si algo se escapa):
+  - `us` NO está en `REGIONES_ACTIVAS`; está en `REGIONES_SOLO_ADMIN`
+    (`functions/_lib/regiones-activas.js`) con su variable **`USA_ACTIVO`**
+    de Cloudflare Pages (apagada salvo el texto `true`).
+  - `autorizarRegion` (`vista-previa.js`): para `us`, sin `USA_ACTIVO` 404
+    también al admin; con ella, solo admin (JWT + `es_admin()`), **sin** la
+    vía de `VISTA_PREVIA_CLAVE`. Respuestas `private, no-store`, nunca en la
+    caché pública.
+  - Middleware (`functions/_lib/us/oculto-us.js`): rutas de EE. UU. = `/us/…`
+    y cualquier `?region=us`. Siempre `X-Robots-Tag: noindex, nofollow`; sin
+    `USA_ACTIVO`, `/us/…` da 404 y `/?region=us` y `/tabla?region=us` 302 a
+    `/`. `_headers` repite la cabecera en `/us/*`; `us/species.html` lleva la
+    meta. Fuera del sitemap y de robots, sin hreflang, sin enlaces desde
+    páginas, menús, selector de región ni etiquetas de región del mapa.
+  - En la app, la caja de datos `us` solo existe con `/?region=us`
+    (`REGIONES_DATOS.us` condicional en index.html): un usuario que mira
+    Florida no pide nada. Si `/prevision?region=us` no responde 200, la página
+    manda a la portada (index, tabla y `/us/species`).
+  - Robots: `fuentes-gratuitas.yml` (mar GLOBAL) e `instantanea-met.mjs`
+    (MET Norway) solo piden Florida con la **variable de repositorio**
+    `USA_ACTIVO = true`. Sin redes sociales ni marketing de EE. UU.
+- **Vistas** (para el admin con el interruptor): `/?region=us` (mapa y ficha),
+  `/tabla?region=us`, `/us/species` y `/us/species?id=us-snook` (datos por
+  `functions/us/datos.js`). Aviso amarillo «Private admin preview».
+- **Spots** (`functions/_lib/us/spots-us.js`, 30, `us-fl-…`): muelles,
+  espigones de bocana, puentes de pesca, playa y pasos del Atlántico (13),
+  Cayos (4) y Golfo (13). Coordenadas de OSM comprobadas el 2026-12-24 con la
+  API de OSM (`osm`, `costa` = vía `natural=coastline` y metros, < 500).
+  `region` = área de gestión de la FWC (las 9 de robalo/corvina/corvinata +
+  `us_fl_keys`, que va con Southwest para esas tres y con el Atlántico para
+  meros y pargos); `areaPescaUS()` de `assets/js/regiones.js` da la misma.
+  `tz`: America/New_York; America/Chicago en el Panhandle oeste
+  (`FLORIDA_CENTRO`). Región `florida` en `REGIONES` (no en
+  `IDIOMA_POR_REGION`: el idioma de EE. UU. lo decide la vista, nunca la
+  región recordada; test en i18n.test.js).
+- **Mareas NOAA CO-OPS** (dominio público, 17 U.S.C. § 105; se cita igual):
+  `scripts/fuentes/noaa-mareas.mjs` (workflow manual `noaa-mareas.yml`, PR
+  `robot/us-datos-*`) deja en `datos/us/` (no público) `noaa-estaciones.json`
+  y `noaa-mareas-AAAA.json` (hilo, MLLW, UTC, formato compacto de LINZ bajo
+  `puertos`). `functions/_lib/us/mareas-noaa.js` reutiliza `mareas-linz.js`
+  y devuelve la forma de siempre (+ `datum: "MLLW"`, estación, cita y aviso
+  «Not for navigation»). Coeficiente propio: rango / rango medio de vivas de
+  la estación (media del 10 % mayor del año). Test con un fixture real de la
+  API (`test/fixtures/noaa/`). Host: api.tidesandcurrents.noaa.gov (llega
+  desde las sesiones y desde Actions).
+- **Olas, viento y agua**: las fuentes de siempre, Copernicus GLOBAL
+  (`descargar-ibi.py --region us`, `mar/us/spots.json`) y MET Norway
+  (`atmosfera/us.json`); `regionInstantanea()` de `instantaneas.js` elige el
+  fichero por coordenadas. Hasta que el robot corra con `USA_ACTIVO`, los
+  spots salen sin índice (S/D) pero con marea y normas
+  (`completarSpotUS`, `errorDatos`). Sin boyas NDBC en la fase 1.
+- **Índices**: los mismos (`indice-mar.js`, `ventana-actividad.js`); en
+  Florida solo puntúan las especies `pais: "us"`.
+- **Unidades e idioma** (`assets/js/i18n.js`, único sitio): en las vistas de
+  EE. UU. (`I18n.pais() === "us"`), por defecto imperial, mph y mes/día/año,
+  locale en-US / es-US y ortografía de EE. UU. (`aEnUS`: color, center,
+  harbor, gray…). **Bilingüe (Mikel, 2026-12-24)**: inglés de EE. UU. por
+  defecto y castellano a elegir en el selector (solo esas dos); la elección
+  se guarda aparte (`costaviva.idioma.us`) y no va al perfil, para no cambiar
+  la app de España.
+- **Especies y normas FWC**: `scripts/us/especies-us.py` → `datos/us/
+  especies-us.json` (NO en el `especies.json` público; llegan a la app por
+  `/prevision?region=us` → `especies`). 10 especies (snook, red drum,
+  spotted seatrout, tarpon, gray snapper, sheepshead, Florida pompano,
+  cobia, Spanish mackerel, gag) con `normas_fwc` copiadas a mano de
+  myfwc.com el 2026-12-24 (temporadas, slot, mínimos TL/FL, cupos por persona
+  y barco, captura y suelta, gag del Golfo cerrado hasta el 1/9/2027) y
+  `url` de cada página. Hábitat, meses y rango de agua: heurística de
+  Costaviva (`verificado: false`). Nunca FishBase/FAO/competidores. Lógica en
+  `assets/js/normas-fwc.js` (estado del día, textos, tallas con
+  `I18n.centimetros`). **Revisar las normas antes de abrir Florida** (cambian
+  cada año: seatrout 2026, gag Atlántico 2026).
+- **Para verlo (Mikel)**: Cloudflare Pages → Settings → Variables →
+  `USA_ACTIVO = true` (Production o solo Preview) y redeploy; entrar como
+  admin en `/?region=us`. Para datos de olas/viento, además la variable de
+  repositorio `USA_ACTIVO = true` en GitHub (robots).
+- **Fase 2 pequeña (2026-12-24, hecha; sigue oculta)**: lluvia en pulgadas
+  (`I18n.lluvia`/`lluviaHora`/`unidadLluvia`, mismo sitio que el resto de
+  unidades); el buscador de `/tabla?region=us` solo sugiere sitios de
+  Florida (`enFlorida`) y la bienvenida (pueblos de España) no sale en EE. UU.;
+  en `/?region=us` no se añaden los créditos que solo valen en España/Europa
+  o NZ (`CREDITOS_SOLO_EUROPA` en index.html: EMODnet, PNOA/IGN, AEMET,
+  Puertos del Estado, LINZ...). Test `test/us-fase2.test.js` y navegador.
+- **Fase 2 (pendiente)**: más estados (Texas, Carolinas, California…),
+  comunidad, Escamas, reels y cuenta de Instagram de EE. UU. (no creada),
+  boyas NDBC como observación, revisión del inglés, precio en USD.
+
+## Medición de los emails, bienvenida con «¿Te avisamos…?» y envíos únicos de novedades (2026-12-24, Mikel: «Lanza todo»)
+
+Sin SQL nuevo (todo con service_role por REST o la API de admin de Auth).
+
+- **utm en todos los emails a usuarios**: `enviarEmail(env, { …, campana })`
+  (`functions/_lib/utm.js`) añade `utm_source=email&utm_medium=email&
+  utm_campaign=<campana>` a cada enlace a costaviva.org del texto y del HTML;
+  no toca `/baja-*`, enlaces ya etiquetados, otros dominios ni las cabeceras
+  (List-Unsubscribe). Campañas: bienvenida, recordatorio-prueba, fin-prueba,
+  spot-gratis-fin/-unico/-recordatorio, consejos-dia3/-dia10, mar-bueno,
+  temporal, recordar-confirmacion, invitacion, pago, renovacion,
+  renovacion-bizum, cambio-zona, cuenta-inactiva, cuenta-borrada,
+  acceso-permanente, fin-invitacion, novedades-2026-12. **Envío nuevo a un
+  usuario = con `campana`** (`test/medicion-emails.test.js` lo exige; los
+  avisos al admin y el SOS, no). `/spot-gratis` y `/mar-bueno-si` pasan los
+  utm a la app.
+- **HTML de los emails de texto**: `functions/_lib/email-html.js`
+  (`htmlDesdeLineas`: «👉 Etiqueta: URL» = botón, «Etiqueta: URL» = enlace,
+  «# Título», «—» = pie; `textoDesdeLineas` quita las almohadillas). Lo usan
+  la bienvenida, el spot gratis (día 14 y único) y las novedades.
+- **Alta con Google conserva la fuente**: antes 28 de 29 altas con Google del
+  último mes quedaban `desconocido` en `origen_altas` (la cuenta se crea en la
+  vuelta de OAuth sin metadatos). `login.html` guarda el origen antes de ir a
+  Google (`guardarOrigenAntesDeOAuth`, localStorage `costaviva.origenOAuth`,
+  1 h, en la política de cookies), al volver lo escribe en `user_metadata`
+  (origen y ref) y llama a `/origen-alta` (sesión; solo su fila, solo si sigue
+  `desconocido` y la cuenta tiene < 1 h; valores de las listas de origen.js).
+  Los referidos con Google siguen sin la fila de `referidos` (trigger al
+  insertar el perfil): pendiente si hace falta.
+- **Eventos**: `ver_suscripcion` lleva `{desde}` (`assets/js/desde-suscripcion.js`:
+  `?desde=` de una lista cerrada que ponen todos los enlaces y muros de la app
+  —menu, aviso-prueba, ficha, hoja, hoja-candado, hoja-7dias, hoja-pez,
+  popup-bienvenida, muro-diario/alarma/grupos, amigo, cinta-bf—, si no
+  `email:<campaña>`, `pagina:<x>` por el referrer o `directo`). `abrir_ficha`
+  ({tipo: spot, slug} o {tipo: propio}) una vez por spot y minuto en
+  `abrirPanel`; está en `EVENTOS_PASIVOS` (no cambia la activación).
+- **Experimento 1, bienvenida con «¿Te avisamos cuando haya buena mar en tu
+  spot?»** (con `AVISO_MAR_BUENO_ACTIVO=true` y si aún no lo tiene): botón a
+  `/mar-bueno-si?t=<aviso_mar_bueno_token>` (`functions/mar-bueno-si.js`).
+  El GET solo enseña la pregunta y el spot (primer favorito o el más cercano
+  a su base ≤ 40 km); **se activa únicamente con el POST de «Sí, avisadme»**
+  (consentimiento explícito; los antivirus que abren enlaces no activan nada):
+  guarda el favorito si no tenía, `aviso_mar_bueno=true` con
+  `aviso_mar_bueno_consentido_en`. Eventos `email_mar_bueno_vista` y
+  `aviso_mar_bueno_si` / `marcar_favorito` con `origen: "email_bienvenida"`.
+  Medir: % de bienvenidas (`bienvenida_email_en` desde el 24/12) con
+  `aviso_mar_bueno_si` de ese origen, y % de ellas con algún evento entre el
+  día 1 y el 7 tras el alta. Tests: `test/mar-bueno-si.test.js`.
+- **Novedades, envío único y a mano** (`novedades-envio-unico.yml`: contar →
+  enviar escribiendo «enviar»; nunca cron). «Seguimos evolucionando para que
+  Costaviva te sea aún más útil» (es/en/pt): índice de mar 0-100 con «no
+  salgas», la Comunidad, **las Escamas solo con `ESCAMAS_ACTIVO=true`** y, a
+  quien está en la prueba con `SPOT_GRATIS_ACTIVO=true`, el spot gratis al
+  acabarla. A quién (`elegirNovedades`): email confirmado, en la prueba (14
+  días desde `perfiles.creado_en`) o con suscripción trialing/active (Bizum
+  en vigor); nunca borradas, bloqueadas, pausadas, el admin y sus alias, ni
+  quien tenga cualquier `*_baja_en` o `app_metadata.baja_novedades`. Apunta
+  `app_metadata.novedades.<ID>` tras Resend (E8); guarda de 80. Baja en un
+  clic firmada (HMAC con `CRON_SECRET`, `/baja-novedades`, List-Unsubscribe).
+  Para otro envío, otro `ID_NOVEDADES` y textos nuevos. Test:
+  `test/novedades.test.js`.
+- **«¿No quieres seguir gratis, con funciones limitadas, para siempre?»**: el
+  envío único del spot gratis (`spot-gratis-envio-unico.yml`) cambió asunto y
+  primera línea (estilo de Mikel) y ahora lleva HTML y baja en un clic (la
+  del recordatorio, `/baja-spot-gratis`).
+- Navegador: `test/navegador/emails-novedades.test.mjs`
+  (`CAPTURAS_EMAILS=<carpeta>`).
+## El mar de tu finde y notificaciones push (2026-12-24, aprobado por Mikel; APAGADO hasta que lo encienda)
+
+Sin IA ni APIs de pago. Opt-in en todo (apagado por defecto).
+
+- **Email «El mar de tu finde»** (`functions/_lib/finde.js`, lógica pura y
+  textos es/en/pt; `functions/avisar-finde.js`): los **jueves de 17:00 a
+  20:59, hora local del spot** (cada país a su hora), a quien lo activó:
+  su primer favorito o, sin favorito, el spot más cercano a su base (≤ 150
+  km); en el **plan gratis**, su spot gratis (con pesca) o, si no tiene, el
+  favorito/base solo con el índice de mar (🔒 en la pesca). Sábado y domingo
+  por bloques de 3 h de luz (6-21 h) con el índice de mar
+  (`IndiceMar.calcular`, la misma fórmula) y el de pesca desde costa
+  (`puntuacionesPorHora` de seo/mejor-hora.js = `VA.indiceSpotHoras`),
+  el **mejor momento** (el de más pesca con el mar ≥ 50; sin pesca, el mejor
+  mar; ninguno ≥ 50 → «mar complicado todo el finde»), las **mareas** al
+  minuto (`vertice`; con < 0,3 m de rango no se cuentan) y, a quien no es
+  Premium, «Con Premium ves los 7 días y todos tus spots». HTML en tablas con
+  estilos en línea + texto plano, Resend con `avisos@costaviva.org`, baja en
+  un clic `/baja-finde?t=` + `List-Unsubscribe` (RFC 8058). Datos: `/meteo/*`
+  con `forecast_days=4` (MET Norway + Copernicus, nunca Open-Meteo) y
+  `/prevision` (abrigo, turbidez, caudales).
+- **Reloj: el robot que ya manda los avisos.** `notificar-altas.yml` (pg_cron
+  cada 30 min) llama a `/avisar-finde` en bucle mientras queden
+  (`restantes`, lotes de `LOTE` = 6 por los 50 subrequests de Pages, máx. 40
+  lotes). Fuera del jueves por la tarde responde `fuera_de_hora` sin leer
+  nada. Uno por finde y persona (`reservar_finde` ANTES de enviar con el
+  sábado como id; si no sale ni email ni notificación, `anular_reserva_finde`).
+  Más de `LIMITE` (500) pendientes: no envía ninguno y sale en rojo.
+- **Prueba**: `email-finde-prueba.yml` (solo a mano): UN email a la dirección
+  del input con el spot del input y el próximo finde; no toca usuarios ni la
+  base de datos; vale con el interruptor apagado.
+- **Notificaciones push** (`functions/_lib/web-push.js`): Web Push con VAPID
+  (RFC 8292) y cifrado aes128gcm (RFC 8291) con WebCrypto, sin librerías
+  (comprobado contra `http_ece`; test con descifrado propio en node:crypto).
+  Solo a servicios conocidos (FCM, Mozilla, Apple, Windows); 404/410 borra
+  el dispositivo, 5 fallos seguidos también. Las usan el aviso de mar bueno
+  (`pushMarBueno`, canal `aviso_mar_bueno_push`) y el finde (`pushFinde`).
+  `sw.js` (el service worker de la PWA) pinta la notificación y al tocarla
+  abre la ruta propia que trae (nunca otra web).
+- **Cliente** (`assets/js/avisos-movil.js`, en `/suscripcion`): bloque
+  «📅 El mar de tu finde» (`#finde`, casillas email / notificación) y, en el
+  del aviso de mar bueno, «Avísame también con una notificación en el móvil»
+  y el enlace al finde. El permiso del navegador se pide **solo al pulsar
+  «🔔 Avisarme en el móvil»** (o al marcar la casilla de notificación), nunca
+  al cargar. **iPhone/iPad en Safari sin instalar** (`estadoPush` →
+  `ios_instalar`): en vez del botón, el aviso «En iPhone, las notificaciones
+  solo llegan si instalas Costaviva en la pantalla de inicio» con los 3
+  pasos (Compartir → Añadir a pantalla de inicio → abrir desde el icono).
+  Sin `PUSH_ACTIVO` o sin claves (`/push-clave` → `{activo:false}`) no se ve
+  nada de notificaciones. El email del aviso de mar bueno ofrece el finde.
+- **Migración `20261224180000_finde_y_push.sql`** (sin aplicar; solo
+  `probar`): columnas `finde_*` y `aviso_mar_bueno_push` en `perfiles` (sin
+  UPDATE del usuario: RPC `fijar_finde`, `fijar_aviso_mar_bueno_push`),
+  tabla `push_suscripciones` con **RLS estricta** (cada uno ve y borra lo
+  suyo; se escribe solo con `guardar_push_suscripcion`, máx. 10 por
+  persona), funciones del robot solo service_role, y
+  `usuarios_aviso_mar_bueno_pendientes()` rehecha con `por_email` /
+  `por_push` (sin la migración, el aviso de mar bueno sigue solo por email).
+  El spot gratis se lee con `to_jsonb(p)->>'spot_gratis_slug'` (funciona
+  aunque su migración no esté aplicada). En `baseline-seguridad.json` y en
+  `pruebas-rls/config.sql` (estricta).
+- **Encenderlo** (Mikel): (1) sí + `sql-aprobado` + aplicar la migración;
+  (2) el email: `FINDE_ACTIVO=true` en Cloudflare Pages Production y
+  redeploy (trampa 1); (3) las notificaciones: generar las claves EN LOCAL
+  con `node scripts/push/generar-claves-vapid.mjs` y crear los secrets
+  `VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY` (nunca en el repo ni en el chat;
+  generarlas UNA vez: si cambian, los dispositivos tienen que volver a
+  pulsar el botón) + `PUSH_ACTIVO=true` y redeploy. `/privacidad` (es/en/pt)
+  lo cuenta.
+- Pruebas: `test/finde.test.js` (tests.yml) y
+  `test/navegador/finde-push.test.mjs` (capturas con CAPTURAS_FINDE=<carpeta>).
+
+## Página de aterrizaje de los reels: el dato primero y el alta debajo (2026-12-24, Mikel lo aprobó)
+
+Del 19-21/12 al 22-23/12 las visitas a la pantalla del alta bajaron de 29 a
+8 (con Google, 2/29 y 2/8): el problema es que llega poca gente al alta. La
+landing es **/empieza** (la de la bio, `/ig`, sin cambiar de enlace) y se
+parametriza por reel: `/empieza?especie=lubina&zona=costa-vasca` o el enlace
+corto **`/ig/<especie>[/<zona>]`** (`functions/ig/`, `_lib/enlace-reel.js`:
+302 a /empieza con `utm_source=instagram&utm_medium=social&utm_campaign=reel-<especie>[-<zona>]`;
+lo que no sea un slug va a la de la bio). **`/ig/<zona>`** (24/12, Mikel: «por
+qué índice del sargo si hablamos de varios peces en Creus»): si el tramo es
+una zona de `/hoy-especie` (región, alias de `ALIAS_ZONA` o `ZONAS_PROPIAS`
+como costa-brava), va a `/empieza?zona=<z>&…&utm_campaign=reel-<z>`, sin
+especie: «Índice de pesca hoy» con la mejor especie de la zona; para los
+reels con varias especies. Se queda en /empieza a propósito:
+la visita, el clic y los pasos ya se cuentan con la campaña sin SQL nuevo.
+
+- **Arriba, el dato sin cuenta** (`#hoyZona`, `assets/js/hoy-zona.js`): con
+  especie, el título «Lubina hoy · Costa vasca» y, lo primero de la tarjeta,
+  «Índice de lubina hoy» (0-100, nivel, mejor hora y dos motivos ▲▼); sin
+  especie, «Índice de pesca hoy» de la mejor especie del spot (como la ficha).
+  Con zona, el spot lo elige `/hoy-especie`: el ya guardado en
+  `cv-tabla-centro` si es de la zona (`cerca`), si no el de **mejor mar
+  ahora** y la tarjeta lo dice («Spot con mejor mar ahora · Costa vasca»;
+  nunca «tu spot»), con los «¿Salgo?» de la zona en botones (`#hoyLista`,
+  estado del mar de cada spot, del mejor al peor). Fuera de temporada lo
+  dice sin número.
+- **`/hoy-especie`** (`functions/hoy-especie.js`, puro en
+  `_lib/seo/hoy-especie.js`): `?spot=` o `?zona=` (slugs de /mareas/region y
+  alias `ALIAS_ZONA`: costa-vasca, euskadi, rias-baixas, costa-brava…),
+  `especie`, `cerca`, `lang`. Misma cuenta que /spots/<slug> con una sola
+  especie (`cargarSerieSpot` de `seo/carga.js`, compartida con
+  `datosPaginaSpot`; `indiceDeHoy` + `mejorHoraDelDia`): /prevision y /meteo/*
+  en caché, nunca Open-Meteo, sin IA. Cache API por parámetros normalizados
+  (sin utm): 30 min, 5 min si falta un dato, 60 s los errores. Solo España y
+  Portugal (en NZ la tarjeta sigue sin índice).
+- **Debajo, el alta en un paso** (`#alta`, como /login?alta=1 tras #1024;
+  Mikel comparó con Fizk): «Guárdalo y avísame» / «14 días gratis. Sin
+  tarjeta.», «Continuar con Google» grande, «o con tu email» con el campo y
+  «Continuar con mi email», `login.aviso_alta` en una línea, precios y
+  «¿Ya tienes cuenta? Entra». **Sin copiar la lógica del alta**: Google va a
+  `/login?alta=1&continuar=google`, que sale directo a Google («Entrando…»,
+  `irAGoogle` con la aceptación); el email pasa en `sessionStorage`
+  (`costaviva.emailAlta`, en las tres páginas de cookies; **nunca en la
+  URL**) a `/login?alta=1&continuar=email`, que lo envía con su CAPTCHA.
+  /login quita `continuar` de la URL antes de seguir («atrás» desde Google no
+  vuelve a salir) y, con `pageshow` de la caché, enseña el formulario.
+- **Embudo**: en /empieza, `alta_vista` (el bloque se ve, IntersectionObserver),
+  `alta` (escribe), `paso_cta` (clic en Google o envío del email) y
+  `alta_google`; con `continuar`, /login no repite la vista ni Google (solo
+  `alta_ok`/`alta_error` y, a la vuelta, `alta_enlace`).
+- **Instagram**: bajo Google, la misma línea de /login «¿Problemas con
+  Google? Ábrelo en Safari/Chrome» (`[data-abrir-navegador]` de
+  navegador-app.js, abre ESTA página). Ningún otro aviso que compita.
+- Tests: `test/hoy-especie.test.js` (tests.yml), `test/navegador/empieza.test.mjs`
+  (`CAPTURA_EMPIEZA_REEL`, `CAPTURA_EMPIEZA_REEL_ENTERA`, `CAPTURA_EMPIEZA_ALTA`,
+  `CAPTURA_EMPIEZA_ALTA_APP`, `CAPTURA_EMPIEZA_BIO`, `CAPTURA_DSF`) y
+  `test/navegador/embudo-alta.test.mjs` (Google y email desde /empieza).
+## Email «Costaviva 2027» (2027-01, envío único a mano; Mikel 1/1/2027)
+
+`functions/_lib/novedades-2027.js` + `functions/novedades-2027-envio.js` +
+`.github/workflows/novedades-2027-envio.yml` (contar → enviar escribiendo
+«enviar»; por lotes de 150 y repite hasta que no queda nadie; nunca cron).
+Desde `REMITENTE_PERSONAL`, es/en/pt, baja en un clic (la misma de las
+novedades, `/baja-novedades`, List-Unsubscribe). A quién: TODAS las cuentas
+con el email confirmado (gratis, prueba y Premium), con las exclusiones de
+las novedades y además `app_metadata.email_fundador_2027`; se apunta
+`app_metadata.novedades["2027-01"]`. Dos versiones: **gratis** (asunto «¿Eres de los que pescan de verdad? 🎣 Costaviva 2027 ya
+está aquí», entrada «Este año queremos que sea tu mejor año de pesca. Y queremos ayudarte.», competir con
+tus amigos con las escamas y cierre «Reta a tus amigos: crea tu grupo…» con
+botón a /grupos), «Con tu cuenta gratis tienes: …» y la lista
+Premium) y **premium** (solo Premium, gracias; nunca «gratis»). Solo salen
+los bloques que están en producción al enviar (`queHay`: ficheros
+`voz-capturas.js` y `voy-a-por-vista.js` en la web, tabla
+`reacciones_captura_grupo`, `ESCAMAS_ACTIVO`, spot gratis). `contar` dice
+qué bloques saldrían. Palabras prohibidas en `PROHIBIDAS` (test).
+Test: `test/novedades-2027.test.js`.
+
+
+## Nuevo plan gratis (2027-01-03, Mikel: «sí»; lanzamiento el domingo 3/1)
+
+**Cuenta gratuita, para siempre (sin prueba):** mapa, mareas, condiciones
+básicas, índice de mar, radar y rayos; **diario de pesca, grupos, escamas y
+ranking, y el índice de pesca con su ventana de actividad en UN spot** (el
+spot gratis de abajo). **Premium** («más potente y especializado, para quien
+pesca de verdad»): índice y ventana en todos los spots, 7 días, webcams, capas
+del mar, alarma SOS e identificación por foto. Precios sin cambios.
+
+- **Regla de palabras de Mikel (hay quien pagó):** nunca decir ni insinuar
+  que algo «pasa a ser gratis», «ahora es gratis», «antes de pago», «ya no
+  hace falta pagar». Sí: «muchas más funcionalidades gratis», «Con tu cuenta
+  gratuita tienes: …» (presente), novedades y mejoras, sin comparar con lo de
+  antes. Vale para costa, barco y pesca submarina.
+- `diario.html` y `grupos.html` ya no mandan a /suscripcion (la RLS nunca
+  miró el plan). `alarma.html` (SOS) sigue siendo Premium.
+- **Spot gratis encendido por defecto**: `spotGratisActivo(env)` es true
+  salvo `SPOT_GRATIS_ACTIVO="false"` (freno, con redeploy). Con ello salen
+  solos el email del día 14 y el recordatorio de los 30 días.
+- **Oferta en la app a toda cuenta del plan gratis** (`ofertaSpotGratis` ya
+  no mira `spot_gratis_ofrecido`). La función SQL solo deja elegir a quien
+  «se le ofreció» (`spot_gratis_email_en`), así que, sin SQL nuevo, antes de
+  elegir la app llama a **`POST /spot-gratis-ofrecer`**
+  (`functions/spot-gratis-ofrecer.js`): con la sesión, comprueba
+  `spot_gratis_en_plan_gratis()` y marca `marcar_spot_gratis_email()` solo
+  para esa cuenta. Quien elija en la app antes de su email del día 14 ya no
+  lo recibe.
+- La **alarma de mar bueno** sigue abierta a quien la active (no se ha
+  pasado a Premium: haría falta filtrar en `avisar-mar-bueno.js` o SQL).
+- Textos (es/en/pt): `prec.gratis_incluye`, `prec.premium_incluye`,
+  `empieza.letra(_nz)`, `mapa.bienvenida.texto`, términos (es/en/pt), email
+  del día 10 (`consejos-prueba.js`), día 14 y envío único
+  (`spot-gratis.js`) y la línea de fin de prueba de `dato-spot.js`.
+  Tests: `test/plan-gratis.test.js`, `test/navegador/spot-gratis.test.mjs`.
+
+## Plan gratis: tu spot gratis para siempre (2026-12-24, Mikel: «sí» a las 4 decisiones; APAGADO hasta que lo encienda)
+
+Al acabar la prueba sin pagar, el plan gratuito incluye además UN spot con su
+**índice de pesca y ventana de actividad (hoy y mañana)**, para siempre. Se
+cambia 1 vez cada 30 días. Webcams, capas del mar, 7 días, diario, grupos,
+alarma y foto siguen siendo Premium. Precios sin cambios.
+
+- **Migración `20261224120000_spot_gratis.sql`** (sin aplicar; basada en
+  `pg_get_functiondef` de producción del 24/12): 7 columnas `spot_gratis_*`
+  en `perfiles` (sin grant de UPDATE: solo las escriben las funciones),
+  `elegir_mi_spot_gratis()` (authenticated), `elegir_spot_gratis_por_token()`
+  y las listas/marcas de los emails (solo service_role),
+  `mi_estado_suscripcion()` = la de producción + `spot_gratis`,
+  `spot_gratis_ofrecido`, `spot_gratis_cambio_desde`. Sin tablas ni policies.
+- **Cliente** (`assets/js/plan.js`: `esSpotGratis`, `pescaEn`,
+  `ofertaSpotGratis`): en la ficha, `#panel.sin-premium` (webcams) y
+  `#panel.sin-pesca` (índice, ventana, «¿Salgo?», nota de la hoja). La oferta
+  «Hacer de este mi spot gratis» sale solo a quien se le ofreció por email.
+  **`/tabla` ya no redirige en gratis**: índice de mar en todos, pesca solo en
+  su spot (🔒 en el resto), cámaras de la ficha solo con Premium.
+- **Emails** (`functions/_lib/spot-gratis.js`, es/en/pt, Resend con
+  `avisos@costaviva.org`, sin IA): el del día 14 de `avisar-fin-prueba.js`
+  lleva la oferta y marca `spot_gratis_email_en`; **envío único** a las ya
+  caducadas por `spot-gratis-envio-unico.yml` (solo a mano: `contar` y luego
+  `enviar` escribiendo «enviar»); **recordatorio a los 30 días** de elegirlo,
+  uno solo, con baja en un clic (`/baja-spot-gratis`, List-Unsubscribe).
+  Enlace de un clic `/spot-gratis?t=<spot_gratis_token>&s=<slug>` (GET, a
+  propósito: elegir no tiene consecuencias; el slug se valida contra
+  `SPOTS`).
 - **Encenderlo**: (1) sí de Mikel + `sql-aprobado` + aplicar la migración;
-  (2) `AVISO_MAR_BUENO_ACTIVO=true` en Cloudflare Pages Production y
-  redeploy (trampa 1). `CRON_SECRET`, `RESEND_API_KEY` y
-  `SUPABASE_SERVICE_ROLE_KEY` ya existen. Pruebas: `test/mar-bueno.test.js`.
+  (2) `SPOT_GRATIS_ACTIVO=true` en Cloudflare Pages Production y redeploy
+  (trampa 1); (3) lanzar el envío único (contar → enviar). Pruebas:
+  `test/spot-gratis.test.js` y `test/navegador/spot-gratis.test.mjs`.
+- **Email del día 14, versión personal de Mikel (2026-12-26, Mikel: «sí»)**:
+  «Te regalamos tu spot, gratis y para siempre 🎣», desde `REMITENTE_PERSONAL`
+  («Mikel — Costaviva <datos@costaviva.org>», respuesta a datos@), en positivo
+  (nunca «ha terminado» en el asunto), le pide su opinión y lleva baja en un
+  clic + List-Unsubscribe. Siempre el enlace del mapa (`/spot-gratis?t=…`, sin
+  `s`), con el token de siempre. El envío único («unico») no cambia.
+  Reenvío a quien recibió el anterior y no ha elegido:
+  `spot-gratis-reenvio-mikel.yml` (a mano, contar → enviar + «enviar»;
+  `scripts/avisos/spot-gratis-reenvio-mikel.mjs`; una vez por cuenta con
+  `app_metadata.spot_gratis_mikel`; por defecto los del 26/12). Prueba:
+  `test/spot-gratis-reenvio-mikel.test.js`.
 
-## País de residencia obligatorio antes de pagar (2026-11-25, aprobado por Mikel)
+## Reel «Donde tú pescas» (2027-01-01, Mikel lo aprobó; sale el martes 5/1 a las 10:00)
 
-La zona de precio ya **no** sale del país de la conexión: sale del país de
-residencia que la persona declara antes de pagar (tarjeta o Bizum). Es
-además una de las tres pruebas de residencia para el IVA (con el país de la
-tarjeta y el de la conexión/uso).
+`assets/marketing/reels/datos/2027-01-05-donde-tu-pescas.mp4` (34,5 s, 30 fps,
+1080x1920, música Mixkit «Sports Rock») y su hoja. Campaña
+`20270105-reel-donde-tu-pescas`. Guion: «Las apps te dicen el mar… a
+kilómetros de donde pescas» (campo de olas y celda del modelo dibujados aquí),
+«Toda la cornisa cantábrica: 31 puntos» frente a «un punto por cada metro de costa · más de
+1.500.000» y «31 puntos frente a 1.500.000. ¿Cuál acierta más?» (cálculo en
+`donde-tu-pescas.licencia.json`: rejilla de 0,25° y costa de OSM, 1.585.248 m),
+costa / barco / buceando (Coverr, Coverr y Pexels: el barco es un vídeo real desde el 1/1, a petición de Mikel), tres tarjetas, «Donde tú vayas. No donde te digan»
+(puntos fijos → toda la costa encendida y un pin en cualquier punto), barras
+«menos de 2 de cada 10» frente a «8 de cada 10» y «Aprende cada día».
+- El acierto sale de `datos-robots/oleaje-reglas/fiabilidad-diaria.json`
+  (2027-01-01, ventana de 7 días: 82 frente a 16, n=122; ±0,5 m en costa).
+  Si se reutiliza otro día, se vuelve a mirar ese fichero: el número cambia.
+- Sin nombres ni colores de otras apps (escala monocroma de la marca). Fuentes
+  y licencias: `scripts/marketing/clips/stock/donde-tu-pescas.licencia.json`.
 
-- **Página** (`suscripcion.html`): selector obligatorio «País de residencia»
-  (todos los ISO-2 + XK, `assets/js/pais-residencia.js`, nombres con
-  `Intl.DisplayNames` en es/en/pt), relleno con el país de la conexión
-  (`/precios-zona` devuelve `pais_ip`). Al cambiarlo pide
-  `/precios-zona?pais=XX` (misma lógica: `zonaDePais`) y repinta los
-  precios; el plan elegido se vuelve a elegir. Nota «El precio depende de tu
-  país de residencia (impuestos y moneda locales).» (`prec.nota_residencia`).
-  Bizum solo se enseña con España.
-- **Servidor** (`crear-checkout-stripe.js`): `pais_residencia` obligatorio
-  (400 `falta_pais_residencia` / `pais_residencia_invalido`); zona y precio
-  por ese país. Metadatos del checkout (y de la suscripción o del pago):
-  `pais_residencia`, `pais_ip` (se sigue guardando) y `zona`. Bizum solo con
-  residencia `ES` (403 `bizum_solo_residentes_espana`), aunque la conexión
-  sea española. Lógica pura en `functions/_lib/pais-residencia.js`.
-- **Webhook**: `checkout.session.completed` y el pago de Bizum copian
-  `metadata.pais_residencia` a `suscripciones.pais_residencia` con un PATCH
-  aparte que nunca rompe el evento (`guardarPaisResidencia`).
-- **Tarjeta y uso** (sección siguiente): igual que antes; la zona "cobrada"
-  de referencia es `metadata.zona`, que ahora es la de la residencia.
-- **Informe diario** (`informe-zonas-tarjeta.mjs` → `lineasInforme(filas,
-  config)`): «Residencia declarada ≠ tarjeta» por zonas y las pruebas del
-  IVA (`pruebasResidencia`: ≥2 pruebas que coinciden entre residencia,
-  tarjeta y país de uso más visto), solo recuentos.
-- **Migración `20261126090000_pais_residencia.sql`** (solo la columna y su
-  check ISO-2), **sin aplicar**: hasta entonces todo funciona y la columna
-  simplemente no se escribe. Privacidad (es/en/pt) lo explica.
-- Pruebas: `test/pais-residencia.test.js` (checkout con fetch falso) y la de
-  navegador «Mi suscripción pide el país de residencia…».
+## Reel perenne «Después de un temporal: dónde buscar los peces» (2026-12-24)
 
-## Zona de precio por el país de la tarjeta y por el uso (2026-11-25, Mikel: «móntalo ya»)
+`scripts/marketing/reel-temporal-es/despues-temporal.py` (sin IA, perenne: sin
+fechas ni días) → `assets/marketing/reels/despues-temporal.mp4` + hoja. Para
+publicar a mano tras cualquier temporal (`soloManual`, sin fecha fijada: la
+elige Mikel). Fórmula de la lubina (#1005): gancho entero en el fotograma 0
+sobre vídeo propio, pastilla «Mándaselo a quien pesca contigo» de 2 a 5 s,
+tres puntos que entran de uno en uno (cada carta y cada ficha entra a 1,6x y
+se encoge con rebote suave en 0,4 s; la pastilla, bajo el gancho en la banda,
+sin tapar el vídeo ni los carteles; Mikel, 2026-12-24), cierre de 1,8 s «Guárdalo para el
+próximo temporal · Enlace en la bio» con velo sobre el clip, que sigue.
+15,5 s, portada a 12,5 s (gancho y los tres puntos dentro del recorte 3:4).
+- Clips propios de Mikel, rotulados solo con el lugar: Plentzia 0-3,9 s,
+  Bakio (foto hecha clip de 3,2 s) 3,9-7,1 s, Armintza 7,1-15,5 s; un
+  fotograma del original por fotograma del reel (nunca estirados ni a cámara
+  lenta) con acercamiento lento encima: ningún fotograma igual al anterior.
+- Puntos, SOLO reglas del índice (test en `test/reels-datos.test.js`):
+  desembocaduras con agua turbia → lubina (hábitat y
+  `rio_crecido_lubina_desembocadura`); cuando el mar baja, roca con espuma →
+  sargo, mejor con 1 a 2,5 m (`orilla_roca_espuma`,
+  `mar_movida_depredadores_costa`); con agua algo turbia («turbia» del
+  índice) lubina y sargo suben, caballa baja, dorada igual (sin regla). Sin
+  sello (es una cuenta de Costaviva), sin clorofila ni satélite.
 
-La zona se cobra por el país de la conexión al pagar; con una VPN se pagaba
-la zona barata. Ahora (lógica pura en `functions/_lib/pais-tarjeta.js`, red
-en `functions/_lib/corregir-zona.js`, test `test/pais-tarjeta.test.js`):
+## Comunidad: capturas, preguntas y cebos por especie (2026-12-23, diseño de Mikel; PR #1052, migración SIN aplicar)
 
-- **Tarjeta**: en `checkout.session.completed` (suscripción) y en
-  **`invoice.paid`** (evento nuevo: Mikel lo añade en Stripe → Webhooks) se
-  lee `card.country` de la tarjeta por defecto (un GET de la suscripción con
-  `expand`; sin Radar ni productos de pago) y se guarda
-  `suscripciones.pais_tarjeta` / `zona_tarjeta` (`zonaDePais`).
-- **Uso**: `/dispositivos` (cada apertura de la app), tras responder, apunta
-  en `suscripciones.paises_uso` el país de la conexión de hoy (`request.cf`,
-  2 letras, nunca la IP), solo para suscripciones de tarjeta vivas y solo 14
-  días. Umbral `DIAS_OTRA_ZONA` = 3 días distintos en `VENTANA_USO_DIAS` = 14
-  desde otra zona y **ninguno** desde la pagada (un viaje no cuenta).
-- **Si la zona real no es la cobrada**: el pago de hoy no se toca. Mismo plan
-  (ámbito, periodo, fundador) con el precio de la zona real
-  (`precioParaZona` + `lookup_key`, nunca ids a mano),
-  `proration_behavior=none` → vale desde la próxima factura; a la vez, email
-  en es/en/pt («desde tu próxima renovación, X»). **Una vez por suscripción**
-  (`zona_correccion_sub`), reserva con PATCH condicional, `Idempotency-Key`
-  en Stripe; si el email falla, el reintento solo manda el email. Sin
-  `RESEND_API_KEY` no se cambia nada (nunca sin avisar).
-- **Otra moneda (EUR ↔ NZD) no se intenta**: la API de Stripe no deja
-  cambiar la moneda de una suscripción ya creada (`currency` solo existe al
-  crearla). Con el sí de Mikel (2026-11-25): la suscripción **no se renueva al acabar lo pagado** (`cancel_at_period_end`) y le llega un email (es/en/pt) para volver a suscribirse al precio de su país (`zona_correccion='no_renovar_moneda'`). Sin email configurado no se toca nada.
-  **Hoy es el único caso real** (zonas activas: UE/EEE y resto en EUR a 1,0,
-  que dan el mismo precio y no se tocan, y NZ en NZD). Con un cambio de plan
-  programado (schedule): `revisar_programado`.
-- Bizum, admin/permanente/invitación (sin suscripción de Stripe) y pagos sin
-  país: nada. Informe diario: paso «Tarjetas de otra zona»
-  (`scripts/precios/informe-zonas-tarjeta.mjs`), solo recuentos y zonas.
-- Migración `20261125220000_pais_tarjeta.sql` (solo columnas + checks en
-  `suscripciones`, sin tablas ni RLS nuevas). Sin aplicar, todo responde sin
-  hacer nada. Privacidad (es/en/pt) lo explica.
+No es lo de «Lo de Fishbrain» (mapa de capturas anónimas por zona, en
+espera): esto es un muro moderado por especie. **Encima del diario**, sin
+otro formulario de captura (Mikel odia campos y botones duplicados): especie,
+talla, cebo y fecha se leen de `public.capturas`.
 
+- **Pestaña «Comunidad»** en el menú inferior de index, diario, tabla, alarma,
+  grupos y comunidad, con el globo «+N» (`assets/js/comunidad-globo.js`, RPC
+  `comunidad_contadores()`: aprobadas en 30 días, sin respuestas; 10 min en
+  sessionStorage `cv-comunidad-contadores`, en la política de cookies). En el
+  móvil (≤ 520 px) el menú va con el icono encima del nombre (cinco pestañas).
+- **/comunidad** (`comunidad.html` + `assets/js/comunidad.js`): un recuadro de
+  color por especie de `especies.json` del país de la región (8 tonos fijos,
+  `tonoEspecie`), con «+N en el último mes»; dentro, tres pestañas: 📸 Capturas,
+  ❓ Preguntas (con respuestas) y 🪱 Cebos y consejos (`?especie=&tab=`).
+  **Global, pero las capturas por zonas** (Mikel, 2026-12-23): la rejilla y
+  los «+N» cuentan todo; en Capturas hay chips «Todas» + las zonas amplias con
+  capturas de esa especie y su número (`comunidad_zonas(p_especie)`,
+  `chipsZonas`, `comunidad_listar(..., p_zona)`), por defecto la zona del
+  usuario (la de `cv-tabla-centro`, `hoy-zona.js`) si tiene capturas; si no,
+  «Todas». Preguntas y cebos, globales. Cada tarjeta lleva su zona.
+  Cualquier usuario con sesión (prueba, gratis o pago): sin comprobación de
+  suscripción. Sin sesión, al login; anon no ve nada (RLS `to authenticated`).
+- **Publicar** (`assets/js/comunidad-publicar.js`): desde «🌍 Publicar en la
+  Comunidad» de cada captura del diario o desde «📸 Publicar una captura»
+  (elige una del diario). Primera vez: casilla obligatoria «Acepto las
+  condiciones de la comunidad» (enlace al documento) y aparte, opcional,
+  «Guardar la ubicación de mis capturas para mejorar las previsiones (nunca se
+  muestra)» → `comunidad_guardar_consentimiento(version, ubicacion)` (fecha y
+  versión; al retirar la ubicación borra la ya guardada). `VERSION_CONDICIONES`
+  en `comunidad-logica.js`: si cambia el texto, se sube y se vuelve a pedir.
+- **Sin IA**: talla < mínima de la zona o especie en veda (las mismas reglas
+  que el aviso de talla del diario: `tallasParaRegion`, `vedaActiva`) → «Devuélvelo
+  al agua 🐟» y no se sube nada; lo repite el servidor. Todo entra
+  **pendiente**; email a `ADMIN_EMAIL` (Resend, `_lib/email.js`) con
+  Publicar/Rechazar → `/comunidad-moderar?id&t&a` (token aleatorio de
+  `comunidad_privado`; el GET solo enseña y un botón hace POST, por los
+  antivirus del correo). «Denunciar» → `/comunidad-denunciar` (email con
+  Mantener/Retirar; con 3 denuncias se oculta sola). Editar en el diario la
+  especie o la talla de una captura publicada la devuelve a pendiente y pide
+  otra revisión (`revisar: true`).
+- **GPS**: la foto se recodifica en un canvas (sin EXIF) antes de subirla a
+  `comunidad-fotos/<uid>/`. Ubicación: EXIF de una foto nueva > punto de la
+  captura > spot de la salida > GPS del móvil. Los demás ven solo la zona
+  (`assets/js/zonas-costa.js`, las de la bienvenida). La exacta, solo con
+  permiso, en `comunidad_privado` (sin policies ni permisos: solo
+  service_role), para calibrar «¿Salgo?» y especies por zona y mes.
+- Lógica pura compartida cliente/servidor: `assets/js/comunidad-logica.js`;
+  servidor: `functions/_lib/comunidad.js` + `comunidad-publicar.js`,
+  `comunidad-moderar.js`, `comunidad-denunciar.js`. Condiciones:
+  `/comunidad-condiciones`, `/en/community-terms`, `/pt/condicoes-comunidade`
+  (+ sección `#comunidad` y fila de plazos en la privacidad). Al borrar la
+  cuenta también se borran sus fotos de `comunidad-fotos`.
+- Decisiones de Mikel (2026-12-23): muro moderado ya (no esperar a 100
+  capturas); crédito en redes con el apodo y baja por email; editar en el
+  diario especie o talla la devuelve a revisión; rechazar sin motivo.
+- SQL: `supabase/migrations/20261223120000_comunidad.sql` (probado con
+  ROLLBACK el 2026-12-23: 4 tablas, 7 policies, 1 bucket). Baseline y
+  `pruebas-rls/config.sql` en la misma PR. Tests: `test/comunidad.test.js`,
+  `test/navegador/comunidad.test.mjs` (`CAPTURAS_COMUNIDAD=<carpeta>` guarda
+  las capturas de pantalla).
 
-## Olas: una lectura de cámara dudosa nunca baja la ola (2026-11-25, Mikel: «haz la A»)
+## Escamas: concurso por méritos de la Comunidad (2026-12-24, Mikel: «Si»; PR sin fusionar, migración SIN aplicar, APAGADO)
 
-Día de mar de fondo fuerte (boyas: AP Bilbao 3,0 m, Pasaia 2,8 m, Bares 4,8 m).
-Zarautz, con 3,5–3,8 m fuera y el modelo × coeficiente en 0,8–1,0 m, bajó a
-0,5–0,6 m por una lectura de su cámara de las 16:26 con poca luz (0,42 m,
-margen 0,2–0,8: poco segura). Desde ahora, en `aplicarCamarasASpots`
-(`functions/_lib/oleaje-camaras.js`), una lectura **poco segura**
-(`lecturaPocoSegura`, margen x3 o más) solo puede **subir** la ola: si queda
-por debajo del modelo, el bloque de la lectura se queda con el modelo y el
-cociente para los demás bloques (y para los spots vecinos) es como mínimo 1.
-Las lecturas seguras siguen mandando igual, suban o bajen. Pruebas en
-`test/oleaje-camaras.test.js` (caso real de Zarautz).
-## Pagar 1 año con Bizum (2026-11-25, aprobado por Mikel; APAGADO hasta que Stripe apruebe Bizum)
+Nombre: «Escamas» (en «Scales», pt «Escamas»). Concurso **por méritos, sin
+sorteo**, para mayores de 18 con el email confirmado. Interruptor
+`ESCAMAS_ACTIVO` (Cloudflare Pages, solo el texto `true`; apagado por
+defecto): apagado, la app no enseña nada (`/escamas` → `{activo:false}`), no
+se guarda la verificación y `/escamas-calcular` responde «apagado».
 
-Bizum en Stripe es **solo de pago único**: sin suscripciones, sin
-`setup_future_usage`, solo EUR (0,50–5.000 €), clientes de España, B2C, y hay
-que pedirlo en el Dashboard. Por eso "anual con Bizum" = **un pago único que
-da 12 meses de Premium** + emails de aviso para renovarlo (no se renueva solo).
+- **Puntos, SOLO en el servidor** (`functions/escamas-calcular.js`, llamado
+  por `notificar-altas.yml` cada 30 min con `X-Cron-Secret`; reglas puras en
+  `assets/js/escamas-logica.js`, las mismas del cliente y los tests). Captura
+  aprobada +10; «Verificada ✓» +10; primera de esa especie en su zona ese mes
+  +10; respuesta marcada «Útil» por otro +3; cada «¡Buena!» recibido +1 (máx.
+  10 por captura, solo de otros concursantes); amigo de «Invita a un amigo»
+  (tabla `referidos`) que confirma el email +20; denuncia confirmada (captura
+  denunciada y rechazada) −50 y ese mes no puntúa. **Devolver al agua NO da
+  escamas** (Mikel, 24/12: no se puede verificar): solo la insignia
+  «🌊 Devuelta» (`capturas.devuelta`). Solo puntúa lo aprobado por Mikel y lo
+  publicado tras aceptar las bases. Se consolida a los 7 días de aprobada sin
+  denuncias pendientes («Mantener» vuelve a fijar `moderado_en`).
+- **Verificación sin IA**: el cliente lee el EXIF de la foto ORIGINAL antes
+  de recodificarla (`indicadoresFoto` en `assets/js/escamas.js`) y manda a
+  `/comunidad-publicar` solo `escamas: {fecha_ok, lat, lon, dhash}`; el
+  servidor calcula la distancia a la costa con la tierra de OSM
+  (`assets/datos/tierra/*.geojson`, `distanciaCostaKm`) y guarda solo la
+  distancia, nunca el punto. dHash de 64 bits de la foto recodificada;
+  Hamming ≤ 6 con otra (`escamas_foto_parecida`, `bit_count`) = repetida: no
+  puntúa y sale «⚠️ Foto repetida» en el email de moderación.
+- **Premios**: Marinero 100 (1 mes) y Patrón 300 (3) se conceden solos;
+  Capitán 1.000 (1 año), ranking mensual (3 primeros por país es/pt/nz, 1
+  mes, desde el día 8 del mes siguiente), anual (el primero, 1 año, desde el
+  8 de enero) y récord anual por especie y país (1 año) mandan un email a
+  `ADMIN_EMAIL` con «Revisar y conceder» → `/escamas-conceder?id&t&a` (token
+  de `escamas_premios`; GET enseña sus capturas, POST concede). Guarda: >30
+  premios nuevos de golpe = ninguno; ≤10 concesiones/emails por pasada
+  (subpeticiones).
+- **Premium regalado = invitación del 100 %** (`escamas_conceder()` crea una
+  fila en `public.invitaciones` con `acceso_hasta` = max(ahora, fin de prueba,
+  invitación en vigor) + meses): `mi_estado_suscripcion()` NO cambia (por eso
+  no choca con la PR del spot gratis). Admin, acceso permanente o invitación
+  para siempre → `no_aplica`. **Si paga (Stripe o Bizum en vigor) → `credito`**:
+  no se toca Stripe ni se cobra; el cálculo lo reintenta y se concede cuando
+  deje de pagar. Las invitaciones que acaban antes quedan con
+  `aviso_fin_enviado_en` para que no avisen «tu acceso termina». Email al
+  ganador en es/en/pt (`emailPremioUsuario`). Salen en la lista de
+  invitaciones de admin con la nota «Escamas: …».
+- **Récord por especie (kg), por país** (ampliación de Mikel): «🏆 Competir
+  por el récord» al publicar: foto publicada con cinta/regla/tabla de medir +
+  foto de la báscula (se sube a `comunidad-fotos/<uid>/bascula-…`, nunca se
+  muestra) + largo y peso. `/identificar-captura` con `modo: "record"`
+  (mismo Haiku 5.5 esfuerzo low, mismos topes y `uso_claude`; sin exigir
+  suscripción: es del concurso) descarga las fotos del bucket con
+  service_role y la IA solo LEE (especie, cinta, báscula, cara); el veredicto
+  es `veredictoRecord()` sin IA: especie, largo ±2 cm, báscula ±0,05 kg, peso
+  vs W=a·L^b ±25 %, foto «Verificada ✓», sin cara. Captura y suelta: sin
+  báscula, peso calculado. `assets/datos/peso-longitud.json` (rellenado el
+  24/12): solo parámetros leídos en el original, con cita, url, tabla y
+  página (Dorel 1986 IFREMER para el golfo de Vizcaya; Soldo 2020 Acta
+  Adriatica para espáridos y otros; Plenary de Fisheries New Zealand); nunca
+  FishBase/FAO/competidores/IA, lo vigila el test, que también exige b entre
+  2,5 y 3,5 y un factor de condición razonable. `longitud` "LT" o "LF": la app
+  mide LT, así que las de NZ a la horquilla (snapper, kahawai, kingfish,
+  gurnard, tarakihi, trevally) están guardadas pero `paramsEspecie` las
+  ignora. Sin parámetros LT esa especie compite solo por largo (lo que falta,
+  en `pendiente` del JSON). Récord del mes = sello sin premio.
+  Conjunto dorado: `test/golden-records.test.js` (añade un caso por cada error real).
+- **Pantallas** (`assets/js/comunidad.js` + `escamas.js`): contador
+  «🐟 120 escamas · Marinero» con barra; «Participar» con la casilla «Acepto
+  las bases de Escamas y soy mayor de 18» (`escamas_aceptar_bases`, exige email
+  confirmado); vistas Ranking y Récords (país y mes/año, `?vista=`); en cada
+  tarjeta sellos y «👏 ¡Buena!»/«👍 Útil» (`escamas_sellos`, una llamada).
+  Bases: `/escamas-bases`, `/en/scales-rules`, `/pt/regras-escamas`
+  (`VERSION_BASES`).
+- **SQL** `supabase/migrations/20261224150000_escamas.sql` (requiere la de
+  la Comunidad): 7 tablas `escamas_*` con RLS y SIN policies (baseline y
+  `pruebas-rls/config.sql` en la misma PR); la app solo por funciones definer
+  que exponen apodo, país, escamas y nivel. Probada en local (Postgres 16 con
+  stubs) y con `probar` (rollback).
+- **Encenderlo**: (1) sí de Mikel + `sql-aprobado` + aplicar ANTES la de la
+  Comunidad y luego esta (`aplicar-migraciones.yml`, input `migracion` con las
+  dos); (2) `ESCAMAS_ACTIVO=true` en Production y redeploy (trampa 1).
+  Tests: `test/escamas.test.js`, `test/golden-records.test.js`,
+  `test/navegador/escamas.test.mjs` (`CAPTURAS_ESCAMAS=<carpeta>`).
 
-- **Interruptor `BIZUM_ACTIVO`** (Cloudflare Pages, solo el texto `true`;
-  `bizumActivo()` de `functions/_lib/bizum.js`). Apagado: `/precios-zona` da
-  `bizum_activo: false`, el botón «Pagar 1 año con Bizum» no sale y
-  `/crear-checkout-stripe` con `metodo: "bizum"` responde 403
-  `bizum_no_activo` sin tocar Stripe. Encendido, el botón sale solo con
-  `COBRO_ACTIVO` y conexión desde España (`bizumDisponible`).
-- **Checkout** (`crear-checkout-stripe.js`, `{ metodo: "bizum", ambito, plan: "anual" }`,
-  función `checkoutBizum`): `mode=payment`, `payment_method_types[]=bizum`,
-  `price_data` en EUR por **el anual de la zona UE/EEE** (`precioBizum`, que
-  sale de `precioParaZona`: 34,99 € regional, 52,99 € Mundial; nunca otro
-  importe). Rechaza el mensual y el fundador (el fundador va ligado a seguir
-  suscrito), otras zonas (403 `bizum_solo_espana`) y a quien ya paga con
-  tarjeta (409 `ya_suscrito_tarjeta`). **Sin descuentos**: ni Black Friday
-  (400 `bizum_sin_codigo`), ni códigos de Stripe, ni cupón de invitación, ni
-  meses de «Invita a un amigo» (siguen pendientes para un pago con tarjeta).
-  Casilla con texto propio (`TEXTOS.*.bizum` de `consentimiento.js`, misma
-  `VERSION`). Metadatos: `supabase_user_id`, `metodo=bizum`, `periodo=anual`,
-  zona, ámbito, región, `lookup_key` y la aceptación.
-- **Webhook**: `checkout.session.completed` con `payment_status=paid` (o
-  `checkout.session.async_payment_succeeded`) → fila `active`, `anual`,
-  `metodo_pago='bizum'`, sin `stripe_subscription_id`, y
-  `periodo_actual_fin` = 12 meses desde hoy **o desde el fin de Bizum aún
-  vigente** (renovar antes alarga). Idempotente por `event.id` y por
-  `bizum_sesion_id`. Email de confirmación con «activo hasta el …, no se
-  renueva solo». Un evento de una suscripción de tarjeta no activa no pisa
-  un año de Bizum vigente; una de tarjeta activa sí (y vuelve a `tarjeta`).
-- **Acceso** (`mi_estado_suscripcion()`, migración
-  `20261125200000_bizum_anual.sql`): antes solo miraba `estado`; ahora con
-  `metodo_pago='bizum'` el acceso acaba en `periodo_actual_fin` (estado
-  `caducada`, plan gratis) y devuelve `metodo_pago`. La página enseña «pagado
-  con Bizum hasta el …» y solo ofrece renovarlo con Bizum.
-- **Avisos** (`functions/avisar-renovacion-bizum.js`, `X-Cron-Secret`;
-  `.github/workflows/aviso-renovacion-bizum.yml` cada día; sin IA): 7 días
-  antes y el último día, en es/en/pt (`user_metadata.idioma`), una vez por
-  periodo (`renovacion_avisada_fin` / `renovacion_ultimo_dia_fin` guardan el
-  fin avisado). Sin la migración aplicada responde 200 sin hacer nada.
-- **Lo que tiene que hacer Mikel para encenderlo**: (1) aprobar y aplicar la
-  migración `20261125200000_bizum_anual.sql`; (2) pedir Bizum en Stripe →
-  Settings → Payment methods (Stripe pide DNI/NIF y el número de registro
-  mercantil, que debe verse en la web); (3) en el webhook de Stripe añadir los
-  eventos `checkout.session.async_payment_succeeded` y
-  `checkout.session.async_payment_failed`; (4) poner `BIZUM_ACTIVO=true` en
-  Cloudflare Pages **Production** y redeploy (trampa 1). Nunca encenderlo
-  antes de aplicar la migración.
-- Lógica pura y tests: `functions/_lib/bizum.js`, `test/bizum.test.js`.
+## «Vacía el mar» de las Rías Baixas con pesca (2026-12-24, semana del 28/12)
 
-## Base por IP: la zona de pesca de cada usuario (2026-11-25, idea de Mikel)
+Segundo con pesca y primero de Galicia, con el motor del Cap de Creus
+(`REELS_PESCA["rias-baixas"]` en `scripts/vacia-el-mar/pesca.mjs`; misma
+grabación `--pesca` y `montar-reel-pesca.mjs`). Issue #1070, domingo 3/1
+10:00 (≥ 7 días tras el Cap de Creus del 27/12; 10:00, la hora de Mikel para
+España), `soloManual`, cuenta es,
+`assets/marketing/reels/datos/2027-01-03-vacia-rias-baixas.mp4` (14,5 s,
+portada 5,3 s).
+- La cámara recorre la ría de Vigo (de Vigo a la boca, junto a las Cíes)
+  mientras se vacía y sigue por fuera hasta Ons y la ría de Pontevedra;
+  norte arriba siempre (con giros se perdía la orientación). Carteles al pasar
+  (`desde`): Vigo, boca del río Lagares → lubina (rios.json); frente a las
+  Cíes, a 100 m, veril → besugo (rejilla EMODnet); Illa de Ons, orilla de
+  roca → maragota y sargo (orilla del spot `ons` en tipo-fondo.json + regla
+  `orilla_roca_espuma`); Sanxenxo, fondo de arena → rodaballo (77 %/71 % de
+  arena a 500 m/1 km en tipo-fondo.json). EMODnet Seabed Habitats y Overpass
+  no contestaban: sin «roca» en las Cíes (el spot `cies` de tipo-fondo.json
+  está en el puerto de Vigo: corregir si se rehace).
+- Preferencias de Mikel (24/12): la entrada de los carteles a 1,6x con
+  rebote la hace grabar-reel.mjs para todos los reels de pesca; por zona,
+  `pastillaTop` (la pastilla dentro de la banda del gancho, sin tapar mapa ni
+  carteles) y `ganchoBr`/`resumenBr` para partir las líneas.
+- Aviso del Parque Nacional de las Islas Atlánticas en el texto.
+- Música (24/12, Mikel aprobó el vídeo tal cual): estilo B de ACE-Step
+  generada con `musica-reel.yml` (rama de la PR #1071, ánimo `vacia`) y
+  puesta en el MP4 con ffmpeg sin tocar el vídeo (`-c:v copy`, mismo flujo
+  de vídeo byte a byte; fundido de 0,9 s al final); aviso de IA en el texto.
 
-Sin código postal en el alta, la app propone la zona al entrar:
-- `functions/ubicacion-aproximada.js`: devuelve solo lo que Cloudflare ya sabe
-  de la petición (`request.cf`: ciudad, región, país y coordenadas
-  aproximadas). No guarda la IP ni llama a nadie de fuera. `no-store`.
-- `index.html` (`proponerBase`): si el perfil no tiene base ni código postal
-  y la zona cae en una región con datos, sale «📍 Parece que estás cerca de
-  X. ¿Quieres que sea tu zona de pesca?» con «Sí, es mi zona», «Elegir en
-  el mapa» (guarda el siguiente toque) y «Ahora no» (30 días sin preguntar,
-  en ese navegador). La base manda sobre el código postal al abrir el mapa.
-- Migración `20261125180000_perfiles_base.sql`: `perfiles.base_lat`,
-  `base_lon`, `base_nombre`, `base_origen` ('ip' | 'mapa') y
-  `base_fijada_en`, con checks y `grant update` solo en esas columnas (la
-  política de UPDATE de la propia fila ya existía). Sin políticas nuevas.
-- Pruebas: `test/base-ip.test.js` y la de navegador «el mapa propone la zona
-  por IP».
-- **Interior y cambio de zona (2026-11-26, caso real: el móvil de Mikel
-  salía en Madrid, como casi todas las conexiones móviles de España, y
-  pulsó «Sí»):** si la zona aproximada está a más de `BASE_MAX_KM_SPOT`
-  (40 km) de cualquier spot, no se propone: sale «¿Dónde sueles pescar?
-  Elige tu zona en el mapa» sin «Sí». Y en el menú 👤, «📍 Que el mapa
-  empiece aquí» guarda el centro de la vista como base (`base_origen`
-  'mapa'). Prueba de navegador «con la IP en Madrid».
+## Reel «Con agua turbia, ¿qué especies entran?» (2026-12-24, semana del 28/12)
 
-## Hoja de previsión del spot: 24 h gratis, 7 días Premium (2026-11-19 y 2026-11-26)
+Evergreen de «dónde/cómo buscar» con lo que hace el índice con la turbidez,
+desde costa. `scripts/marketing/reel-especie-es/agua_turbia.py` (sin IA) →
+`assets/marketing/reels/2027-01-01-agua-turbia.mp4` + hoja. Issue #1074,
+viernes 1/1 10:00, `soloManual`, cuenta es. 15 s a 30 fps, portada 1 s.
+- Respuesta en el fotograma 0 (ALGO TURBIA: suben lubina y sargo, bajan
+  sepia y calamar); el marcador de un medidor clara→muy turbia pasa a AGUA
+  CLARA (4,6 s: suben los que cazan a vista) y MUY TURBIA (8,4 s: bajan
+  todas); seis fichas con flecha; la que cambia entra a 1,6x con rebote
+  (`entrada()`). **v2 (24/12, Mikel: «en verde no queda bien»)**: detrás, la marea
+  entrando contra una roca en Aughacasla (Kerry), «Rocks-1350018», Maoileann,
+  CC BY-SA 4.0, Commons (`commons-marea-dingle-orilla`), a pantalla completa;
+  paleta de la marca (azul marino, ocre, blanco), el agua en tonos naturales
+  (azul claro, arena, marrón) y flechas ocre (sube) / blancas; sin verde
+  (lo comprueba el test). Música estilo B de ACE-Step (`musica-reel.yml`,
+  rama de la PR #1071) montada con ffmpeg; aviso de IA en el texto.
+- Flecha = signo de `reglas.turbidez.preferencia` de cada ficha (las seis de
+  España que la tienen); `test/reel-agua-turbia.test.js` lo comprueba.
+- Pastillas abajo en la banda navy, solo texto.
 
-`assets/js/hoja-prevision.js` + «📋 Previsión hora a hora» en la ficha.
-Selector «Próximas 24 h | 📅 7 días»: los 7 días son Premium (sin Premium,
-«🔒 7 días · Premium» lleva a /suscripcion). En 7 días (`serieSemana`), las
-24 primeras horas una a una y después una columna cada 3 h (00, 03…), con
-el día encima («vie 28») y una raya al cambiar de día; la pleamar/bajamar
-solo se marca con columnas horarias. Los datos de 8 días se piden solo al
-abrir los 7 días (`datosHorariosSpot(s, { dias: 8 })`, caché aparte). El
-resumen «¿mejora o empeora?» es siempre de las próximas 24 h. Pruebas:
-`test/hoja-prevision.test.js` (en tests.yml desde el 2026-11-26).
-## Alta: ventajas arriba y solo el email (2026-11-25, Mikel: «revisa la pantalla de login y mejórala»)
+## «Vacía el mar» del Cap de Creus con pesca (2026-12-23, Mikel lo aprobó el 23/12)
 
-Del 21 al 25/11 llegaron visitas al alta y nadie lo intentó (ni un intento
-en los logs de Auth). Cambios en `login.html`:
-- Tres ventajas encima del formulario (`login.ventaja_*`): 14 días de
-  Premium, sin tarjeta y al acabar plan gratis sin cargos, solo el email.
-  Todo cierto (`mi_estado_suscripcion`); si cambia el cobro, cambiarlas.
-- **Sin código postal en el alta** (Mikel: solo servía para centrar el mapa;
-  obligatorio con 5 cifras dejaba fuera a quien no es de España, NZ o
-  Portugal). El alta pide solo el email. Los 9 perfiles que ya lo tienen siguen
-  centrando el mapa con él (`index.html`, `/geocodificar`). Siguiente paso
-  acordado: proponer la «base» dentro de la app con la ubicación aproximada
-  por IP de Cloudflare (`request.cf`) y preguntar si la quiere como su zona.
-- En el móvil no sale «Llévatela contigo» (el QR no sirve en el propio móvil).
-- Alarma SOS «(muy pronto)» en vez de «(no disponible todavía)».
-## Al abrir la app, solo los spots (2026-11-07, pedido de Mikel)
+Primer «Vacía el mar» del Mediterráneo (los reels mediterráneos se quedaban en
+23-64 reproducciones; los «vacía», 14-40k) mezclado con pesca. Regla de Mikel:
+**«el que lo ve debe saber desde el segundo 1 lo que viene; normalmente no
+esperan hasta el final»**: la promesa entera en el fotograma 0 y las etiquetas
+de pesca saliendo MIENTRAS se vacía, nada guardado para el final.
 
-Mikel: "Cuando se abre la app, sale por defecto la profundidad. No debe ser
-así. Cuando se entra en la app, solamente deben aparecer marcados los spots.
-Todo lo demás desactivado." Causa: la modalidad se recuerda (`va_modalidad`)
-y Embarcación encendía sola las isóbatas y la flota faenando; Submarina, el
-tipo de fondo; GFW y las capas de mar restauraban su "encendido" guardado.
+- **Zona y página** `cap-de-creus` (`/vacia-el-mar/cap-de-creus`): región
+  `scripts/marketing/reel-fondo/regiones/cap-de-creus.json` (EMODnet DTM 2024 +
+  Copernicus DEM; PNOA y, lo que pasa de la frontera hacia Cerbère, IGN
+  Francia: el WMS del PNOA da 500 con una caja que cruza la frontera y
+  `fotos.py` ahora la deja en blanco para que la rellene la siguiente
+  fuente). Sin fotos finas (el reel no baja a ningún puerto). Cifras de los
+  datos (test): −300 m a 4 km del faro del cabo, cañón a más de 1.300 m.
+- **Reel con pesca**: `scripts/vacia-el-mar/pesca.mjs` (`REELS_PESCA`: gancho,
+  etiquetas, cámara, tiempos), `grabar-reel.mjs <zona> mudo.mp4 --pesca` y
+  `montar-reel-pesca.mjs <zona> mudo.mp4 reel.mp4 [--semilla n]`. Aparte de
+  `ZONAS_REEL`/`montar-reel.mjs` a propósito: el robot no lo coge. 13,5 s, norte
+  arriba, sin recorte (el fotograma 0 ya tiene el mar a −20 m y la primera
+  etiqueta): gancho «Vaciamos el mar en el Cap de Creus: dónde buscar los
+  peces» (texto exacto; «dónde buscar», no «dónde se esconden») + «según
+  nuestros datos» de 0 a 6,5 s, desde 280 px (dentro del recorte 3:4 de la
+  cuadrícula del perfil); pastilla «Mándaselo a quien pesca contigo» de 2 a
+  5 s; resumen «Lubina, dorada, sepia, cabracho y besugo» de 6,5 a 11,5 s;
+  relieve vacío de 7 a 13,5 s siempre en movimiento (cámara Catmull-Rom, nunca
+  se para); cierre de 2 s «Mira cuándo hay buena mar en tu spot · Enlace en la
+  bio» con velo ENCIMA del relieve que sigue moviéndose. Portada a 6 s.
+- **Etiquetas de pesca, solo de nuestros datos** (`fuente` en cada una; el
+  test comprueba cota, cifra redondeada a la decena, orden y especie):
+  boca del río Muga (`rios.json`) → lubina (hábitat «desembocaduras»);
+  Cadaqués a 20 m, posidonia (EUSeaMap 2025 MB252) → dorada y sepia (regla
+  `posidonia_cerca`); roca a 130 m en la cabecera del cañón (EUSeaMap,
+  MD151) → cabracho (sustrato roca, «Cap de Creus» en su hábitat); pared del
+  cañón a 480 m → besugo («veriles y cañones submarinos»). Descartado: el dentón (sin hábitat en su ficha); el sargo, en la v2. En el
+  texto, aviso del Parc Natural (zonas con limitaciones a la pesca).
+- Pieza: Issue #1050, domingo 27/12 19:00, `soloManual`, cuenta es,
+  `assets/marketing/reels/datos/2026-12-27-vacia-cap-de-creus.mp4` (v2: 14,5 s,
+  portada 5,3 s; música con `musica.py --reel` como montar-reel.mjs: ACE-Step
+  se quedó sin memoria en la sesión (VAE, ~14,5 GB) y salió la sintetizada,
+  semilla 11), en el registro del robot como
+  `vacia` (cuenta para los 7 días entre «vacía»).
+- **v2 (23/12, Mikel: «Iría por el cañón y, entonces, aparecerían los
+  carteles de especies» y «sargo»)**: 14,5 s. Vaciado en 0-4 s de Roses a
+  Cadaqués; luego la cámara baja a la cabecera y recorre el cañón mar adentro
+  por su eje, mirando hacia donde va (rumbo al este, alto: plataforma a los
+  lados), y cada cartel sale al pasar por su sitio (`desde`): lubina 0 s,
+  dorada y sepia 1,2 s, **sargo** 2,8 s, cabracho 4 s, besugo 7,4 s. Cierre
+  12,5-14,5 s; portada 5,3 s. Sargo: «Cap de Creus, a 20 m: roca», sobre la
+  orilla de acantilado del faro en OpenStreetMap (natural=cliff, vías
+  189139154 y 589514854; Overpass de maps.mail.ru, la de overpass-api.de no
+  contestaba), regla `orilla_roca_espuma` y sustrato roca del sargo; cota
+  EMODnet (−16 m) a 300 m del acantilado.
+- **v4 (24/12, storyboard de Mikel: «una imagen más elevada, mostrando
+  nombres de pueblos… se vacía el mar con una visión más aérea, después
+  recorremos el cañón con los nombres de los peces, salimos, volvemos a un
+  pueblo y, desde arriba, "vuelve el mar" al estilo del de Euskadi», y «puede
+  durar algo más»)**: 33 s. 0-8 s alto (de Empuriabrava a Llançà), norte arriba,
+  los pueblos entran uno a uno (`carteles` tipo `pueblo`, de
+  `pueblos-costa.json`, GeoNames CC BY 4.0 + © OpenStreetMap; Roses con
+  «Costa Brava · Girona») y el mar se vacía; 8-22,4 s baja a Roses y recorre
+  costa y cañón con los carteles de peces y el del cañón; 22,4-26,6 s sube y
+  vuelve a Cadaqués; 26,6-31 s desde arriba «…y vuelve el mar» (`llenar`,
+  `vuelve`; el texto del reel vasco); cierre 31-33 s. Portada 6,6 s (alto,
+  pueblos, mar casi vacío y gancho). Música B1 (estilo suave por defecto) de
+  35 s. Las etiquetas escondidas a mano en la grabación (`visibility`) ya no
+  ocupan sitio en el reparto de la página (`vacia-el-mar.js`).
+- **Lanzamiento (24/12, Mikel: «sí… incluye todas las mejoras»)**: v4 con la
+  música B1 en producción; domingo 27/12 a las 10:00 (todos los reels de
+  España a las 10:00). Texto: «Mándaselo…» justo tras el gancho; en
+  Instagram «📊 Mira hoy el índice del sargo en la Costa Brava: enlace en la
+  bio · costaviva.org/ig/sargo/costa-brava»; en Facebook el enlace largo a
+  /empieza con utm_source=facebook. `zona=costa-brava` es ahora una zona
+  propia (`ZONAS_PROPIAS` de functions/_lib/seo/hoy-especie.js: Roses y
+  Blanes, «Sargo hoy · Costa Brava»); antes era alias de todo el
+  Mediterráneo y la página caía en Valencia. Historia con enlace para el
+  domingo: imagen del alto con los pueblos, hueco abajo para la pegatina.
+- **Cartel del cañón (24/12, Mikel: «otro cartel en otro color con el nombre
+  del cañón»)**: `carteles` de `pesca.mjs` (etiquetas del reel que no son de
+  pesca; `tipo` = clase CSS): «Cañón de Cap de Creus · baja a más de 1.300 m»
+  en arena/ámbar (#F2C46D, letras oscuras) sobre el eje (−636 m), desde 3,4 s,
+  antes de los carteles de lo hondo; entra igual (×1,6 y rebote) pero crece
+  hacia abajo (arriba está el gancho). La etiqueta de la página con el mismo
+  nombre se oculta en el reel.
+- **v3 (23/12, Mikel: «los carteles deben hacer algo para que se vean» y la
+  pastilla «no deja ver»)**: cada cartel entra a ×1,6 y se encoge con rebote
+  a su tamaño en 0,45 s, con el punto latiendo (`grabar-reel.mjs --pesca`,
+  propiedad CSS `scale`), letras de 21 px con borde ocre y ningún cartel en
+  el 20 % de abajo; la pastilla, de 2 a 5 s, abajo justo encima del
+  contador (top 1530 px, dentro del 3:4).
+  Música de ACE-Step (Mikel, 23/12) generada en Actions con
+  `.github/workflows/musica-reel.yml` (a mano: reel, segundos, ánimo,
+  cierre; artefacto con el WAV, el informe y musica-usada.json; en la sesión
+  ACE-Step se quedaba sin memoria) y remezclada sin regrabar el vídeo con
+  `montar-reel-pesca.mjs … --musica pista.wav`; aviso «Música generada con
+  IA (ACE-Step)» en el texto.
+  Desde el 24/12 con la pista del estilo B (Mikel la eligió): intento 0
+  (semilla 921266522), más grave y menos brillante que el intento 1
+  (centroide 570 Hz frente a 1.740, planitud 2-8 kHz 0,36 frente a 0,62:
+  menos «metálica»).
 
-Regla desde hoy: al abrir `index.html` solo se ven los spots (con el resumen
-por regiones a zoom bajo) y las zonas sin pesca (aviso legal, orden de Mikel
-del 2026-10-12: no se tocan). Todas las demás capas empiezan APAGADAS y solo
-se encienden a mano en esta visita; su encendido no se guarda ni se restaura.
-- Isóbatas (`capa-batimetria.js`): `capaVisible({ manual })` = solo
-  `manual === true`; ya no hay `porModalidad`. Solo "Profundidad" del
-  selector "Fondo". La profundidad de cada spot para el índice no cambia.
-- Tipo de fondo: Submarina ya no lo enciende (se quitó
-  `aplicarCapasModalidad` de index.html). La modalidad no enciende capas.
-- Flota faenando (`capa-flota.js`): en Embarcación sale el chip "🚤 Flota ▾"
-  plegado (móvil y ordenador); la capa (calor y parados) y la petición de
-  datos solo con la casilla "Ver en el mapa" (`data-flota-ver`, clave
-  `flota.ver` en es/en/pt) o al tocar Hoy/Ayer, eslora o ▶️.
-  `controlVisible(m)` / `capaVisible(m, ver)`, `ponerVer(v)`.
-- GFW (`capa-gfw.js`): `estadoInicial(guardado)` recuerda periodo y arte de
-  `va_gfw`, pero `ver` siempre `false`; ya no se guarda `ver`.
-- Capas de mar (🌿 🌡 〰 🌊): `cv_capas_mar` solo devuelve el fondo elegido;
-  las activas guardadas no se vuelven a encender.
-- Se siguen recordando (no son capas): modalidad, unidades, idioma, vista de
-  región y menú de capas plegado.
-Tests: `test/batimetria.test.js`, `test/capa-flota.test.js`,
-`test/capa-gfw.test.js`, `test/modalidad-mapa.test.js`,
-`test/capas-combinadas.test.js` y en `test/navegador/` "al abrir con
-embarcacion/submarina recordada solo se ven los spots" (con `va_gfw`
-`{ver:true}` y `cv_capas_mar` guardados). Capa nueva: que empiece apagada.
+## Reel NZ del kingfish: «Where do kingfish hunt?» (2026-12-24, @costaviva.nz)
 
-## Coordenadas al tocar el mapa en Embarcación (2026-11-07, pedido de Mikel)
+`scripts/marketing/reel-especie-nz/kingfish.py` (sin IA; importa el mapa
+GEBCO, las letras y la pastilla de `kahawai.py`) →
+`assets/marketing/reels/2027-01-02-kingfish-nz.mp4` + hoja. Formato del
+snapper (10/12). Kingfish porque /en/species/nz-kingfish ya sale en Google en
+posición ~9 («haku kingfish») y «kingfish fishing» tiene pico en enero
+(palabras-nz.json). 15,2 s:
+- 0-5,2 s: «Where do kingfish hunt?» / «Haku · shallow bays to 200 m deep»
+  desde el fotograma 0 **dentro de la zona segura 3:4** (texto desde y=250;
+  banda del gancho hasta y=560) y la franja 0-200 m de GEBCO rellenándose con
+  contador; pastilla «Send this to your fishing mate» de 0,9 a 5 s, solo
+  texto (el móvil dibujado de kahawai.py parecía un carácter roto «▯→»).
+- 5,2-9,4 s: vuelo al Hauraki Gulf, «They hunt in schools» / «Open coast and
+  shallow bays» con un banco de kingfish **dibujado** (decoración, no son
+  posiciones) y, desde 6,6 s, la pregunta «Bay or open coast? Tell us in the
+  comments» con una flecha que bota.
+- 9,4-13,4 s: foto de la ficha, con Ken Burns marcado (1,5x→2,1x y paneo de
+  la cola a la cabeza; la primera versión casi no se movía) (Nholtzha, CC BY-SA 3.0, recortada sin el
+  logotipo de la chaqueta; sin caras): «Size & bag limits? Set per MPI
+  fishing area, and they change. Check the NZ Fishing Rules app». Sin cifras,
+  como la ficha.
+- 13,4-15,2 s: cierre «Link in bio» con el botón latiendo (algo se mueve en
+  todos los fotogramas).
+- **Carteles con «pop»** (24/12, Mikel: «los carteles deben hacer algo para
+  que se vean»): cada cartel o texto que aparece entra a 1,6x y se encoge con
+  un rebote suave en 0,4 s (`pop`/`texto_pop`, también en `kahawai.py`); el
+  título y el dato del fotograma 0 (portada) van quietos y legibles. La
+  pastilla «Send this to your fishing mate» va abajo (y=1545, encima de los
+  créditos), sin tapar costa ni peces. Puente y cierre llevan dos líneas de
+  olas que avanzan: ningún fotograma igual al anterior (kingfish y kahawai,
+  comprobado con diferencias entre fotogramas > 0).
+Datos: solo la ficha `nz-kingfish` (MPI KIN 3 2024: Haku, semipelágico, hasta
+~200 m y bahías someras, en bancos). Solo sale a mano (`soloManual`).
 
-Mikel: "Cuando esté en embarcación, el toque en pantalla debe permitir ver
-las coordenadas. Si quiero ir a un punto en concreto debo saber cuál es."
-Con la modalidad `embarcacion` (`vaEstado.modalidad`), tocar un punto vacío
-del mapa abre un globo con "📍 Coordenadas de este punto": grados y minutos
-decimales del GPS/plotter (`43° 24,123′ N · 2° 41,456′ W`; coma en es/pt,
-punto en en; N/S/E/W en los tres idiomas, como `formatoCoordenadas`) y grados
-decimales para pegar (`43.40205, -2.69093`, siempre con punto), cada línea
-con «Copiar» (portapapeles; si no, `execCommand`; si tampoco, selecciona la
-línea y dice "Selecciona y copia") y la × de Leaflet ("Cerrar coordenadas").
-- Puro en `assets/js/coordenadas.js` (`formatoMinutos`, `formatoDecimal`,
-  `normalizarLon` para Nueva Zelanda más allá de 180°, `copiarTexto`,
-  `contenidoGlobo`), `window.Coordenadas`. Claves `coords.*` en es/en/pt.
-- El toque en index.html (`map.on("click")` junto a "Añadir ubicación"):
-  un solo globo (el nuevo toque lo mueve); espera 280 ms y se anula con
-  doble toque, zoom o arrastre. Añadir ubicación manda (ese toque crea el
-  punto). Los spots no cambian (sus marcadores no pasan el toque al mapa).
-  Las capas con globo propio (zonas sin pesca, celdas de GFW, barcos
-  parados: `L.Path` marcado en `marcarToqueCapa`) se quedan con su globo.
-  Con capas de mar encendidas sale su globo de siempre y, en Embarcación,
-  las coordenadas debajo en el mismo globo.
-- En Costa y Submarina el toque hace exactamente lo de antes (nada, o el
-  globo de las capas de mar).
-- Profundidad del punto: no, porque necesitaría pedirla al WCS de EMODnet.
-Tests: `test/coordenadas.test.js` (en tests.yml) y en `test/navegador/`
-"tocar el mapa en embarcacion/costa".
+## Reel «¿Pleamar o bajamar para la lubina?» (2026-12-24, semana del 28/12)
+
+Respuesta de NUESTRO índice: «Marea subiendo, según nuestro índice».
+`scripts/marketing/reel-especie-es/lubina_marea.py` (sin IA, perenne) →
+`assets/marketing/reels/2026-12-29-lubina-marea.mp4` + hoja. Issue #1058,
+martes 29/12 10:00, `soloManual`, cuenta es. **13,8 s a 25 fps**.
+- **v2 (24/12, Mikel: «no me gusta ni la música ni las imágenes… limpias,
+  evocadoras»)**: a pantalla completa, la marea entrando y cubriendo una
+  roca en Aughacasla (Kerry): «Rock-1013994, Dingle Peninsula», Maoileann,
+  CC BY-SA 4.0, Commons (`clips/especies/commons-marea-dingle.*`; 50 fps del
+  original → 25 tomando uno de cada dos: velocidad real). Pocas letras y
+  grandes con sombra suave, banda oscura arriba (para `revision.mjs`) que se
+  funde con el cielo; curva de marea fina abajo con el punto y, encima, la
+  barra «Índice de lubina» de 0 a 100 con la fase y el número grande
+  (SUBIENDO 62 / PLEAMAR 48 / BAJANDO 56 / BAJAMAR 48 /100 = 50 + el efecto
+  de la marea; raya en 50; «Solo el efecto de la marea, según nuestro
+  índice»; Mikel, 24/12: que se entienda qué era «+12»), que crece o baja con
+  rebote y entra a 1,6x; pastillas abajo, solo texto; crédito pequeño abajo. Portada 3 s.
+- Música estilo B de ACE-Step, generada con `musica-reel.yml` (en la rama
+  `claude/musica-b`, PR #1071) y montada encima del vídeo con ffmpeg
+  (fundido de 0,9 s al final); aviso de música con IA en el texto. Agudos
+  por encima de 6 kHz: 0,1 % de la energía (la sintetizada, 0,9 %).
+- Puntos: ficha `lubina` (`reglas.marea`: peso_lo 0,48; subiendo 1, bajando
+  0,5, repunte −0,2) con P = 100·σ(Σ) y solo la marea; `test/reel-lubina-marea.test.js`.
+
+## Reel del sargo en invierno: curiosidad de especie (2026-12-23, Mikel: «una de sargos en invierno al estilo de Fito»)
+
+Formato de los Shorts de especie que más funcionan en la competencia (dato
+sorprendente con el nombre en MAYÚSCULAS; los suyos de anuncio de la app se
+quedan en 5-7k). `scripts/marketing/reel-especie-es/sargo.py` (sin IA,
+perenne: sin fechas ni días) → `assets/marketing/reels/2026-12-28-sargo.mp4`
++ hoja. **13,4 s** (Mikel: «reduce seg si no hacen falta», cada tramo al
+mínimo de la regla de lectura, 0,3 s por palabra; luego «3 segundos más el
+mapa»):
+- 0-4,4 s: «SARGO: algunos machos acaban siendo hembras» sobre **vídeo real**
+  de sargos («Diplodus sargus.ogv», EsMynt / Cambrils Club Natació, CC BY-SA
+  4.0, Wikimedia Commons; recorte en `scripts/marketing/clips/especies/` con su
+  `.licencia.json`, fuera de `stock/` para que no entre en la rotación de los
+  robots). Clip de 0,07 a 4,47 s del original a velocidad real, con
+  acercamiento lento encima (Mikel: «que no se pare la imagen del sargo en
+  ningún momento»): el tramo de 4,5 a 7,5 s del original va a cámara lenta y
+  parecía en pausa, no se usa; nunca estirar el clip repitiendo fotogramas.
+  «Es hermafrodita: parte de los machos se transforman en hembras al
+  crecer» (0,4 s) / «Por eso, entre los sargos grandes dominan las hembras»
+  (1,6 s). Pastilla «Mándaselo a quien pesca contigo» de 0,6 a 4,1 s.
+- 4,4-11,6 s: **mapa de España con norte y Mediterráneo a la vez** (denso a
+  propósito, «eso puede generar necesidad de verlo dos veces»), **siempre en
+  movimiento** (Mikel: «parecía que se quedaba en pausa»): acercamiento
+  continuo, mar con estelas, costas que laten (ocre la atlántica, turquesa la
+  mediterránea), chispas de espuma y sargos dibujados nadando (decoración, no
+  spots). Las cajas entran con rebote y sus líneas una a una en ~3 s y todo junto
+  4,2 s más; antes, «Cebo: gusana · lapa · mejillón · cangrejo» (campo `cebos` de la ficha, sin
+  separación por región) y, 0,5 s después, la pastilla «¿Qué cebo os va
+  mejor?» con una flecha hacia los comentarios (Mikel). Costa de `assets/datos/tierra/es.geojson` (OSM, ODbL).
+  Todo sale de las reglas del índice para el sargo; la ÚNICA diferencia por
+  región que tiene es la marea (se ignora con menos del 25 % de 2,5 m de
+  rango): no se afirma otra. «Bocanas y espigones» se descartó (no está en los
+  datos), y los puntos de spots de roca también (17, solo 1 mediterráneo).
+- 11,6-13,4 s: cierre «Guárdalo para tu próxima salida · Enlace en la bio».
+
+Fuente de los datos científicos: Mouine et al. 2007, Scientia Marina 71(3)
+(CSIC), doi 10.3989/scimar.2007.71n3461 — sargo del **Mediterráneo** (golfo
+de Túnez). Nunca FishBase/FAO ni contenido de apps de la competencia como
+fuente. Solo sale a mano (`soloManual`).
+
+## Alta con Google primero, también dentro de Instagram (2026-12-22, Mikel: «hazlo hoy»)
+
+Del 12 al 18/12, 33 de 39 altas (85 %) fueron con Google. Tras #989 (email
+primero dentro de Instagram), #992 y #977, 3 altas en 4 días con 40-47
+visitas de Instagram al día. Además, del 14 al 17/12 la mayoría de las altas
+con Google eran «directo» (escribían costaviva.org y caían en el login, con
+Google arriba); desde #977 esas visitas van a /empieza. Ahora
+/login?alta=1 (la entrada de los nuevos) es: un solo título «Empieza
+gratis 14 días», una línea (Premium gratis, sin tarjeta), **«Continuar con
+Google» grande arriba**, debajo «o con tu email» con el botón de contorno
+«Continuar con mi email» (CAPTCHA igual), las condiciones en **una** línea
+(`login.aviso_alta`: términos, privacidad y «puedes oponerte» enlazado a
+`/privacidad#estadisticas`, art. 21.4 RGPD; `VERSION_HOJA` 2026-12-22) y
+«¿Ya tienes cuenta? Entrar». Sin el botón «Empezar gratis 14 días» de encima
+(`#entradaNuevo` ya no existe), sin lista de ventajas y sin cursor en el
+email. Igual dentro y fuera de Instagram: dentro, una línea pequeña bajo
+Google, en iOS y Android, «¿Problemas con Google? Ábrelo en Safari/Chrome»
+(`[data-abrir-navegador]`; nunca se redirige solo). Móvil (≤ 860 px): fondo
+liso, el `<video>` se quita antes de bajar. /empieza: la pista bajo la
+llamada dice «Entra con Google en un toque, o con tu email» y la ventana del
+temporal solo sale con `utm_campaign` que contenga «temporal» (tapaba la
+única llamada a quien llegaba de la bio). Google dentro de Instagram: en
+iOS funciona pero pide email y contraseña (sin la sesión del móvil); en
+Android Google puede contestar `403 disallowed_useragent` (WebView con
+«; wv»): para eso está la línea de ayuda. Lo de abajo sobre «email primero»
+y el aviso solo en Android queda sustituido.
+
+## Recordatorio a las altas por email sin confirmar (2026-12-22, Mikel: «Si»)
+
+Del 21 al 22/12, 2 de 3 altas fueron por email y ninguna confirmó (nunca
+entraron). `/recordar-confirmacion` (`functions/recordar-confirmacion.js`,
+lógica y textos en `_lib/recordar-confirmacion.js`), llamado por
+`notificar-altas.yml` cada 30 min (pg_cron): a quien se dio de alta **solo
+con email** (ni Google ni otra identidad), sin `email_confirmed_at`, sin
+haber entrado nunca, ni borrado, anónimo o bloqueado, le manda un enlace
+NUEVO (`admin/generate_link` tipo `magiclink`: al abrirlo Supabase confirma
+el email y entra por el flujo implicit de /login) por Resend
+(`avisos@costaviva.org`), en el idioma de la cuenta: «Te falta un paso para
+entrar en Costaviva», con la línea del spam y «si no te registraste tú,
+ignora este email».
+
+- **Cuándo**: el primero a las 2 h del alta; el segundo (dice que es el
+  último) 22 h o más después del primero; nunca pasados 7 días del alta.
+  Como mucho 2.
+- **Dónde se apunta**: `app_metadata.recordatorio_confirmacion` (lista de
+  fechas) con la API de admin, solo tras confirmar Resend (E8). Sin cambio
+  de esquema y nada en el repo público.
+- **Apagado**: `RECORDATORIO_CONFIRMACION_ACTIVO=false` en Cloudflare Pages
+  (y redeploy); encendido por defecto, al revés que los consejos de la
+  prueba, porque Mikel lo pidió en marcha ya. `AUTOMATION_PAUSED=true` para
+  el workflow entero. Más de 15 pendientes de golpe: no envía ninguno y sale
+  en rojo. Respuesta y log: solo recuentos e ids.
+- Test: `test/recordar-confirmacion.test.js`.
+
+## Navegador de dentro de Instagram y llamada blanca (2026-12-19, iPhone de Mikel)
+
+Quien llega de un reel abre costaviva.org en el navegador de Instagram, sin
+la sesión de Google del móvil: «Continuar con Google» pide email y
+contraseña a mano (30 visitas a /empieza, 4 clics, 0 altas el 19/12).
+`assets/js/navegador-app.js` (script clásico en el `<head>` de /empieza y
+/login) detecta por el UA Instagram, Facebook (FBAN/FBAV), Messenger,
+TikTok, LinkedIn, Snapchat, Pinterest y X, solo en iPhone/iPad y Android, y
+marca `<html class="navegador-app navegador-app-ios|android">` antes de
+pintar. **Una sola llamada por pantalla** (19/12, Mikel: el aviso «ábrelo en
+Safari» y «Prueba Premium» competían, «son complementarias, no vale»): en
+/empieza no hay aviso aparte; las dos llamadas (`a[data-cta-app]`, dos
+líneas: «Mira tu spot con un toque» / «Te regalamos 14 días de Premium · sin
+tarjeta») van a /login?alta=1 y, dentro de una app, abren ESE destino en el
+navegador del sistema (con la query de la página —utm, ref, lang— y la
+fuente/campaña del primer contacto si faltan) con `x-safari-https://` (iOS
+17+) o un intent de Chrome y, si no, uno genérico (Android); debajo,
+«📲 Se abrirá en Safari para entrar en 1 toque» (`[data-nota-navegador]`) y
+a los 1,5 s, si seguimos aquí, «pulsa ··· arriba → Abrir en el navegador»
+junto a esa llamada (`[data-cta-bloque]`). En /login, solo una línea
+discreta subrayada (`.aviso-app`, `[data-abrir-navegador]`), no otro botón
+que compita con «Empezar gratis». En el alta, el email primero («Solo tu email…») y Google
+después con «En Instagram, Google te pedirá la contraseña…».
+**El enlace del email vale en otro navegador** (pedido en Instagram,
+abierto desde Mail en Safari) porque login.html usa `flowType: "implicit"`
+(token en el hash). Con PKCE (`?code=`) fallaría: el `code_verifier` se queda
+en el navegador que lo pidió. Ahora va escrito (antes era el valor por
+defecto de supabase-js@2 sin fijar); no cambiarlo a pkce.
+Contar vistas/aperturas en el embudo necesitaría SQL (lista de `pagina`):
+no se hace. La llamada principal de /empieza y «Empezar gratis 14 días» de
+/login van en blanco con texto cobalto, destello, halo que respira (1,8 s) y
+la línea grande `.cta-linea` que se aviva y se apaga (opacidad 1 → 0,78,
+contraste > 5,5:1) de continuo (Mikel: «que se encienda y se apague»;
+`.cta-destacada` en costaviva.css, tokens `--cta-destacada`/
+`--sobre-cta-destacada`; sin animación con prefers-reduced-motion; nunca más
+de 3 destellos por segundo). Tests: `test/navegador-app.test.js`,
+`test/navegador/navegador-app.test.mjs` (`CAPTURAS_APP=<carpeta>`).
+**Desde el 2026-12-24 /empieza ya no lleva la llamada `a[data-cta-app]`**: el
+alta está en la propia página (sección «Página de aterrizaje de los reels»),
+con la línea `[data-abrir-navegador]` bajo Google como en /login.
+
+## /empieza: «Hoy en tu zona» antes de pedir la cuenta (2026-12-19)
+
+Los reels dicen «para más datos reales de tu zona, entra en costaviva.org» y
+los nuevos van a /empieza (#977): 24-25 visitas al día, 2-3 llegan al alta.
+Ahora, bajo el título, una tarjeta gratis y sin cuenta (`#hoyZona`,
+`assets/js/hoy-zona.js`, import dinámico tras pintar): ola en la orilla y en
+mar abierto, viento, dos próximas mareas y estado del mar (índice de mar de
+`assets/js/indice-mar.js`). Datos: `/prevision` precalculada (o
+`?region=nz`, con el aviso de LINZ), sin llamadas nuevas; nunca datos de más
+de 6 h. Spot (rehecho dos veces el 19/12; **nada por IP**: Mikel, en Bilbao
+con el Wi-Fi de casa, vio «¿Estás cerca de Alboraia?» porque la IP de su
+operadora sale en Valencia; en España la geolocalización por IP no vale ni
+con Wi-Fi; **nunca fingir que un spot de por defecto es el suyo**):
+`cv-tabla-centro` (zona de la página 3D o lo elegido aquí) → «Hoy en X»; si
+no, «¿Dónde pescas?» con «Elige tu spot y te enseñamos la ola, el viento y
+la marea de hoy», «📍 Usar mi ubicación» destacado y el desplegable («Elige
+tu spot…»), sin ningún dato hasta que elige. La tarjeta no llama a
+`/ubicacion-aproximada` (Nueva Zelanda: zona guardada o GPS, o campaña /
+zona horaria con `deNz`). El GPS solo al pulsar (sin límite de km; si el
+spot está a >150 km lo dice). Lo elegido (desplegable o GPS) se guarda en
+`cv-tabla-centro` con las coordenadas del SPOT (nunca las del GPS),
+`origen: "empieza"`: la app abre la tabla ahí tras el alta. Debajo, la
+llamada única (ver la sección anterior); sin la frase «¿Quieres verlo hora a
+hora…?», que repetía el botón. Contar la
+tarjeta como paso del embudo necesitaría SQL (lista de `pagina`): no se
+hace. Tests: `test/hoy-zona.test.js`, `test/navegador/empieza.test.mjs`
+(`CAPTURA_EMPIEZA=<png>`, `CAPTURA_EMPIEZA_ELIGE=<png>`).
+
+## Embudo de los reels de «Vacía el mar» y contador de altas (2026-12-18, Mikel: «haz todo»)
+
+Datos: el reel de Cantabria hizo 8.190 reproducciones, 16 visitas a /empieza
+y 2 altas (17/12); el de la costa vasca, 47 y 14. Las páginas 3D no salían en
+`visitas_publicas` y `paso_alta_ok` marcaba 0 el 16 y el 17/12 con 5 y 2
+altas.
+
+- **Llamada al alta en cada página 3D** (`functions/_lib/vacia-el-mar.js`,
+  textos `cta*` de `TEXTOS_ES/EN/PT`; `assets/js/vacia-el-mar-cta.js`): fija
+  bajo los mandos (`#cta-alta`, también sin JS ni WebGL) y una tarjeta
+  compacta abajo (`#cta-flota`) tras vaciar o llenar el mar (evento
+  `vacia:nivel` de vacia-el-mar.js) o a los 15 s a la vista; ✕/Escape la
+  cierran para la pestaña (`cv-vacia-cta-cerrada`), nunca en pantalla
+  completa ni con `?grabar=1`. Enlace `hrefAlta(p)`: `/empieza[?lang=en|pt]
+  &utm_source=vacia&utm_campaign=<campanaVacia>`: `vacia-<zona>`,
+  `vacia-nz-<zona>` (inglés = NZ: /empieza pone NZD con cualquier campaña
+  `…-nz-…`) o `vacia-pt-<zona>`. La página guarda el primer contacto (fuente
+  real o «directo» + la campaña de la zona) y, al pulsar, el pueblo de la
+  zona (`centro` de `PAGINAS_VACIA`) en `cv-tabla-centro` si no había: la
+  bienvenida del alta y la tabla empiezan ahí (no hay forma de preseleccionar
+  un spot a través del alta). Test: `test/vacia-el-mar.test.js` y
+  `test/navegador/vacia-cta.test.mjs` (`CAPTURA_VACIA_CTA=<png>`).
+- **Contador**: `paginaContada` devuelve `vacia` para las tres rutas (el
+  middleware les pone visita.js). El clic en su llamada (`paso_cta`, campaña
+  de la zona) y la visita a /empieza (fuente `otro` por utm_source=vacia,
+  campaña de la zona) ya cuentan sin SQL. La visita a la página 3D (`vacia`,
+  campaña del utm o la de la zona) necesita la migración
+  `20261218120000_visitas_vacia.sql` (PR aparte, pendiente del sí de Mikel);
+  hasta entonces la función la ignora.
+- **Alta completada = `paso_alta_enlace`**, por email o con Google, desde un
+  solo sitio (`contarAltaHecha` de login.html, una vez por cuenta y navegador:
+  `costaviva.altaContada`). `paso_alta_ok` es solo «email del alta enviado»
+  desde #898 (14/12): con altas solo de Google marca 0 y no está roto. El
+  email del informe (`functions/_lib/embudo.js`) lee además de
+  `visitas_publicas` (service_role, sin SQL) google, enlace y todo lo
+  `vacia-…`; mide las altas sobre la completada, avisa con ⚠️ si hay altas y
+  la completada está a 0, y saca la tabla «Vacía el mar».
+- **Cierre de los reels**: «Mira cuándo hay buena mar en tu spot · 14 días
+  gratis · costaviva.org» (es/en/pt) en `rotulos()` de guiones.mjs +
+  montar-reel.mjs, y `cierre()`/`CIERRE_CTA` de reels-datos/formatos/textos.mjs
+  (sst, corrientes, temporal sin aviso y los formatos nuevos). El cierre de
+  aviso de temporal («quédate en casa») no cambia. Lo ya grabado no se toca.
+  **Desde el 2026-12-23 (Mikel) la llamada grande es «Enlace en la bio»**
+  («Link in bio», «Link na bio»), con costaviva.org y «14 días gratis, sin
+  tarjeta» debajo: `CIERRE_CTA` (reels-datos, también lubina y fondo),
+  `cierre` de guiones.mjs (vacía el mar), la pastilla de
+  `plantillas/reel-peces.html` y `reel-lista.html` y la `cta` larga de
+  reel-acierto.mjs. El reel de especies de NZ (`reel-especie-nz/kahawai.py`)
+  ya decía «Link in bio». Test en `test/reels-datos.test.js`.
+- Leer el embudo: `select dia, pagina, fuente, campana, visitas from
+  visitas_publicas where pagina = 'vacia' or campana like 'vacia-%' order by
+  dia desc` (visita 3D → paso_cta → empieza → pasos del alta con su campaña).
+
+## Menos letra: lo secundario, plegado (2026-12-17, Mikel: «hay mucha letra», «utilizar muchas ⓘ»)
+
+Regla: lo que no hace falta para decidir si se sale a pescar va plegado
+(`<details>` nativo cerrado o ⓘ), nunca borrado. El texto legal sigue en el
+DOM. **Siempre visibles**: el aviso «not official» de LINZ, los ⛔ de
+reservas marinas y zonas sin pesca, y el sello de licencia obligatoria.
+
+- **Paso 1, «ⓒ Fuentes»**: las atribuciones de la ficha del spot
+  (`#panelFuentes`: boyas + `.atribucion-meteo`), la hoja hora a hora
+  (`#hpFuentes`) y /tabla (lista `#listaFuentes`; detalle, dentro de
+  `#detallePie`, que se repinta respetando si estaba abierto) van en
+  `<details class="fuentes"><summary data-i18n="creditos.boton">ⓒ Fuentes`.
+  Estilo común en `costaviva.css` (resumen de 44 px). meteo.js sigue
+  reescribiendo `.atribucion-meteo` dentro. La línea «Boyas: Puertos del
+  Estado» (`#panelAtribBoyas`) se esconde en spots de NZ. Tests:
+  `test/creditos-mapa.test.js` y `test/navegador/tabla.test.mjs`.
+- **Paso 2, normas y tallas en la ficha del mapa**: la normativa de la
+  modalidad va en `<details id="modNormativaBox">` cerrado con resumen
+  «⚖ Normas · <jurisdicción> (n)» (`mapa.norma.resumen`, nombres en
+  `mapa.norma.j.<es_pv...>`; la más concreta de las normas que salen). En NZ
+  sin normas verificadas, el enlace de MPI del área en vez de «Sin normativa
+  verificada». Chips con ⓘ (`chipInfo()` de index.html, `<details
+  class="chip-info">`, resumen de 44 px): talla «📏 20 cm ⓘ» (dentro ámbito,
+  nota, norma con enlace, fecha, veda del año y «manda la norma publicada»),
+  NZ «📏 Tallas y cupos (MPI) ⓘ» (enlace, app y rāhui), freza «🥚 En freza ·
+  devuélvelo ⓘ». La veda activa sigue en rojo y a la vista. El rāhui de la
+  caja NZ de arriba, en «Rāhui ⓘ». `#vaNotaReglas` ya no va al pie de la
+  ventana: está dentro del ⓘ del índice de pesca y solo se rellena en
+  embarcación y submarina (en costa repetía la explicación). Tests:
+  `test/menos-texto.test.js` (en tests.yml) y `test/navegador/tabla.test.mjs`.
+- **Paso 3, ⓘ común** (`assets/js/info-pop.js`, script clásico que cargan
+  index.html y tabla.html justo detrás de i18n.js): `InfoPop.boton(clave,
+  { titulo, etiqueta })` da `<button type="button" class="info"
+  data-info="clave" aria-expanded aria-controls="infoPop" aria-label>`; un
+  solo globo `#infoPop` (se crea al abrir), listeners delegados. Contenido:
+  `<template data-info-para="clave">` (inerte; se clona y se traduce con
+  `I18n.aplicar`, así que dentro vale `data-i18n`; el JS la rellena con
+  `InfoPop.poner(clave, texto|nodos)`) o, si no hay, el texto de la clave de
+  i18n. Cerrado por defecto; tocar abre/cierra, tocar fuera o Escape cierra
+  (Escape no cierra la ficha ni la hoja); ratón y Tab también abren. Icono
+  de 24 px con zona táctil de 44 px (`::after`). No guarda nada. Sustituye
+  al globo de las filas de /tabla (antes `.info-var`/`#infoVariable`) y a
+  los toggles `infoIndiceMarBtn`/`infoIndicePescaBtn` del mapa. Ficha del
+  mapa, ahora en ⓘ: coordenadas (junto al nombre), descripción de la
+  modalidad y «Se cambia con 🪨 🚤 🤿», nota de la ola (orilla / mar
+  abierto / cámara: `#panelOlaNota` sigue en el DOM, oculto), el porqué de
+  la presión (a la vista solo «→ estable»), fuente de los cebos y el porqué
+  de las mejores ventanas (las horas y el ⚠ de ola, a la vista).
+  «actualizado…» del índice de mar solo si caducó (la cabecera ya lo dice).
+  Los motivos de la ventana de actividad no se repiten si son los del
+  índice de pesca (misma hora, especie y spot: `vaEstado.indiceAhora`).
+  Cámara caída o que no carga: «📷 No disponible ahora ⓘ»
+  (`htmlCamaraNoDisponible`). Helpers en index.html: `infoConTexto`,
+  `infoConHtml`, `botonInfoMapa`.
+- **Paso 4, detalle de /tabla**: fuera `tabla.info_spot_estimado` («Hoy no
+  hay boya, cámara ni radar…», chocaba con «📷 cámara en vivo»; la clave se
+  queda en los diccionarios); `.hoja-info:empty` se esconde. NZ: el enlace
+  de MPI del área una vez, al pie de «Qué se pesca» (antes bajo cada
+  especie). La ayuda de las especies y «Tallas y vedas oficiales…», en la ⓘ
+  `tabla.ficha.ayuda`. Licencia: sello «🪪 Licencia obligatoria» a la vista
+  (y 🪪 en el resumen del bloque, para verlo plegado) con el texto y los
+  enlaces (DGRM, «Dónde se saca») en la ⓘ `tabla.ficha.licencia_info`
+  (`infoHtml` de tabla-vista.js). «Sin dato aquí: …» ya no se pinta (sigue en
+  `data-sin-dato` de la tabla). `tabla.pie_pasado` pasa del pie a la ventana
+  «Qué significan los colores»; la leyenda compacta se queda.
+- **Paso 5, hoja hora a hora**: `hoja.pie` («Desliza a la derecha…,
+  orientativo, «Medido»…») en la ⓘ `#hpInfoPie` junto a «Hora a hora»;
+  `hoja.corr_boya` en la ⓘ de la insignia «⚓ ajustada con boya»
+  (`hoja.corr_boya_corta`); ⓘ en cada fila con `htmlTabla(..., { botonInfo })`
+  de hoja-prevision.js (`INFO_FILAS`: los textos `tabla.info.<id>` de /tabla;
+  sin `botonInfo`, sin ⓘ, como en los tests de node).
+- **Paso 6, «¿Salgo?» arriba de la ficha del mapa** (`<section id="panelSalgo">`,
+  `pintarSalgo(s)` al final de `abrirPanel`): fila con el índice de mar
+  (`#panelIndice` + palabra de la leyenda, `data-nivel` colorea; ⓘ
+  `#infoIndiceMarBtn`) y el de pesca (`#salgoPescaNum` + especie, lo rellena
+  `pinta()` de `pintarIndicePesca`; oculto sin Premium); 4 baldosas 🌊 ola
+  (rango · periodo · rumbo, «🏖 orilla» si `olaEnOrillaSpot`), 💨 viento
+  (+ rachas de la hora, `wind_gusts_10m` en `datosHorariosSpot`, solo con
+  dato), 〰 marea (altura ↑/↓ · próxima pleamar/bajamar), 🌡 agua; línea ☁ 🌧
+  ⏲ 🧭 (`datoLineaSalgo`, nombre para lector de pantalla). Debajo, el aviso
+  de LINZ / cita de PdE (`#panelMareaFuente`, a la vista), «📋 Hora a hora»
+  y las webcams. ⛔ reservas, normativa NZ y avisos del agua van justo
+  detrás, a la vista; las tarjetas de antes (ola real, marea medida, coef.,
+  presión…) en `<details id="panelMasDatos">` cerrado. La caja grande del
+  índice de mar ya no existe. Tests: `test/salgo.test.js` (tests.yml) y
+  `test/navegador/tabla.test.mjs` (390 px sin desbordar).
+
+## Aviso de temporal QUITADO (2026-12-24, Mikel: «Tienes que quitar el aviso de temporal!!!!!»)
+
+La ventana al entrar ya no se carga en el mapa, /tabla ni /empieza (se quitó el
+`<script>` y el `import()`; `test/navegador/aviso-temporal.test.mjs` falla si
+vuelve). El robot `aviso-temporal.yml` está desactivado en Actions. El código
+(`aviso-temporal.js`, `aviso-temporal-popup.js`, email) se queda por si algún
+día se recupera, pero no volver a ponerlo sin que Mikel lo pida. Encaja con su
+regla: la gente quiere pesca, no avisos.
+
+## Aviso de temporal: ventana al entrar y email (2026-12-17, Mikel: «el sábado hay prevista una borrasca enorme… que saliera un cartel avisando del fuerte temporal»)
+
+Sin IA ni APIs de pago. Se enciende solo cuando nuestra previsión pasa los
+umbrales y se apaga cuando el temporal ha pasado.
+
+- **Robot** `aviso-temporal.yml` (cada 3 h, `41 */3 * * *`):
+  `scripts/temporal/calcular-aviso.mjs` pide a `costaviva.org/meteo/marine`
+  (ola y periodo, punto de mar abierto) y `/meteo/forecast` (rachas, punto de
+  costa) para las 19 zonas de `ZONAS` de `assets/js/aviso-temporal.js`
+  (España atlántica, cantábrica, mediterránea, Baleares, Canarias y
+  Portugal; sin NZ), las próximas 96 h. Temporal = ola ≥ 4 m (≥ 3 m en el
+  Mediterráneo, los umbrales del reel «temporal») o racha ≥ 80 km/h.
+  Colores: naranja ≥ 4 m / 80 km/h, rojo ≥ 6 m / 100 km/h, morado ≥ 8 m.
+  Publica `fuentes-gratuitas/avisos/temporal.json` (unos KB; `activo:false`
+  sin temporal) con `subir-storage.mjs`; la app lo lee en
+  `/fg/avisos/temporal.json`. El `id` (`temporal-AAAA-MM-DD`) se mantiene
+  mientras dura el mismo temporal (24 h de margen si desaparece una
+  pasada). «Lo peor»: horas alrededor del pico con ≥ 85 % del máximo, en
+  las zonas con ≥ 75 % del temporal más fuerte, donde coinciden al menos
+  la mitad. Cada zona lleva sus spots (`SPOTS_ES`, el más cercano) y uno
+  representativo. Rojo y sin publicar si fallan más de la mitad de las zonas.
+- **Ventana** (`assets/js/aviso-temporal-popup.js` + `assets/css/aviso-temporal.css`,
+  en index.html, tabla.html y empieza.html): tarjeta oscura con olas CSS
+  (quietas con `prefers-reduced-motion`), `role=dialog`, foco en
+  «Entendido», Escape cierra. Una vez por temporal (`localStorage`
+  `cv-aviso-temporal`, en la política de cookies). Espera a que se vayan la
+  pantalla de inicio y la bienvenida. Sus favoritos (`spots_favoritos`)
+  primero con ★ y sus cifras. «Ver cómo llega, hora a hora» abre la ficha
+  del spot de su zona (`/?spot=`; sin sesión, `/spots/<slug>`); WhatsApp con
+  `costaviva.org/empieza?utm_…campaign=temporal`. Pie con AEMET / IPMA. JSON
+  de más de 12 h: no sale.
+- **Textos**: la copia en español es de Mikel; es/en/pt en `TEXTOS` de
+  `aviso-temporal.js`, los mismos en la ventana y en el email (no en
+  assets/i18n: el email no puede leerlos).
+- **Email** «🌊 Temporal este fin de semana: mejor en tierra»
+  (`functions/avisar-temporal.js`, `_lib/aviso-temporal-email.js`, HTML en
+  tablas con estilos en línea + texto plano). **Apagado**: interruptor
+  `AVISO_TEMPORAL_ACTIVO=true` (Cloudflare Pages Production + redeploy),
+  migración **sin aplicar** `20261217190000_aviso_temporal.sql` (4 columnas
+  en `perfiles` y 4 funciones solo service_role; sin tablas ni policies).
+  A quién: cuentas con acceso (prueba de 14 días, suscripción activa,
+  acceso permanente, invitación vigente, admin), email confirmado, sin baja.
+  Solo con temporal fuerte (`AVISO_TEMPORAL_NIVEL_MIN`, «rojo» por
+  defecto) y con lo peor aún por llegar. Uno por temporal y persona
+  (reserva antes de enviar, se anula si Resend falla), guarda de volumen
+  (`AVISO_TEMPORAL_LIMITE`, 300), lotes de 15 (subrequests de Pages). Baja
+  en un clic `/baja-temporal?t=` + `List-Unsubscribe`.
+- **Workflow `email-temporal.yml`, solo a mano**: modo `prueba` = UN email
+  a la dirección del input (no toca usuarios ni la base de datos; vale con
+  el interruptor apagado); modo `enviar` = a los usuarios, escribiendo
+  «enviar». Mikel aprueba cada envío; no tiene cron.
+- Pruebas: `test/aviso-temporal.test.js` (tests.yml) y
+  `test/navegador/aviso-temporal.test.mjs`.
+
+## Grabador del temporal (2026-12-17, TEMPORAL: borrar después del 21/12)
+
+Para el reel del lunes 21/12 «previsión frente a realidad». Sin IA, sin APIs
+de pago, sin secretos. `grabador-temporal.yml` (cron cada hora + a mano,
+`concurrency` sin cancelar) corre `scripts/temporal/grabador/bucle.sh`: una
+pasada por franja de 30 min durante ~5 h 20 min por job (los `schedule:`
+de GitHub no son fiables y pg_cron pediría migración); desde el
+2026-12-22 00:00 UTC no hace nada. Cada pasada, en
+`datos-robots/temporal-2026-12/` (commit «Grabador del temporal [skip ci]»):
+`boyas.jsonl` (Copernicus In Situ vía `grabador/boyas.py`, que reutiliza
+`boyas-copernicus.py`: Hs, Hmax `VZMX`, Tp, Tm02, dirección, viento,
+racha, presión, corriente; más Nazaré de /prevision), `estaciones.jsonl`
+(AEMET de /prevision), `prevision-en-boyas.jsonl` (nuestra /meteo en cada
+boya a esa hora), `previsiones/<AAAA-MM-DDTHH>Z.json` (previsión completa
+hasta el 22/12 cada 6 h; la primera es «lo que predijimos»),
+`fotogramas.jsonl` y `pasadas.jsonl`. Fotogramas (640 px) de 6 cámaras
+(`CAMARAS_GRABADOR` en `grabador/lib.mjs`, con dueño y condiciones): SOLO
+en el artefacto privado `fotogramas-temporal-<run>` (14 días), nunca en el
+repo ni en redes sin permiso del dueño. Copernicus guarda ~30 días en
+`latest/` y además `monthly/`: las boyas se pueden volver a bajar.
+Test: `test/grabador-temporal.test.js`. Al terminar: borrar el workflow,
+`scripts/temporal/grabador/`, el test y esta sección (los datos se quedan).
+
+## Privacidad, términos y cookies en es/en/pt (2026-12-17, Mikel: «asegúrate que está la política de privacidad y las cookies»)
+
+- **Rutas** (una sola tabla: `functions/_lib/enlaces-legales.js`, `RUTAS_LEGALES`):
+  `/privacidad` `/terminos` `/cookies` (español, **versión de referencia**),
+  `/en/privacy` `/en/terms` `/en/cookies`, `/pt/privacidade` `/pt/termos`
+  `/pt/cookies`. Estáticas (cero CPU), con hreflang recíproco (x-default
+  español), en el sitemap y en `indexnow.js`. Las traducidas dicen que el
+  español es la referencia. `/en/privacidad` y `/pt/privacidad` (2026-11-20 →
+  2026-12-17) dan 301 (`functions/en|pt/privacidad.js`). `/terminos` ya no
+  lleva los tres idiomas: con `#en`/`#pt` o la app en inglés/portugués
+  (`costaviva.idioma`) salta a su traducción.
+- **Pies**: `enlacesLegales(idioma)` en `seo/base.js` (todas las páginas
+  generadas, 404 incluida) y en «Vacía el mar» (regenera con
+  `scripts/vacia-el-mar/generar-paginas.mjs`). A mano: `login.html`
+  (`login.legal_pie`, en todas las pantallas; `login.aviso_alta` enlaza los
+  términos y la privacidad de su idioma), `empieza.html` (cambia los href
+  por idioma), `clubes.html` y las propias páginas legales.
+- **Si cambias un texto legal**, cámbialo en los tres idiomas y la fecha de
+  «Última actualización». Titular de la privacidad igual en los tres; el de
+  los términos sigue «pendiente de completar» mientras `alta_fiscal.pendiente`
+  (test/plan.test.js). Precios UE y NZ de los términos = `precios-zonas.json`.
+- **Cookies** (`/cookies`): inventario honesto de lo que se guarda en el
+  dispositivo. Propias solo `cv_sesion` y `cv_interno` (técnicas). El resto
+  es localStorage/sessionStorage/IndexedDB/caché, técnico o de preferencias.
+  Cloudflare Web Analytics sin cookies. **Clave nueva de almacenamiento o
+  cookie nueva → añádela a las tres páginas de cookies**
+  (`test/legales.test.js` lee las claves del código y falla si falta una).
+  Sin aviso de cookies: todo es exento salvo **la webcam de Castlepoint
+  (NZ)**, que incrusta el reproductor de YouTube (pone `VISITOR_INFO1_LIVE`,
+  `YSC`… al cargar). Pendiente de decisión de Mikel (cargar al pulsar, solo
+  enlace o aviso); mientras, la página de cookies lo dice.
+- «Entrar con Google» en la privacidad (`#google`): Google es responsable
+  independiente; recibimos nombre, email, foto e identificador.
+
+## Cuadro de números arriba del panel de admin (2026-12-17, Mikel: «arriba, lo primero que vea»)
+
+Cuatro números al abrir `admin.html`, antes de Invitaciones: **Clientes que
+han pagado**, **Altas (en prueba)**, **No pasan a pago** (acumulado) y
+**Bajas**. Los da `functions/admin-resumen.js` (GET, `requireAdmin` antes de
+la service_role, solo recuentos, `no-store`); el cálculo puro y las
+definiciones exactas están en `functions/_lib/admin-resumen.js` y se
+explican en «Qué cuenta cada número» del propio panel. Cada cuenta cae en
+uno solo (paga / en prueba / prueba acabada sin pagar nunca / pagó y ya no
+paga); fuera admins, sus alias «+algo», accesos permanentes e invitaciones
+del 100 %. Las cuentas borradas no dejan rastro: no salen en «Bajas»
+(haría falta un contador nuevo con SQL). Sin SQL nuevo. Tests:
+`test/admin-resumen.test.js` y `test/navegador/admin-resumen.test.mjs`
+(`CAPTURA_ADMIN_KPI=<png>` guarda la captura del móvil).
+
+## Fin de prueba: qué hacen (2026-12-26, Mikel: «De las que no pasan a pago, pon un contador de cuántas se quedan en la cuenta gratuita y cuántas también la rechazan»)
+
+Bloque «Fin de prueba: qué hacen» en `admin.html`, debajo del cuadro de
+números (de `/admin-resumen`, campo `fin_prueba`), y UNA línea en el email
+del informe diario (`lineaFinPrueba` de `functions/_lib/embudo.js`, detrás
+del embudo). Cálculo en `functions/_lib/fin-prueba-resultado.js`, con la
+service_role y **sin SQL nuevo**; solo recuentos (ni emails ni ids). Prueba:
+`test/fin-prueba-resultado.test.js` y `test/navegador/admin-resumen.test.mjs`.
+
+- Base: cuentas con `perfiles.desactivado_en` (prueba acabada y avisada), con
+  las exclusiones del cuadro de arriba. Cada cuenta en UNA categoría; gana la
+  primera: **pagan** (estado active/trialing/past_due o `primer_pago_en`) →
+  **gratis por spot** (`spot_gratis_elegido_en`) → **rechazan por baja**
+  (cualquier `*_baja_en` de perfiles, la lista de `_lib/dato-spot.js`, o
+  `app_metadata.baja_novedades`; aunque sigan entrando) → **gratis por uso**
+  (`eventos_uso` o último login de Auth después del fin) → **rechazan por
+  inactivas** (30 días o más sin nada) → **pendientes** (menos de 30 días).
+- Total, % de las acabadas y las 8 últimas semanas por semana del fin
+  (lunes, hora de Madrid).
+- **Las cuentas borradas no se cuentan**: el borrado (`_lib/borrar-cuenta.js`)
+  se lleva el perfil en cascada y no queda rastro (no hay `delete_requests`
+  en Costaviva). Contarlas necesita un contador nuevo en SQL, con el sí de
+  Mikel.
+- `perfiles` se lee con `select=*`: una columna de una migración sin aplicar
+  (p. ej. las de spot gratis) simplemente no viene y no cuenta.
+
+## Bienvenida de tres pasos para las cuentas nuevas (2026-12-17)
+
+Medido el 17/12 (solo lectura): 27 altas desde el 11/12, 22 usaron la app el
+primer día, 11 fijaron base, pero 1 guardó un favorito, 0 activaron el aviso
+de mar bueno y solo 1 volvió otro día. `assets/js/bienvenida.js` (+
+`assets/css/bienvenida.css`), en /tabla (entrada del móvil) y en el mapa:
+
+1. **¿Dónde pescas?** Los 6 spots públicos más cercanos a su base / GPS / último
+   centro de la tabla, o el buscador de la tabla (`T.buscarLugares`, solo
+   spots: el aviso solo mira `spot_slug`) → `spots_favoritos`.
+2. **¿Te avisamos…?** Un toque: RPC `fijar_aviso_mar_bueno(true)` (deja
+   `aviso_mar_bueno_consentido_en`), con el mismo texto que la casilla de
+   «Mi suscripción» (24 h, mar tranquilo, máx. 1/semana, baja cuando quiera).
+3. **Su previsión**: en /tabla, su tabla de horas (`abrirSitio` de
+   tabla-vista.js); en el mapa, su ficha (`window.cvAbrirSpotMapa`); si no
+   está cargado (otra región), `/?spot=<slug>&lat=&lon=`.
+
+Sale a cuentas de ≤ 14 días (`created_at`) **sin ningún favorito y sin el
+aviso**; ante cualquier dato desconocido o error, no sale. Hecha o saltada
+(✕, «Ahora no», Escape) no vuelve: `user_metadata.bienvenida` («hecha» /
+«saltada», `updateUser`) y `localStorage` `cv-bienvenida:<id>`. **Sin SQL.**
+Espera a la pantalla de inicio y al pop-up de la prueba; la guía «Cómo
+funciona» (guia.js) se aparta en esa visita (`window.cvBienvenida.estado`).
+Eventos en `eventos_uso`: `bienvenida_vista` ({pagina}), `bienvenida_spot`
+({slug, origen: cerca|busqueda, km}), `bienvenida_aviso` ({slug}),
+`bienvenida_saltar` ({paso}); y además `marcar_favorito` / `aviso_mar_bueno_si`
+con `origen: "bienvenida"` para que los recuentos de siempre sigan valiendo.
+Textos `bienvenida.*` en es/en/pt. Tests: `test/bienvenida.test.js` y
+`test/navegador/bienvenida.test.mjs` (capturas con CAPTURAS_BIENVENIDA=<carpeta>).
+
+**Paso 1 rehecho (2026-12-22, iPhone de Mikel: «Usar mi ubicación» dio «No
+hemos podido saber dónde estás», tardaba, y si no conocías un spot nuestro no
+podías elegir).** No era la cabecera: `_headers` y el middleware no ponen
+Permissions-Policy (la geolocalización está permitida; un test lo vigila).
+Era el código: 10 s de `timeout` (el primer fijado del iPhone tarda más →
+TIMEOUT) y los tres fallos (denegado, tiempo, no disponible) con el mismo
+mensaje y sin salida. Ahora:
+- GPS con `OPCIONES_GPS` (sin alta precisión, 20 s, posición de ≤ 30 min),
+  «📍 Buscando dónde estás…» mientras tanto y el evento `bienvenida_gps`
+  ({resultado: ok|denegado|tiempo|no_disponible|sin_api, ms}) para saber qué
+  falla de verdad. Denegado (o `permissions.query` ya «denied»): cómo
+  permitirlo según `tipoAyudaGps` (iPhone: Ajustes → Privacidad y seguridad
+  → Localización → Sitios web de Safari, y «aA» → Ajustes del sitio web;
+  navegador de Instagram/Facebook: abrir en Safari/Chrome; Android; otro).
+  Tiempo o no disponible: la zona de la conexión (`/ubicacion-aproximada`)
+  (también tierra adentro). Sin base ni centro, esa zona sale de entrada.
+- Buscar (`interpretarBusqueda`): nuestros spots (también la parte entre
+  paréntesis, «Ereaga»); si no, un pueblo de `assets/datos/pueblos-costa.json`
+  (nombre o palabra que EMPIEZA por lo escrito, ≥ 3 letras) y sus spots más
+  cercanos: «No tenemos «X» como spot; estos son los más cercanos:».
+  Antes que los pueblos, `CIUDADES_INTERIOR` (Vitoria-Gasteiz, Burgos, Madrid,
+  Braga, Évora, Hamilton, Rotorua…: centro redondeado a 0,01°, comprobable en
+  el Nomenclátor del IGN, la CAOP y el Gazetteer de LINZ), sin red.
+  Si tampoco, botón «🔍 Buscar «X» en el mapa», lo primero bajo la caja (o Intro; NUNCA mientras se
+  escribe: Nominatim prohíbe el autocompletado) → `/geocodificar?q=`
+  (Nominatim, solo `countrycodes=es,pt,nz`, `limit=1`, solo el texto escrito,
+  User-Agent de la app, caché de Cloudflare 30 días por texto sin tildes ni
+  mayúsculas, ≤ 1 petición/s por instancia). Evento `bienvenida_buscar_lugar`
+  ({encontrado}).
+- **Tierra adentro nunca es un callejón** (2026-12-23, Mikel: «si pongo una
+  ubicación que no esté en costa, debe sugerirme la más cercana en costa»):
+  si el spot más cercano al GPS, a la zona aproximada, a la zona o al lugar
+  buscado está a > `KM_INTERIOR` (15 km), la lista se titula «La costa más
+  cercana a <lugar>» / «La costa más cercana a ti», con los km de cada spot y
+  sin avisos de «Ojo».
+- Siempre «O elige tu zona» (`ZONAS`: País Vasco, Cantabria… Madeira y las de
+  NZ): las que tienen algún spot a ≤ `KM_ZONA` (150 km) de su centro; la lista
+  de una zona va sin km (salvo si cae tierra adentro).
+- «➕ ¿No está tu spot? Crea tu propio punto» (`opc.crearPropio`: el ➕ del
+  mapa o «+ Añadir punto» de la tabla); cierra la bienvenida como saltada con
+  `bienvenida_saltar` {paso: 1, motivo: "propio"}.
+- `bienvenida_spot.origen` vale ahora cerca | busqueda | lugar | gps | aprox
+  | zona. Tests: `test/bienvenida.test.js`, `test/geocodificar-busqueda.test.js`
+  y `test/navegador/bienvenida.test.mjs` (capturas `bienvenida-donde-*`).
+
+## Emails de Supabase Auth en es/en/pt (2026-12-14)
+
+Alta (Confirm signup), enlace para entrar (Magic link), «olvidé mi
+contraseña» (Reset password) y cambio de email (Change email address) en
+español, inglés y portugués europeo: `supabase/templates/<plantilla>.html` y
+los asuntos en `supabase/templates/asuntos.json`. Cuerpo y asunto son
+plantillas de Go que eligen con `user_metadata.idioma` (o, si falta,
+`condiciones_alta_idioma`); sin ninguno, español. `printf "%v"` dentro de
+`with .Data`: un metadato ausente no rompe el envío (probado con
+text/template y html/template de Go). **Viven en el panel de Supabase**
+(Authentication → Emails → Templates): no hay workflow con token de la API
+de gestión, así que un cambio aquí no llega solo; se vuelve a pegar.
+El asunto tiene un máximo de 255 caracteres en Supabase: los de
+`asuntos.json` usan una cabecera corta que solo mira `.Data.idioma`
+(pegados así por Mikel el 2026-12-14); el test lo comprueba.
+El alta ya manda `idioma`; el «olvidé mi contraseña» no puede (no hay
+sesión), así que `guardarIdiomaSiFalta()` de login.html lo apunta en cada
+entrada de una cuenta sin él. Test: `test/plantillas-auth.test.js`.
+
+## Serie horaria de las métricas de los reels (2026-12-19, Mikel: «pon ya la parte 1»)
+
+Instagram solo da el acumulado de ahora: sin guardarlo cada hora se pierde la
+curva. `reels-serie.yml` (cada hora a :17, sin IA, `[skip ci]`) corre
+`scripts/marketing/reels-datos/serie.mjs`: para cada reel de < 7 días
+(`posts-publicados.jsonl` + la lista de medios de cada cuenta, que manda en la
+cuenta: el de Kaikōura no lleva «-nz»), con el token de SU cuenta
+(`cuentas.mjs`), añade una línea a
+`datos-robots/marketing/reels-serie/AAAA-MM.jsonl` (`t`, `cuenta`, `media_id`,
+`campana`, `issue`, `publicado`, `horas_desde_publicacion` y las métricas de
+`METRICAS_SERIE`; null = Meta no la dio). La métrica que Meta rechace se
+apunta en `reels-serie-estado.json` y no se vuelve a pedir. Con
+`SUPABASE_SERVICE_ROLE_KEY`, una línea por hora en
+`datos-robots/marketing/embudo-horario/AAAA-MM.jsonl`: acumulados del día de
+Madrid de empieza, paso_cta, paso_alta_enlace, paso_alta_google y vacia (total
+y por fuente) y altas del día (`auth.users`). Token caducado o límite de Meta:
+aviso y se salta esa cuenta, nunca rojo por un reel. No toca `metricas.mjs`
+(hitos h24/h72). Test: `test/reels-serie.test.js`. Los gráficos, después.
+
+## Reel «temporal» en portugués (2026-12-19, temporal en Portugal, @costaviva.pt)
+
+`pt-nazare` y `pt-setubal` admiten `temporal` además de `vacia`. Textos en
+portugués europeo en `formatos/temporal.mjs` (`piePt`, «à Nazaré»/«frente a
+Peniche» con `ARTIGO_PT`) y días/meses/coma decimal en `formato.mjs`. El pie
+lleva ya la línea 📊 (`LINEA_MAS_DATOS.pt`) de 2.º párrafo porque la cuenta PT
+aún no está conectada y se sube a mano; enlace `/empieza?lang=pt` (no existe
+`/pt/empieza`). Glosario: «pesqueiro», nunca «spot». Test en
+`test/reels-datos.test.js`.
+
+## Reels de datos: sello «previsión» o «datos reales» (2026-12-19, Mikel)
+
+Todo el reel del robot de reels de datos (menos el cierre) lleva arriba a la
+derecha del mapa un sello de dos líneas con una antena dibujada (el emoji 📡
+no está en las fuentes): «PREVISIÓN OFICIAL · Copernicus (UE)» en temporal
+y corrientes, «PREVISIÓN OFICIAL · ECMWF» en viento, «DATOS REALES · medidos
+por satélite» en sst, frentes, bonito, afloramiento y pluma (EN/PT
+traducidos). Faros y vacia, sin sello (ni previsión ni medida del mar).
+**Nunca «datos reales» junto a «previsión».** Qué sello lleva cada formato:
+`sello()`/`SELLO_FORMATO` de `reels-datos/formatos/textos.mjs` (test en
+`test/reels-formatos.test.js`); lo pone `robot.mjs` en el guion y lo dibuja
+`dibujar_sello` de `video.py` (y `temporal/costa.py`). Formato nuevo: decide
+su sello ahí. Los pies de Instagram/Facebook no cambian.
+
+**Cada tipo en su esquina y por tramos (2026-12-19, Mikel: «si un reel tiene
+datos reales y previsión, debiera cambiar de uno a otro»; «uno en cada
+esquina para que se vea claramente el cambio»).** «PREVISIÓN OFICIAL» (ocre)
+siempre arriba a la derecha del mapa; «DATOS REALES» (verde) arriba a la
+izquierda, bajo la pastilla de la fecha. Un formato que mezcla pone en su
+guion `selloTramos: [{ desde, hasta?, tipo: "medido"|"prevision", fuente:
+"satelite"|"boyas"|"copernicus"|"ecmwf"|"met", panel? }]` (segundos del
+vídeo; sin `hasta`, hasta el cierre); `robot.mjs` lo traduce con `sellos()`
+de `textos.mjs` a `g.sellos` y `video.dibujar_sellos` (lógica en
+`sellos.py`, sin PIL) funde el que sale (0,3 s) y hace latir el que entra en
+su esquina. Solo satélite (L3/L4) y boyas son «datos reales»; un análisis de
+modelo va como previsión (`sellos()` lo rechaza si no). Pantalla partida con
+los dos a la vez: `panel` («arriba», «abajo», «izquierda», «derecha») en la
+segunda línea; dos del mismo tipo se apilan en su esquina. Sin `selloTramos`
+sigue el sello fijo de `SELLO_FORMATO`.
+
+## Reels: nunca «mar vasco» (2026-12-14, Mikel, tras el comentario de un seguidor)
+
+El mar es el **golfo de Bizkaia**; si se habla de la costa, el
+**Cantábrico** («costa vasca» sí vale). `scripts/marketing/reels-datos/terminos.mjs`
+lo corrige en los pies de la pieza del robot (`construirPieza`) y en los
+rótulos de «Vacía el mar» (`rotulos()` de guiones.mjs), y
+`test/sin-mar-vasco.test.js` falla si aparece en los generadores, zonas,
+páginas o textos generados. Los Issues ya publicados no se tocan.
+
+## Nunca Open-Meteo, en toda la app y los robots (2026-12-14, regla de Mikel)
+
+Regla: **nunca Open-Meteo** (su API gratuita es solo no comercial y Costaviva
+cobra); solo fuentes gratuitas con licencia comercial. Ya no existe
+`functions/_lib/open-meteo.js` ni `OPEN_METEO_API_KEY` ni los interruptores
+`FUENTE_*`: `fuentes.js` siempre usa MET Norway (atmósfera), ERA5 (pasado),
+lo guardado de MET (8 días), ECMWF Open Data (rachas) y Copernicus Marine
+(mar; IBI en España/Portugal, GLOBAL en NZ). La lista blanca del proxy
+`/meteo/` está en `functions/_lib/proxy-meteo.js` (mismo formato de consulta
+y respuesta de siempre). Sustituciones de esta PR:
+
+- `/prevision`, `/viento-campo`, `/registrar-presion`, turbidez, espuma (NZ
+  ya no fuerza Open-Meteo: Copernicus GLOBAL): sin respaldo a Open-Meteo.
+  `fuenteViento` sale siempre `"metno"` (el vigía sigue igual).
+- **Sin ×1,38 de Gipuzkoa** (calibrado contra el oleaje de Open-Meteo):
+  `factorOleaje` quitado de `prevision.js`, `index.html`, `diario.html`,
+  `planificador.js`, `seo/indice-hoy.js`, espuma y series. Los meses de series
+  antiguos guardan su `factor_ola` y se sigue leyendo.
+- Selector de admin «Previsión: la normal / Open-Meteo / Gratuitas» del panel
+  de spot: **quitado** (y `fuente=` en el proxy, ahora 400). `libre=1` del
+  diario se acepta y no cambia nada.
+- Series por spot (`series-spots.yml`): `--al-dia` desde las fuentes libres
+  (una coordenada por petición, como mucho `DIAS_LIBRES` = 8 días atrás);
+  **el relleno hacia atrás desde 2022 se quitó** (solo existía con
+  Open-Meteo; pendiente: ERA5 ARCO + reanálisis de Copernicus). La
+  `atribucion` de un mes con horas de antes y después cita las dos.
+- Aprendizaje (`datos.mjs`): `seriesDeCasos` y `seriesVigia` con las fuentes
+  libres (solo salidas de los últimos ~8 días); matriz: momentos sin spot
+  cercano, petición propia solo si son recientes (`max_llamadas_punto`).
+- Observaciones: atmósfera de ERA5 (~30 días, `--max-era5`), mar de
+  Copernicus; las condiciones antiguas con `fuente` «open-meteo» se borran
+  de las filas en la siguiente pasada.
+- `comparar-boyas.mjs`: solo MET Norway y Copernicus. `periodo-boyas.mjs`:
+  cociente del periodo medio contra Copernicus (`VTM01_SW1`, 9 días; `pico`
+  sale null: Copernicus no da periodo de pico).
+- Guardia: `test/sin-open-meteo.test.js` lee todo `functions/`, `assets/`,
+  `*.html`, `scripts/` y `.github/` y falla con un host de Open-Meteo,
+  `OPEN_METEO_API_KEY`, `pedirOpenMeteo` y compañía, un import de
+  `open-meteo.js` o `"openmeteo"` como fuente (excepción con motivo:
+  `temp-agua-sonda.js`, que clasifica salidas antiguas etiquetadas así).
+- Reel del acierto de Lemoiz **rehecho sin Open-Meteo** (2026-12-21, decisión
+  de Mikel; ver «Reel del acierto sin Open-Meteo» más abajo). El secret
+  `OPEN_METEO_API_KEY` de GitHub Actions / Cloudflare (si existe) ya no lo lee
+  nadie y se puede borrar.
+
+Lo de las secciones de más abajo que hable de Open-Meteo con key, de
+`FUENTE_*` o del ×1,38 está superado por esta.
+
+### Reel del acierto sin Open-Meteo (2026-12-21, Mikel: «rehazlo»)
+
+- **Datos**: `aciertos/datos/<id>-tiempo.json` = ERA5 (bucket público, el
+  adaptador de `functions/_lib/era5.js`; se rehace en local con
+  `node scripts/marketing/aciertos/datos-acierto.mjs tiempo <acierto>`);
+  `-marino.json` = análisis horario de Copernicus IBI, bajado por el workflow
+  manual `acierto-datos.yml` (`descargar-ibi.py --sin-costa --desde --hasta`,
+  cuenta de Copernicus; artefacto `acierto-datos`, se sube a mano). Llevan
+  `fuente`; sin coordenadas. Ventana en `datos.ventana` del acierto.
+- **Lo que cambió con esos datos** (3/12, 22 h): el txipirón sale **58
+  (regular)** a la hora del pico (antes 63, bueno), 66 y 67 (bueno) a las 20
+  y 21 h; ola 1,8 m (antes 1,16), agua 15,1 °C (antes 15,5), mar de fondo
+  1,7 m del NO con periodo **medio** de 10 s (Copernicus no da el de pico).
+  Por la regla de siempre (nota buena a la hora del pico), **no hay
+  «¡Acertamos!»**: B pregunta «¿Lo marcaba nuestro índice?» y enseña la
+  franja hora a hora, a favor / en contra y la nota. Se quitaron el índice
+  guardado por la app esa noche y el acierto «anterior» del 8/11 (los calculó
+  la app con Open-Meteo; no hay otra previsión guardada): no hay «otra vez».
+  Mar de fondo y mar previo salen del cálculo (`mar_fondo`,
+  `ola_max_5_dias_antes`), no a mano.
+- **Plantilla corta de 17 s** (`plantillas/reel-acierto.html`): pregunta
+  arriba sobre banda oscura desde el fotograma 0, resultado enorme 0-3 s,
+  franja 3-7 s con «Mándaselo a quien pesca contigo», a favor/en contra 7-11
+  s, nota 11-15 s, cierre de 2 s «¿Sales esta noche? / Luego dinos si hemos
+  acertado 🎣». Música `pesca` (`montarVideo({ musica })`), portada a 1,5 s
+  (`portadaMs`, llega al contenedor como `thumb_offset`). Pasa `revision.mjs`.
+  Créditos de datos en vídeo y texto (ERA5 CC BY 4.0, Copernicus Marine).
+- MP4 rehecho en `assets/marketing/reels/2026-12-06-acierto-calamar.mp4` (la
+  ruta del Issue #771, ya publicado: el vídeo de Instagram no cambia). Los
+  Issues publicados no se tocan. Guardia: `test/sin-open-meteo.test.js` lee
+  también los JSON de `aciertos/`, sin excepción.
+
+## Vigía de frescura en rojo: radar, caudales y radar HF (2026-12-14)
+
+El vigía salía en rojo cada día desde el 11/12. Causas y arreglos:
+
+- **Radar de lluvia, 0 tomas**: EUMETNET cambió de proveedor tras la caída
+  del 11/11 y desde el 2026-12-08 el bucket es
+  `s3.r1.cloud.eumetsat.int/openradar-24h` (respaldo
+  `object-store.os-api.cci1.ecmwf.int/openradar-24h-backup`, mismas claves y
+  mismo GeoTIFF); el de cloudferro ya no recibe tomas. `BUCKETS` de
+  `functions/_lib/radar-opera.js`: `tomas.js` y `toma.js` prueban el
+  principal y luego el respaldo. El listado empieza en la ventana
+  (`start-after`, `urlListado`) y sigue páginas: el día trae ~940 claves
+  (DBZH, RATE y ACRR) y el corte de 1000 perdería las últimas. Retraso visto
+  el 14/12: ~15-20 min (antes 5-10).
+- **Caudales**: el Sella salía null porque el SAIH Cantábrico renombró
+  «Arriondas» a «Arriondas - Sella»; ahora se busca por código de estación
+  (`CAUDAL_CANTABRICO_ESTACIONES`, 1292 el Sella). El Júcar: saih.chj.es
+  contesta «Request Rejected» (cortafuegos) a toda petición automática desde
+  el 2026-12-02; **no se salta**. Sus ríos salen null y el motivo en
+  `caudales.errores.jucar` (`unirCaudales`, por cuenca; antes un `error`
+  tapaba los demás). En el vigía va en `CAUDALES_SIN_SERVICIO` con fecha de
+  revisión (15/01/2027): se ve en el detalle, no pone rojo hasta esa fecha.
+  Un río null con su cuenca respondiendo SÍ es rojo.
+- **Radar HF (16 h > 14 h)**: el `schedule` de `corrientes-radar.yml` salía
+  1-2 veces al día (trampa 15). Sin migración: el último paso de
+  `prevision-precalculada.yml` (pg_cron cada 30 min) lo lanza con
+  workflow_dispatch y el `GITHUB_TOKEN` (`actions: write`) si
+  `corrientes-radar/indice.json` tiene 5 h 45 min o más y no hay una
+  ejecución suya de los últimos 90 min (`scripts/fuentes/lanzar-radar-hf.mjs`).
+  El umbral de 14 h se queda: los datos ya llegan con 4-5 h de retraso y el
+  planificador solo enseña los de ≤ 12 h.
+- Claves de bloque nuevas clasificadas: `alturaModelo` (previsión),
+  `fuenteAltura` y `factorCamara` (cámaras).
+
+## Embudo del alta: contadores y entrada de los nuevos (2026-12-14, Mikel: «sí»)
+
+Del 11 al 14/12: 10 altas (9 con Google, 1 por email) y el embudo contaba
+paso_alta_vista 6, paso_alta_google 1, paso_alta_enlace 1 y paso_alta_ok 10.
+
+- **vista**: solo se contaba con ?alta=1 o «Crear cuenta»; ahora en
+  `mostrarPantalla(cajaRegistroDatos)` de login.html, venga de donde venga.
+- **google**: solo contaba el botón del alta, y casi todos pulsaron el de
+  «Entrar». Ese apunta `costaviva.googleDesdeEntrar` en localStorage y, si al
+  volver la cuenta es nueva, cuenta alta_google (los que ya tenían cuenta no).
+- **enlace**: la vuelta de Google con cuenta nueva no contaba (contaba como
+  alta_ok, de ahí el 10). Ahora `contarVueltaGoogle` cuenta alta_enlace y
+  **alta_ok es solo «email del alta enviado»**.
+- **fuente**: el referrer `accounts.google.com` salía como «google»
+  (buscador) en el paso y en el primer contacto (origen.js). Ahora la vuelta
+  del acceso (accounts.google.com, *.supabase.co) no es fuente:
+  `esVueltaDeAcceso` (visitas.js) y su copia en origen.js.
+- **Entrada de los nuevos**: con utm_source, ?alta=1 o desde /empieza, un
+  script clásico bajo las cajas (sin esperar a supabase-js) enseña el alta
+  con «Empezar gratis 14 días» grande arriba y «Ya tengo cuenta · Entrar»
+  pequeño (`#entradaNuevo`). Sin utm, el login de siempre. «Entra» de
+  /empieza lleva `?entrar=1`. Tests: `test/embudo-alta.test.js` y
+  `test/navegador/embudo-alta.test.mjs` (contador de verdad, balizas
+  recogidas en la prueba; capturas con CAPTURAS_EMBUDO=<carpeta>).
+
+## Diario: breca, picadas en total y «real» de toda la salida (2026-12-13, Mikel: «Sí, arregla los tres»)
+
+Salida de Mikel del 13/12 (barco, Armintza, 10:05-15:38, 2 brecas a jigging
+con txipi, «0 picadas», unas 25 cabrillas devueltas).
+
+- **Breca y cabrilla en el Cantábrico**: no tenían `presencia.cantabrico` en
+  `assets/datos/especies.json`, así que el índice nunca las ponía en el
+  ranking. Añadida con el criterio A de `obis_cc_by` (OBIS, solo conjuntos
+  CC BY/CC0; consulta 2026-12-13: breca 126 registros de 3 conjuntos,
+  cabrilla 114 de 2) + `mikel_campo_bizkaia`; cabrilla también en Azores
+  (78 de 4). Todo el año (residentes, heurística como besugo/aligote). Sin
+  temperatura ni profundidad: FishBase y la ficha FAO no son de uso
+  comercial; no puntúan. Test: `test/breca-cantabrico.test.js`.
+- **Picadas en total**: `salidas_pesca.picadas` pasa a ser el TOTAL de
+  picadas (cada captura, también las devueltas con su `cantidad`, es una
+  picada): nunca menos que las capturas, sin pisar un número mayor.
+  Antes eran «sin sacar el pez» (2026-11-08). Las filas nuevas llevan
+  `indice_factores.picadas_total = true` (sin migración); una antigua se
+  convierte al tocarla (total = sin sacar + capturas). `assets/js/concluir.js`
+  (`picadasMostradas`, `picadasAGuardar`, `cuentaCapturas`); el diario ajusta
+  al guardar una captura (`ajustarPicadas`), al concluir, en −/+ y en el
+  formulario. El aprendizaje (`casos.mjs`, `picadasPorHora`) mira la marca
+  para no sumar dos veces. Con capturas, «faltan las picadas» ya no bloquea
+  el concluir. Test: `test/picadas.test.js`.
+- **«Real» de toda la salida** (`assets/js/real-salida.js`, v 2 de
+  `indice_factores.real`): arriba, con las claves de siempre, la hora de
+  inicio (lo que compara `sesgo-condiciones.mjs` con la previsión: lo mismo
+  con lo mismo); en `ventana`, el resumen de hora_inicio..hora_fin (viento
+  medio/máximo y dirección por vectores, ola mín./máx., nubes, lluvia
+  total, presión inicio/fin/tendencia, agua media/mín./máx.). Cada valor
+  dice su fuente en `fuentes` («boya:<nombre>» o «modelo:<metno|era5|copernicus>»).
+  Boya: solo en barco, la más cercana a ≤ 40 km con lecturas en al menos la
+  mitad de las horas, de `boyas/serie-24h.json` (nuevo: `boyas-copernicus.py
+  --salida-serie`, últimas 24 h, Puertos del Estado vía Copernicus In Situ;
+  fichero aparte para no engordar `copernicus.json`, que lee /prevision) y
+  leído en el navegador. Para Armintza/Bakio: Bilbao II (costera, ~19 km) y,
+  si no tiene lecturas, Bilbao-Vizcaya (exterior, ~26 km). Solo ola y agua:
+  el viento medido no está en esa fuente (modelo). Al concluir otro día
+  (> 24 h), sin boya: modelo. La ficha enseña una línea «🧭 Durante la
+  salida». `sesgo-condiciones.mjs` agrupa además por `fuente_real` (boya o
+  modelo). Arreglado de paso: `viento_dir` se guardaba null (Number("N")).
+  Test: `test/real-salida.test.js`.
+- **🐟 Devueltas al mar** (PR con SQL, pendiente del sí de Mikel:
+  `supabase/migrations/20261213120000_capturas_devueltas.sql`, columnas
+  `capturas.devuelta` y `capturas.cantidad` 1-999; RLS igual, por fila; la
+  estadística anónima suma la cantidad). Un recuento POR SALIDA, opcional
+  («unas 25 cabrillas, en todas partes»): especie + cantidad (−/+ o
+  escrita), hora y GPS opcionales (vacíos = toda la salida). Sin talla, peso
+  ni foto; nunca bloquea el concluir (una línea opcional en el confirm).
+  Cuenta en picadas y capturas por su cantidad. La tarjeta: «2 × Breca · 25
+  × Cabrilla devueltas». `assets/js/devueltas.js`; el botón solo sale si
+  existen las columnas (`columnasDevueltas`, se pregunta con un select).
+  Aprendizaje: `matriz.mjs` les da `cantidad`, `devuelta` y `repartida` (sin
+  hora ni punto: mitad y lugar de la salida, no un punto), sin talla;
+  `datos.mjs` y `matriz.mjs` leen las columnas con respaldo si faltan. Test:
+  `test/devueltas.test.js`.
+- **Sonda**: la clave engañosa `open_meteo_c` ya no se escribe: `serie_c`
+  (v 2 de `temp_agua_sonda`); las viejas se leen (`valorSerie`) y el sesgo
+  separa «open_meteo» (lo que de verdad lo era, por `fuente_serie`) de
+  «serie».
+
+## Retención de datos (RGPD) (2026-12-02, comun `estandares/datos-personales.md`)
+
+Lo del usuario (diario, fotos, spots, grupos, contactos de emergencia,
+perfil, suscripción) se guarda mientras tenga la cuenta; todas las tablas con
+`user_id` tienen FK a `auth.users` con `on delete cascade` o `set null`
+(comprobado en producción el 2026-12-02), salvo `uso_claude`. Lo que caduca
+antes son datos técnicos, y lo hace `public.limpiar_datos_caducados(p_aplicar)`
+(`supabase/migrations/20261202113700_retencion_datos.sql`, **aplicada en producción**), que pg_cron lanza cada domingo a las 03:17 UTC (trabajo
+`retencion-datos`). Como mucho 20.000 filas por regla y pasada. El repo es
+público: ni la migración ni ningún workflow imprimen recuentos. La sección
+`#plazos` de `/privacidad` (es, en, pt) dice lo mismo: si cambias un plazo,
+cambia los cuatro sitios. Test: `test/retencion.test.js`.
+
+| Dato | Dónde | Plazo | Cómo se cumple |
+|---|---|---|---|
+| Analítica de uso | `eventos_uso` | 24 meses, salvo `acepta_condiciones_pago` (prueba de la aceptación, mientras exista la cuenta) | la función |
+| Consultas de rayos por usuario y día | `rayos_xweather_uso_usuario` | 90 días | la función |
+| Ids de eventos del webhook | `stripe_eventos` | 90 días | la función |
+| Códigos para unirse a un grupo | `invitaciones_grupo` | 30 días tras caducar | la función |
+| Registro de pg_cron | `cron.job_run_details` | 30 días | la función |
+| Gasto de IA por llamada | `uso_claude` | la fila se queda; `user_id` a NULL a los 13 meses o al borrarse la cuenta | la función |
+| País de uso (pago con tarjeta) | `suscripciones.paises_uso` | 14 días | `apuntarPaisUso` (`functions/_lib/pais-tarjeta.js`) recorta al apuntar; si alguien deja de abrir la app, sus últimos días se quedan (mejora pendiente) |
+| Copia de seguridad | artefacto de `copia-bd.yml` | 30 días | `retention-days` |
+
+Segunda tanda (2026-12-02, plazos y cuentas inactivas decididos por Mikel),
+migración **sin aplicar** `20261202170000_retencion_sos_invitaciones.sql`
+(sustituye la función con `create or replace`: las 7 reglas de antes y 3
+nuevas; el `test/retencion.test.js` lee siempre la última migración que la
+define):
+
+| Dato | Dónde | Plazo | Cómo se cumple |
+|---|---|---|---|
+| Ubicación de una alerta SOS | `alertas_sos` | 12 meses desde `creado_en` (no tiene "cerrada") | la función |
+| Invitaciones con descuento sin canjear (email del invitado) | `invitaciones` | 30 días tras caducar o anularse | la función |
+| Invitaciones canjeadas de cuentas ya borradas | `invitaciones` (`user_id` a NULL por el SET NULL) | 30 días tras el canje | la función; las de cuentas vivas se quedan (sostienen acceso/descuento) |
+| Cuentas sin usar | toda la cuenta | aviso a 24 meses, 2.º aviso a 35, borrado a 36 | `cuentas-inactivas.yml` (abajo) |
+
+### Borrar mi cuenta (2026-12-02, R5, aprobado por Mikel)
+
+`suscripcion.html` («Tu cuenta») → «🗑 Borrar mi cuenta» (`#borrar-cuenta`),
+siempre visible con sesión: ventana propia (nunca `confirm()`) en la que hay
+que teclear BORRAR / DELETE / APAGAR según el idioma. `POST /borrar-cuenta`
+(`functions/borrar-cuenta.js`): sesión validada antes de service_role, solo
+la cuenta del token, y la palabra también en el servidor. La lógica es
+`functions/_lib/borrar-cuenta.js` (la usa también el borrado por
+inactividad), en este orden:
+
+1. **Stripe**: cancela ya toda suscripción viva del cliente (si tiene un
+   cambio de plan programado, cancela su schedule). Si no puede (Stripe
+   caído, sin clave con suscripción viva), **no borra nada** y lo dice. El
+   cliente de Stripe y sus facturas se quedan (ley fiscal). Sin devolución
+   del tiempo pagado (lo dice la ventana). El año de Bizum no es
+   recurrente: no hay nada que cancelar.
+2. **Grupos**: el grupo es de sus miembros (se borra cuando sale el último).
+   Como `grupos.creado_por` tiene ON DELETE CASCADE, antes se pasa la
+   autoría al miembro más antiguo que queda; si no queda nadie, fila
+   anónima en `grupos_historico` y se borra el grupo (como
+   `eliminar_grupo()`).
+3. **Fotos**: `capturas-fotos/<uid>/…` (único bucket con ficheros de
+   usuarios), listando la carpeta y por lotes.
+4. `auth/v1/admin/users/<id>`: el cascade se lleva el resto (en producción
+   todas las FK a `auth.users` son CASCADE o SET NULL, comprobado el
+   2026-12-02); `uso_claude` lo anonimiza la retención.
+5. Email de confirmación (es/en/pt) por `_lib/email.js`.
+
+Las cuentas de administrador no se borran por aquí. `stripe-webhook.js`
+ignora (200) el evento de cancelación que llega cuando la cuenta ya no
+existe (FK 23503), para que Stripe no lo reintente días. Pruebas:
+`test/borrar-cuenta.test.js`; `test/endpoints-auth.test.js` (producción)
+comprueba que sin sesión o sin secreto responden 401.
+
+### Cuentas inactivas (2026-12-02, R9, decisión de Mikel)
+
+Aviso por email a los **24 meses** sin entrar, segundo aviso a los **35** y
+borrado (el mismo `borrarCuenta`) a los **36**, solo si se enviaron los dos
+avisos (el segundo hace ≥ 30 días) y no ha vuelto. Nunca cuentas con pago
+vivo (Stripe active/trialing/past_due/unpaid/incomplete/paused o año de
+Bizum vigente), de administrador ni con acceso permanente. «Última
+actividad» = la mayor de `last_sign_in_at`, alta, última renovación de
+sesión (`auth.sessions`: con la sesión abierta no se vuelve a iniciar
+sesión) y último `eventos_uso`; un aviso anterior a esa actividad no cuenta.
+
+- Migración **sin aplicar** `20261202171000_cuentas_inactivas.sql`:
+  `avisos_inactividad` (fechas de los avisos, cascade),
+  `cuentas_inactivas_pasadas` (solo números por pasada) y
+  `cuentas_inactivas_candidatas()` (definer, solo service_role). Ambas
+  tablas en `baseline-seguridad.json`, RLS sin policies.
+- `cuentas-inactivas.yml` (martes 09:47 UTC, `AUTOMATION_PAUSED`, solo main,
+  `PRESION_CRON_SECRET`) → `POST /cuentas-inactivas`
+  (`functions/_lib/cuentas-inactivas.js`). **Por defecto solo cuenta**; para
+  escribir hacen falta las dos llaves: modo `aplicar` (a mano o variable
+  `CUENTAS_INACTIVAS_MODO=aplicar`) **y** `CUENTAS_INACTIVAS_ACTIVO=true` en
+  Cloudflare Pages (+ redeploy). Topes por semana: 50 avisos de cada tipo y
+  10 borrados. El aviso se apunta tras el 2xx de Resend. Repo público: la
+  respuesta y el registro no llevan recuentos; están en el log de
+  Cloudflare y en `cuentas_inactivas_pasadas`.
 
 ## Migraciones: solo se aplica la que Mikel aprobó (2026-10-11, incidente)
 
@@ -350,6 +2166,89 @@ Cómo se lanza ahora (desde main, con `actions_run_trigger`):
 `workflow_id: aplicar-migraciones.yml`, `ref: main`, inputs
 `{"confirmacion": "aplicar", "migracion": "20261011230000_cobro_prueba_14_dias_plan_gratis.sql"}`.
 Lógica en `.github/scripts/migraciones.mjs`, test en `test/migraciones.test.js`.
+
+## «🐟 ¿Falta tu especie? Envíanosla y la añadimos» (2026-12-24, Mikel: «Si es una especie que no está, botón para enviárnosla y la creamos»)
+
+Sin SQL y sin IA: va por el buzón de «Ideas y mejoras» (abajo).
+
+- **Dónde sale**: en el diario, la última opción del desplegable de especie
+  (`__especie_nueva`: deja «Otra» y abre la ventana) y un botón bajo «Otra →
+  ¿Cuál?» con la nota «Se guarda en tu diario con este nombre y sumará escamas
+  en cuanto la añadamos» (la captura se guarda con el nombre escrito, como
+  siempre; no puntúa en Escamas porque publicar exige especie de
+  especies.json). En la Comunidad, al final de la rejilla y, si «Buscar
+  especie» no encuentra ninguna, con «Añadamos «…» a la lista» y lo buscado.
+  Publicar desde el diario una captura de especie escrita a mano abre la
+  misma ventana.
+- **Ventana** (`assets/js/especie-nueva.js`, módulo en diario y comunidad;
+  `window.abrirEspecieNueva({ nombre, punto, foto })` o `[data-especie-nueva]`):
+  nombre común (obligatorio, prellenado), científico (opcional), zona
+  (la de la salida o `cv-tabla-centro`, `zonaCercana`) y foto opcional: la de
+  la captura si ya la eligió (casilla marcada) o «📷 Añadir una foto». La
+  foto se redibuja en un canvas a ≤ 1000 px (sin EXIF/GPS). Tras enviar:
+  «¡Gracias! La revisamos y te avisamos cuando esté». Textos
+  `especie_nueva.*` en es/en/pt, **siempre en positivo** (el test lo vigila).
+- **Servidor** (`functions/especie-nueva.js` + `_lib/especie-nueva.js`,
+  sesión del usuario): inserta en `public.sugerencias` con el token del
+  usuario (RLS y el mismo límite de 10 en 24 h del buzón) una fila `otra` con
+  el texto «🐟 Especie nueva: <nombre>» + científico y zona: esa es la
+  categoría «especie» (`esEspecieNueva` de `assets/js/especie-nueva-logica.js`).
+  Si entra, email a `ADMIN_EMAIL` con todo, la foto adjunta (`attachments` de
+  `_lib/email.js`) y responder-a el email de quien la pide, para avisarle.
+  Admin («💬 Ideas y mejoras») la marca «🐟 Especie para añadir» y el informe
+  diario la cuenta aparte con los nombres.
+- Pruebas: `test/especie-nueva.test.js` (tests.yml) y
+  `test/navegador/especie-nueva.test.mjs` (`CAPTURAS_ESPECIE_NUEVA=<carpeta>`).
+
+## «💬 Ideas y mejoras»: buzón de los usuarios (2026-12-06, Mikel: «igual deberíamos crear un textual para que nos sugieran ideas, propongan cosas o comenten fallos»)
+
+Nombre y textos decididos por Mikel: el botón es **«💬 Ideas y mejoras»**
+(en «Ideas & improvements», pt «Ideias e melhorias»; nunca «fallos») y hay
+**solo dos opciones**: «🔧 Algo no va bien» (tipo `mejora`, ayuda «cuéntanos
+qué pasó y en qué pantalla») y «💬 ¿Algo más que quieras contarnos?» (tipo
+`otra`, «ideas, propuestas, lo que sea»). La tabla admite también `idea`
+(primer diseño), pero la ventana no lo ofrece. Sin IA.
+
+- **App** (`assets/js/buzon.js`, módulo cargado en index, diario, alarma y
+  grupos junto a `guia.js`): `#btnBuzon` en el menú 👤 (tras «Cómo
+  funciona») y un enlace pequeño `.enlace-buzon[data-buzon-abrir]` al pie de
+  `.contenido` (en el mapa, al pie de la ficha del spot). Ventana propia
+  (nunca `confirm()`), sin `on*=`: tipo, texto ≤ 2.000, «Podéis responderme
+  por email» marcada, la frase RGPD, y se guardan solos la página (sin query),
+  el idioma, dispositivo (movil/tableta/ordenador), navegador en corto
+  («Safari 18 · iOS 18») y `version_app` si hay `<meta name="costaviva-version">`
+  (hoy no hay: va null). Envía por REST a `/rest/v1/sugerencias` con el token
+  de la sesión del localStorage (`return=minimal`). Sin red, a la cola de
+  `cola-sin-conexion.js` (tipo `"sugerencia"`) y se sube sola al volver la
+  red o al abrir otra pantalla; el diario no la cuenta como apunte. Sin la
+  migración (404 PGRST205) dice «Todavía no disponible» y lo escrito queda de
+  borrador (`localStorage` `cv-buzon-borrador`). Límite superado: lo dice.
+  Textos `buzon.*` en es/en/pt. El CSS va dentro del módulo (no en
+  costaviva.css, que se copia a las páginas públicas).
+- **Base de datos**: `20261206120000_sugerencias.sql` (**sin aplicar**).
+  Tabla privada `sugerencias`, FK a `auth.users` ON DELETE CASCADE (se va con
+  la cuenta). RLS: insertar y ver solo lo suyo (`to authenticated`); sin
+  UPDATE ni DELETE; anon nada. Permisos por columna: el usuario no ve
+  `nota_admin`. Trigger `sugerencias_antes_insertar` (definer): fuerza
+  `estado='nueva'`, sin nota, y como mucho **10 por usuario en 24 h**
+  (`limite_diario_sugerencias`). Admin: `admin_sugerencias(p_estado, p_tipo,
+  p_limite)` (email solo si `responder`) y `admin_marcar_sugerencia(p_id,
+  p_estado, p_nota)` (null deja la nota, '' la borra); ambas definer,
+  `search_path` fijo y `es_admin()`. En `baseline-seguridad.json` y en
+  `pruebas-rls/config.sql` («estricta»).
+- **Admin**: sección `#ideas` de `admin.html` (`assets/js/buzon-admin.js`):
+  filtros por tipo y estado (por defecto, nuevas), texto, fecha, página,
+  dispositivo, navegador, si se puede responder (con `mailto:`), botones
+  Vista / Hecha / Descartar, nota interna y Guardar. Todo con `textContent`.
+- **Aviso a Mikel**: una línea en el email del informe diario, **solo en el
+  email** (nunca Issue ni repo: es público), `functions/_lib/sugerencias.js`:
+  «Ideas y mejoras nuevas: N (X «algo no va bien», Y otras)» de las últimas
+  24 h, con el texto recortado (160) de los «algo no va bien» (10 como mucho).
+- **RGPD**: sección `#ideas-y-mejoras` y fila en `#plazos` («mientras tengas
+  la cuenta») de `/privacidad` (es, en, pt).
+- Pruebas: `test/buzon.test.js` (tests.yml) y
+  `test/navegador/buzon.test.mjs` (navegador.yml: enviar, sin migración, sin
+  cobertura y en inglés; `CAPTURA_BUZON=<png>` guarda la ventana en el móvil).
 
 ## Lonjas de Galicia: primera venta por día, lonja y especie (2026-10-22, aprobado por Mikel)
 
@@ -414,6 +2313,19 @@ Sin IA. No toca los ficheros de la flota.
   isla. IDAPES (Andalucía, CC BY 4.0): sin comprobar a mano. Euskadi,
   Cataluña, MAPA: anuales. Cantabria y Baleares: nada encontrado.
 
+## Dependabot (2026-12-01, seguridad.md de comun, ampliación 4)
+
+`.github/dependabot.yml` (gratis, sin IA) mira las versiones los martes por
+la tarde y abre como mucho una PR agrupada con las acciones de los workflows;
+y otra con las menores de npm de `scripts/camaras`, `marketing`, `seo` y
+`turbidez` (`playwright` se ignora: va fijado a mano). Sin etiquetas. No
+se fusiona sola: se revisa como cualquier PR. Las PR de Dependabot **no
+reciben los secrets de Actions**: todo job de `pull_request` que use uno debe
+saltarse con `github.event.pull_request.user.login == 'dependabot[bot]'`
+(ya lo hace `copia-bd.yml`), o la PR saldrá en rojo. Las librerías que
+las páginas cargan de un CDN no las ve. Las alertas y PR de seguridad se
+encienden en Settings → Advanced Security (pendiente 22 de Mikel en comun).
+
 ## Copia de seguridad y pruebas en el navegador (2026-10-12, pedido de Mikel)
 
 - **Copia de la base de datos:** Supabase en plan gratuito no hace copias.
@@ -428,19 +2340,123 @@ Sin IA. No toca los ficheros de la flota.
   JavaScript, el mapa y el ☰, las preferencias y el zoom de la foto. Sesión
   falsa y Supabase contestado en vacío (`test/navegador/web.mjs`): nada llega
   a producción. Al cambiar algo visible, añade su prueba ahí.
+  Accesibilidad básica (2026-12-02): axe-core (versión fija, `test/navegador/accesibilidad.mjs`; comun web-y-despliegue.md W17) pone en rojo imágenes sin alt, campos sin etiqueta, botones/enlaces sin nombre y `<html>` sin lang; el contraste solo avisa. Un `<div class="…-label">` no etiqueta su campo: `<label for>` o `aria-label`. En local, además de
+  playwright: `npm i --no-save --no-package-lock axe-core@4.10.3`.
+  Escenas 3D (2026-12-19): en CI no hay GPU (SwiftShader) y corren tres
+  ficheros a la vez, así que montar el relieve bloquea la página varios
+  segundos. Nunca esperas fijas ni eventos lanzados al acabar «load»: se
+  espera a la señal de la página, `main[data-escena]` en «Vacía el mar»
+  (`lista` o `sin-webgl`, vacia-el-mar.js) y `.vista-3d[data-relieve="listo"]`
+  en la vista 3D (vista-3d.js).
 
-## Hoja de condiciones del alta y estadísticas por interés legítimo (2026-10-22, diseño de Mikel)
+## Arranque sin librerías grandes ni CDN de fuera (2027-01-01, PWA en blanco minutos con poca cobertura)
 
-- **Alta** (`login.html`): «Continuar» abre la hoja de condiciones (protección
-  de datos RGPD, estadísticas anónimas, condiciones de pago, datos de terceros
-  y disponibilidad, enlaces a /terminos y /privacidad; claves `hoja.*` en
-  es/en/pt). Sin marcar «He leído y acepto» el botón no se activa y no se pide
-  el enlace. Ya no hay casillas de términos ni de "Autorizo el uso anónimo".
+La PWA del iPhone con poca red se quedaba en blanco hasta que llegaba todo lo
+que bloqueaba el primer pintado: en `index.html`, MapLibre GL (~270 KB
+comprimido), hls.js (~160 KB) y Leaflet de cdnjs/jsDelivr; en TODAS las
+páginas, los tres diccionarios de idioma (~50 KB cada uno).
+
+- **Librerías en `/assets/vendor/<librería>-<versión>/`** (Leaflet 1.9.4,
+  MapLibre GL 5.24.0, maplibre-gl-leaflet 0.1.4, hls.js 1.6.15, CSS de
+  leaflet-velocity 2.1.4), con su licencia al lado y el SRI de siempre. Un año
+  de caché (`_headers`): otra versión = otra carpeta, nunca se cambia un
+  fichero dentro. Ninguna página pide librerías a cdnjs, jsDelivr ni unpkg
+  (`test/librerias.test.js`).
+- **`assets/js/librerias.js`** (`Librerias.cargar("maplibre" | "hls" |
+  "leaflet")`, promesa; 90 s de plazo, reintenta al volver a pedir). MapLibre lo
+  pide `MapaBase.montar` a la vez que el estilo (si no llega, el relieve de
+  EMODnet, como sin estilo) y el botón 3D; hls.js, `pintarWebcamHls` al abrir
+  una cámara en vídeo (sin él, el vídeo nativo). `tabla-vista.js` ya cargaba
+  así y ahora lo hace desde `/assets/vendor/`.
+- **Leaflet, al final del `<body>`** de `index.html`, justo antes del script del
+  mapa (con `leaflet-velocity.js`): la pantalla de inicio se pinta mientras
+  llega. Si no llega, la pantalla de inicio lo dice con «Reintentar»
+  (`data-mapa-estado="sin-leaflet"`). Nada que use `L` al cargarse puede ir
+  antes de ese punto.
+- **Idiomas:** las páginas cargan solo `es.js` (el respaldo) y `i18n.js`; si
+  el idioma no es el español, `i18n.js` pide ahí mismo su diccionario con
+  `document.write` y el nonce de la CSP (bloqueando, como antes). Página
+  nueva: `es.js` e `i18n.js` seguidos, nunca `en.js`/`pt.js`
+  (`test/i18n.test.js`). `i18n-modulo.js` sigue importando los tres (lo usan
+  Node y las Functions de SEO); en el navegador, un `<script type="importmap">`
+  justo tras `i18n.js` (en index y tabla, tras `info-pop.js`) manda esos
+  imports (es, en, pt e `i18n.js`) a `assets/js/ya-cargado.js`, un módulo
+  vacío: los módulos no vuelven a bajarlos. Va antes de cualquier módulo o
+  `modulepreload` de la página (`test/supabase-propio.test.js`).
+- **`sw.js`:** lo que pide una página que no es el diario (Referer de nuestro
+  origen) no pasa por el service worker (`deOtraPagina`).
+- Prueba: `test/navegador/arranque-sin-cdn.test.mjs` (CDN cortados: portada y
+  tabla sin errores y sin pedirles nada; sin MapLibre, relieve; sin Leaflet,
+  aviso; en inglés, `en.js`).
+- **supabase-js alojado aquí (2027-01-01):** `@supabase/supabase-js` 2.121.0
+  en un solo fichero ESM, `/assets/vendor/supabase-js-2.121.0/supabase.esm.js`
+  (esbuild; licencias de cada paquete en su `LICENSE`), en vez de esm.sh (un
+  host de fuera y ~15 módulos en cascada antes de comprobar la sesión). Cada
+  página que lo importa lleva antes `<link rel="modulepreload" … integrity>`.
+  Otra versión: `bash scripts/vendor/supabase-js.sh <versión>` (carpeta
+  nueva), cambiar las importaciones, los `modulepreload` y `VERSION`/
+  `INTEGRIDAD` de `test/supabase-propio.test.js`. `sw.js` ya no guarda nada de
+  fuera (el diario sin conexión lo guarda como cualquier `/assets/`).
+
+## Alta más corta (2026-12-10, Mikel: «sí, hazlo todo»)
+
+En un mes, ~130 visitas de Google y ~60 de Facebook/Instagram llegaron a
+/empieza o /login y **ninguna** mandó el email (las 5 altas fueron
+invitaciones). Cinco cambios:
+
+1. **Embudo del alta, anónimo**: mismos recuentos de `visitas_publicas`
+   (`contar_visita_publica`, sin IP ni nada de la persona) con cuatro pasos
+   más: `paso_alta_vista` (se ve el formulario), `paso_alta_error` (falla el
+   envío), `paso_alta_google` (pulsa Google en el alta) y `paso_alta_enlace`
+   (vuelve del email con la cuenta recién creada); `paso_alta` (empieza a
+   escribir) y `paso_alta_ok` (enlace enviado) siguen igual. Fuente y campaña
+   = primer contacto (`origen.js`, o el metadato `origen` de la cuenta al
+   volver del enlace), filtradas por las listas cerradas en el servidor
+   (`PASOS` y `pasoDeBaliza` de `functions/_lib/visitas.js`; `pasoEmbudo()`
+   en login.html). Los cuatro nuevos necesitan la migración
+   `20261210120000_visitas_pasos_alta.sql` (PR aparte, **sin aplicar**,
+   pendiente del sí de Mikel): sin ella la función los ignora sin error.
+   Leerlo: `select dia, pagina, fuente, campana, visitas from
+   visitas_publicas where pagina like 'paso_alta%' order by dia desc`.
+2. **/empieza**: el botón va justo debajo de la entrada (se ve sin desplazar
+   en un iPhone 13), con «✉️ Te enviamos un enlace al email, sin contraseña» y
+   la letra pequeña de precios; otro botón al final.
+3. **Condiciones en una línea** bajo el botón del alta (`login.aviso_alta`):
+   «Al crear la cuenta aceptas los términos y la política de privacidad»,
+   y debajo, aparte, el aviso del derecho de oposición a las estadísticas
+   (`login.aviso_alta_estadisticas`, art. 21.4 RGPD). Sin casillas. La hoja a
+   pantalla completa (claves `hoja.titulo`, `hoja.datos_*`…) ya no existe.
+4. **Sin contraseña**: el enlace del email entra directo en la app
+   (`trasEnlaceEmail`). Solo la recuperación pide la contraseña nueva
+   (comun auth.md A11): `resetPasswordForEmail` vuelve con `?recuperar=1`,
+   el hash `type=recovery` o, de respaldo, el claim `amr` = `recovery` del
+   token. «Entrar con un enlace al email» en la caja de entrar
+   (`signInWithOtp` con `shouldCreateUser: false`). Crear o cambiar la
+   contraseña más tarde: «¿Sin contraseña o la olvidaste?» o «Tu cuenta» →
+   🔑 Contraseña (`/login?contrasena=1`, `updateUser` con la sesión).
+5. **Turnstile**: los dos widgets con `appearance: "interaction-only"` y
+   `execution: "execute"` (el desafío corre al pulsar, `tokenTurnstile()`),
+   creados cuando su caja se ve. Supabase sigue exigiendo el token (Captcha
+   protection). Que no salga nunca la casilla depende del **modo del widget
+   en Cloudflare** (Turnstile → widget «costa viva» → Widget Mode: Managed →
+   Non-interactive o Invisible); eso lo cambia Mikel en el panel.
+
+Tests: `test/captacion.test.js` (pasos, sin contraseña, CAPTCHA),
+`test/hoja-condiciones.test.js` (aviso y metadato) y `test/navegador/`.
+
+## Condiciones del alta y estadísticas por interés legítimo (2026-10-22, diseño de Mikel; aviso de una línea desde el 2026-12-10)
+
+- **Alta** (`login.html`): desde el 2026-12-10 el aviso de una línea bajo el
+  botón (arriba); antes, una hoja a pantalla completa con «He leído y
+  acepto». Las cuentas de esa época llevan `condiciones_alta_version`
+  2026-10-22 sin `condiciones_alta_forma`.
 - **Aceptación**: en el metadato del alta (`assets/js/hoja-condiciones.js`,
-  `metadatosAceptacion`): `condiciones_alta_version` (`VERSION_HOJA`),
-  `condiciones_alta_aceptadas_en`, `condiciones_alta_idioma` en
-  `auth.users.raw_user_meta_data`, sin SQL. Si cambia el texto, sube
-  `VERSION_HOJA` (y la fecha de `hoja.intro`).
+  `metadatosAceptacion`): `condiciones_alta_version` (`VERSION_HOJA`,
+  2026-12-10), `condiciones_alta_aceptadas_en`, `condiciones_alta_idioma` y
+  `condiciones_alta_forma` (`aviso`) en `auth.users.raw_user_meta_data`, sin
+  SQL. Si cambia el texto del aviso, sube `VERSION_HOJA`. Google: se guarda
+  en este navegador al pulsar y se escribe al volver (`updateUser`); una
+  cuenta nueva sin aceptación guardada ve el aviso en `cajaAceptarGoogle`.
 - **Estadísticas anónimas = interés legítimo (art. 6.1.f) con oposición**: el
   alta manda `consiente_uso_datos_capturas: true` (lo copia el trigger de
   siempre). Oponerse: Mi suscripción → «Tus datos» (`suscripcion.html`), RPC
@@ -462,9 +2478,9 @@ Sin IA. No toca los ficheros de la flota.
   En «Tus datos», una cuenta avisada y no opuesta ve la casilla marcada:
   desmarcarla es oponerse. `enviar` necesita el secret `RESEND_API_KEY`
   también en GitHub. Test: `test/aviso-condiciones.test.js`.
-- Precios de la hoja: `test/hoja-condiciones.test.js` los compara con
-  `precios-zonas.json` (si cambian, cambia `hoja.pago_precios`). Prueba en el
-  navegador del alta y de «Tus datos» en `test/navegador/`.
+- Precios: `test/hoja-condiciones.test.js` compara los de /empieza y
+  /terminos con `precios-zonas.json`. Prueba en el navegador del alta y de
+  «Tus datos» en `test/navegador/`.
 
 ## Idiomas: español, inglés y portugués (2026-10-09, base para Nueva Zelanda; portugués europeo desde el 2026-10-11)
 
@@ -568,9 +2584,8 @@ infinitivo; tratamiento impersonal o "você" con moderación).
   en.js Y a pt.js. admin.html se queda en español a propósito.
 - **Pendiente (inventario, sin tocar)**: emails (`avisar-fin-prueba.js`:
   bienvenida, aviso y fin de prueba, enchufe; `_lib/invitaciones.js`:
-  invitación; `sos-alerta.js`: SOS a contactos; plantillas de Supabase Auth
-  —enlace de alta y "olvidé mi contraseña"— en el panel de Supabase, un solo
-  idioma), Stripe (productos y precios en EUR en el panel de Stripe,
+  invitación; `sos-alerta.js`: SOS a contactos; las plantillas de Supabase
+  Auth ya van en tres idiomas, ver «Emails de Supabase Auth en es/en/pt»), Stripe (productos y precios en EUR en el panel de Stripe,
   Checkout sin `locale` → idioma del navegador; textos del portal), avisos al
   admin (informe diario, altas: se quedan en español), nombres de spots, ríos,
   boyas, especies, normativa, reglas expertas y zona horaria Europe/Madrid
@@ -693,8 +2708,10 @@ el dato es provisional. Acceso KiWIS y `ts_path` de Ross Jones (WRC).
   1 h un fallo) → como mucho una petición por estación cada 2 h y centro de
   datos de Cloudflare. Sin tabla ni robot: no hace falta SQL.
 - Llega con `/prevision?region=nz`: `caudales` (capa Ríos: Waiwawa y Tairua
-  en `RIOS` de index.html, sin umbrales oficiales → número sin color; el
-  `spotCosta` lo manda el servidor porque el HTML no lleva slugs de NZ),
+  en `assets/datos/rios.json`, sin umbrales oficiales ni normal histórico →
+  número sin color; desde el 2026-12-25 ya no hay umbrales de la mediana de
+  30 días; el
+  `spotCosta` lo manda el servidor porque la lista no lleva slugs de NZ),
   `nivelesMarea` y `mareaMedida` en los spots a ≤ 20 km de un mareógrafo
   (ficha: "Nivel medido…" bajo la marea de LINZ, sobre el cero de la estación,
   no comparable con la prevista). Ríos ya no está en `BOTONES_SOLO_IBERIA`.
@@ -1218,6 +3235,29 @@ de Mikel); el baseline del vigía ya lleva las 5 tablas nuevas, así que el
 vigía saldrá en rojo hasta aplicarlas. Tests: `test/captacion.test.js`,
 `test/calendario-marketing.test.js`.
 
+## Embudo de 7 días en el email del informe diario (2026-12-02, Mikel: «haz todo»)
+
+Cada día, **solo en el email** (como «Errores en el navegador»; nunca en el
+Issue ni en el log, el repo es público): los 7 últimos días cerrados (hora de
+Madrid, hasta ayer) frente a los 7 anteriores, con el % de cada paso sobre el
+anterior: visitas a páginas públicas (mareas, spots, especies, también /en;
+sin /login ni /empieza) → clic en la llamada (`paso_cta`, sin los clics en
+/empieza) → visitas a /empieza → alta empezada (`paso_alta`, % sobre
+llamada + empieza) → alta enviada (`paso_alta_ok`) → altas (perfiles nuevos)
+→ con el email confirmado → checkout iniciado (personas distintas con
+`iniciar_checkout`) → primer pago (`suscripciones.primer_pago_en`). Debajo,
+las visitas por fuente (buscadores, redes, directo, otros).
+
+- Números: `public.embudo_semanal()` (migración
+  `20261202200000_embudo_semanal.sql`, **sin aplicar**, solo service_role,
+  sin tablas ni policies). Altas, checkouts y pagos excluyen como
+  `metricas_captacion()`: administradores, `admin+`, accesos permanentes e
+  invitaciones del 100 %. Solo recuentos.
+- Texto: `functions/_lib/embudo.js`, lo añade
+  `functions/informe-diario-email.js` tras los errores del navegador. Sin la
+  migración, la línea dice «falta aplicar la migración…». Una subpetición más.
+- Prueba: `test/embudo-informe.test.js` (la importa `test/efectividad.test.js`).
+
 ## KPIs de facturación (2026-10-11)
 
 Objetivo de Mikel: facturación como estrella polar (MRR en €/mes, con los
@@ -1284,7 +3324,47 @@ personas ni ids).
   `aprendizaje/propuestas.json` (Issue de los lunes).
 - Tests: `test/kpis.test.js`.
 
-## Aspecto "Amanecer de pesca" (2026-10-08, elegido por Mikel)
+## Aspecto «Azulejo atlántico» (2026-12-09, elegido por Mikel)
+
+Mikel: «No tiene que ser color salmón, que se ve muy fácil, que es todo
+Claude… básate en unos azules, como la mar, que contrasten mucho… que no sea
+una copia de Windy… una personalidad propia». De tres propuestas eligió
+**Azulejo atlántico**: cobalto y blanco de los azulejos de la costa ibérica
+con su ocre, letra **Fraunces** (títulos, logotipo) y **Atkinson Hyperlegible**
+(texto y cifras, hecha para leerse con poca visión: al sol). Con un cambio
+suyo: **nada de tramas ni rayados detrás o cerca de los datos** («parecen datos
+inválidos»): ni baldosa de azulejo de fondo ni columnas del pasado rayadas. La
+única decoración es la **cenefa de rombos ocre** bajo la cabecera
+(`--cenefa`), lejos de los datos.
+
+- **Todos los colores en `assets/css/tokens.css`** (sustituye a la parte de
+  tokens de costaviva.css): claro por defecto, oscuro con el del sistema
+  (`prefers-color-scheme`) o forzado con `<html data-theme="dark|light">`.
+  Toda página carga `tokens.css` ANTES de `costaviva.css` (test
+  `test/tokens.test.js`); las públicas lo llevan en línea
+  (`scripts/seo/generar-estilos.mjs`, `HOJAS`). Un color nuevo = un token en
+  los DOS modos; nada de colores sueltos en las páginas.
+- Los nombres de «Amanecer» (`--mar`, `--degradado*`, `--nivel-*`, `--ok-*`,
+  `--peligro-*`, `--aviso-*`, `--escala-*`, `--blanco`…) siguen como **alias**:
+  no borrarlos. Los `--degradado*` ya son colores lisos (cobalto u ocre).
+- **Doble papel:** `--peligro` y `--ok` son para TEXTO (en oscuro, claros);
+  para un fondo relleno con texto blanco, `--peligro-solido` / `--ok-solido`.
+  Texto sobre las notas del índice: `--sobre-nota` (no `--mar` ni `--tinta`).
+- **Contraste:** texto sobre casillas (bueno/regular/malo, escala-1..3, notas)
+  ≥ 7:1 en los dos modos; lo comprueba `test/tokens.test.js` sobre el propio
+  tokens.css. El color nunca es la única pista (cifra o texto siempre).
+- **/tabla (PR #800):** pasado en `--pasada` (liso), medido en negrita, modelo
+  en gris y cursiva, «ahora» en ocre. costaviva.css lo fuerza con `html
+  table.horas …` mientras tabla.html tenga sus reglas propias.
+- El mapa base va siempre claro (`COLORES` de mapa-base.js); los marcadores
+  usan `--sobre-nota`.
+- Iconos de la app (`icon.svg`, `assets/iconos/*.png`, `favicon.ico`) con el
+  logo nuevo. **Pendiente:** regenerar las imágenes de arranque de iOS
+  (`scripts/inicio/generar-pantallas-inicio.mjs`, necesita ffmpeg) y las
+  plantillas de Instagram (`scripts/marketing/plantillas/`, siguen en
+  Amanecer).
+
+## Aspecto "Amanecer de pesca" (2026-10-08 → sustituido el 2026-12-09 por «Azulejo atlántico»; lo de abajo vale salvo los colores y las letras)
 
 Mikel pidió algo "visualmente atractivo, no frío" y eligió, entre tres
 propuestas, **Amanecer**: degradado de amanecer (naranja → magenta → violeta)
@@ -1305,9 +3385,10 @@ pequeños: tinta oscura sobre claro, contraste AA).
 - `--degradado` (claro) es solo decorativo; si lleva texto encima, usar
   `--degradado-fuerte` (blanco encima ≥ 5,2:1).
 - **Índices por nivel** (`assets/js/nivel-indice.js`, test
-  `test/nivel-indice.test.js`): verde bueno, amarillo sol regular, coral malo.
-  Los dos índices van AL REVÉS: en el de mar alto = mar movido = malo; en el
-  de pesca alto = bueno. Hasta el 2026-10-08 el de pesca se pintaba con la
+  `test/nivel-indice.test.js`): verde bueno, amarillo sol regular, coral malo
+  y, solo en el de mar, violeta «no salgas» (`--nota-nosalgas`). Desde el
+  2026-12-23 los dos van en el mismo sentido: más alto = mejor (antes, en el de
+  mar alto = mar movido = malo). Hasta el 2026-10-08 el de pesca se pintaba con la
   escala del de mar y un 77 salía en el color de "malo". El texto ⓘ del
   índice de mar decía "cuanto más alto, mejor pinta", al revés que la
   fórmula y la leyenda: corregido el texto (la fórmula no se tocó).
@@ -1551,6 +3632,47 @@ YouTube o MEO no dejan republicar) por piezas en el estilo de la app.
   Martes, jueves, viernes y sábado salen en vídeo, a las 09:00. NZ y los
   tipos forzados a mano siguen como antes. Con solo 2 clips de peces se
   repiten mucho: cuantos más vídeos con `"tema": "peces"`, mejor.
+- **Reel «Acertamos… otra vez!!» (2026-12-04, Mikel)**: `scripts/marketing/reel-acierto.mjs`
+  + `plantillas/reel-acierto.html` (9 s desde el 2026-12-04; montado con `montarVideo` de `reel-comun.mjs`).
+  Cada acierto es un JSON de `scripts/marketing/aciertos/` (hechos reales; los datos
+  del día —ERA5 y Copernicus IBI desde el 2026-12-21— en `aciertos/datos/`, sin latitud ni longitud; la posición se
+  lee de la entrada de `CALIBRACION.jsonl`). La nota NO se escribe a mano: el motor de
+  la app (`calcularVentana`/clasificación de la ventana de actividad) la calcula y la
+  deja en `<id>.resultado.json`; `test/reel-acierto.test.js` la recalcula. Gancho
+  (lema + frase de Mikel del JSON: «10 txipirones en 3 horas… no está mal 😉»),
+  clasificación de especies a la hora del pico con lo pescado resaltado (solo si sale
+  en el top 10 y no en «malo»; nunca a la fuerza), franja con marea, pico y nota por
+  hora, y cierre «¿Dónde? No te lo decimos». Reglas: «Acertamos» solo si la nota de
+  la especie a la hora del pico es «bueno» (≥ 60); «otra vez» solo con `anterior`
+  (índice guardado por la app ≥ 60); **nunca el nombre del sitio, coordenadas ni
+  personas** en vídeo, texto o hashtags («un spot de la costa vasca»); nunca «gracias
+  a la app se pescó». Tres idiomas con el mismo código (`--idioma`, o el input
+  `idioma` del workflow): es (España), en (mercado nz, 07:00 NZ, «a spot on Spain's
+  Basque coast») y pt (no hay cuenta portuguesa: MP4 + texto como artefacto
+  `reel-portugues` para subir a mano). A mano: `tipo: acierto`, `acierto: <fichero>`,
+  `variante`. Primer acierto: txipirón, 3/12/2026,
+  nota 63 a las 22 h (bueno, 6.ª de 21 desde costa; la lubina, 76).
+  **Plantilla corta (2026-12-04, Mikel: «cambia la plantilla ya, probemos cosas»)**: el
+  reel en inglés de 15 s se veía 3 s de media y la retención caía a cero al salir la
+  lista de 10 especies. Ahora 9 s: 0-2 s el gancho enorme con el clip en movimiento
+  y zoom suave («ACERTAMOS… OTRA VEZ!!» pequeño arriba, con las mismas reglas);
+  2-6 s tres tarjetas que entran una a una (nota del motor con la barra llenándose,
+  «🌊 Marea subiendo · 🌑 Sin luna · 🌡 15,5 °C» solo si son verdad, y el pico) y una
+  línea «6.º de 21 especies esa noche»; 6-9 s «¿Y en TU spot esta noche?» + «Míralo
+  en la app» + costaviva.org. Nada de la lista de especies. Algo se mueve cada
+  segundo y unas 6 palabras por pantalla (el test lo vigila). **Variantes de gancho
+  para A/B** (`--variante`, input `variante` del workflow): **B, por defecto** (elegida
+  por Mikel): «¿Cómo sabíamos que hoy salía el txipirón?» / «How did we know the squid
+  would bite tonight?»; «hoy»/«tonight» solo si se publica el mismo día del acierto, si
+  no «esa noche»/«that night» (el vídeo sale al día siguiente). **A**: «10 txipirones en
+  3 h 🦑» (emoji en `emoji` del JSON del acierto). Sin nota buena, B no pregunta
+  «¿cómo sabíamos?» y sale como A. **lista**, lista-2 y lista-3 = la de 15 s de antes
+  (`plantillas/reel-acierto-lista.html`, ganchos 1-3; 1-3 se siguen aceptando). La
+  variante va en la campaña (`20261205-reel-acierto-b-calamar`), en
+  `reel-pendiente.json`, en la pieza del Issue, en `posts-publicados.jsonl` y en la
+  entrada `instagram_metricas` de las 48 h, para comparar A y B. En local, solo el
+  MP4 sin tocar el calendario: `--sin-apuntar` (ojo: escribe en
+  `assets/marketing/reels/`, usa una `--fecha` que no pise uno publicado).
 - **Piezas de Nueva Zelanda (2026-10-11)**, en inglés: lógica pura en
   `scripts/marketing/pieza-nz.mjs`, red y disco en `generar-nz.mjs` (se
   importa solo con `MERCADO=nz`: fija `I18n.fijarIdioma("en")` para que los
@@ -1596,6 +3718,19 @@ una externa si `externaCuentaComoCaida` (también ignora filas viejas con
 `http_403`). El robot de cámaras caídas no las ve (lee `sin_senal` o
 `fallos_seguidos>=1`) y el informe diario las cuenta aparte. No se intenta
 esquivar su protección. En `imagen_oficial` un 403 sí es fallo.
+
+**Imagen parada e imagen rota (2026-12-17, auditoría de cámaras).** En
+`imagen_oficial` el robot de salud ya no mira solo el código HTTP: con un
+`Last-Modified` de hace más de `HORAS_IMAGEN_PARADA` (48 h) es
+`imagen_parada` (fallo normal, dos pasadas). Caso real: el `latest.jpg` de
+Tairua (Cam-Era) parado desde el 2026-12-02 salía en verde. Y en la ficha
+(mapa y /tabla), una `<img>` de terceros que no carga esconde su figura
+entera (`instalarOcultarCamarasRotas`, listener de `error` en captura, sin
+`on*=`) en vez de dejar el icono roto las 24 h que tarda en ocultarse.
+Cam-Era (Earth Sciences NZ) cambió su almacén el 2026-12-14: el de Azure
+(`camerastorageoflalbwn.blob.core.windows.net`) ya no existe y su propia
+web usa `niwa-cam-era.s3.ap-southeast-2.amazonaws.com/<Cámara>/latest.jpg`.
+Test: `test/camaras-rotas.test.js`.
 
 **Interruptor `SKYLINE_EMBED_AUTORIZADO` (en `camaras-externas.js`, hoy
 `true`).** Mikel pidió a SkylineWebcams autorización escrita para el uso
@@ -1672,6 +3807,64 @@ salen de teselas propias del DTM de EMODnet (~115 m, CC BY 4.0) que prepara
 `fuentes-gratuitas/relieve-emodnet/`; fuera, AWS. Inclinación mínima 25°
 (Mikel: «cuando lo inclino, pasa a 2D»). Tests:
 `test/vista-3d.test.js`.
+
+**«🌊 Vaciar el mar» en la vista 3D (2026-12-17, aprobado por Mikel el 14/12;
+lo pidió un usuario tras el reel):** botón abajo en el 3D
+(`assets/js/vista-3d-vaciar.js`). Mide el fondo de lo que se ve (48 muestras
+de `queryTerrainElevation`) y baja el mar hasta él en 11 s con el deslizador
+cuadrático, el contador «Nivel del mar», «⏸ Pausa» y «↺ Llenar» de
+/vacia-el-mar (`nivelDeDeslizador`, `fmtNivel` y `RAMPA`, ahora exportada de
+`vacia-el-mar-calculo.js`). Sin malla propia ni peticiones nuevas: solo
+cambia la paleta de la capa `profundidad` (agua por debajo del nivel con los
+colores de siempre, fondo al aire con la rampa pública, isóbatas y filo
+ocre; paradas ≥ 0,5 m porque MapLibre las empaqueta como alturas del DEM),
+como mucho cada 60 ms, y enciende `sombra-fondo`. Nota fija: datos oficiales,
+~100–150 m por punto, ni rocas sueltas ni carta náutica. Evento
+`ver_vaciar_mar` (`detalle.fondo_m`). «Reducir movimiento»: por paradas.
+Tests: `test/vista-3d-vaciar.test.js` y `test/navegador/vista-3d.test.mjs`
+(teselas inventadas; con `CAPTURA_VACIAR=<carpeta>` usa las de verdad y guarda
+`vaciar-app-antes/durante/despues.png`; `VACIAR_SITIO=lat,lon,zoom`).
+
+## Cámaras sin servicio: aviso, reserva, reemplazo y noche/avería (2026-12-17, Mikel, tras Mundaka)
+
+Caso real: la cámara de Mundaka (KOSTASystem) tenía la misma foto desde el
+2026-10-25. El robot de salud la escondió bien, pero el volcado de las 03:00
+UTC no traía `hash_desde` y la rutina de cámaras caídas la leyó como
+«congelada de noche» cada día: ni aviso ni búsqueda de sustituta en casi dos
+meses. Todo sin IA, en `scripts/camaras/sin-servicio.mjs` (test
+`test/camaras-sin-servicio.test.js`):
+
+- **Noche o avería** (`nocheOAveria`): «noche» solo si la imagen cambió
+  durante la última luz del día del spot (sol por encima de -6°, con sus
+  coordenadas; sin ellas, 07-21 en su zona horaria) y se paró al oscurecer.
+  Con más de 2 h de luz con la misma imagen es «averia», desde `hash_desde`
+  (o el Last-Modified del dueño: `imagen_parada` y `windy_congelada` lo
+  guardan ahora en `hash_desde`). El volcado diario de `camaras-salud.yml`
+  (`scripts/camaras/volcar-estado.mjs`) lleva `hash_desde`, `comprobado_en` y
+  un `diagnostico` por cámara; la rutina ya no deduce nada por la hora.
+- **A los 3 días sin servicio** (cualquier estado que no sea OK ni
+  `no_verificable_*`, ni «noche»): sale en el informe diario en
+  «📷 Cámaras sin servicio» (paso `camaras_sin_servicio` de
+  `daily-report.yml`, `scripts/camaras/informe-sin-servicio.mjs`: cámara,
+  spot, motivo, desde cuándo y qué se hace) y pasa a la **reserva**
+  (`datos-robots/camaras-reserva.json`). Oculta en la app (ya lo estaba a las
+  24 h); `comprobar-camaras.mjs` no la pide salvo una vez al mes o, como mucho
+  una vez al día, si la otra cámara del spot también cae
+  (`tocaRevisarReserva`); las `sin_robot` nunca. Si vuelve a funcionar se
+  enseña sola y sale de la reserva.
+- **Reemplazo**: si el spot no tiene otra cámara que funcione (regla de la
+  app, `estadoCamaraSpot`), entra en `buscar_reemplazo`; la rutina buscadora
+  de fuentes (`scripts/saldo/rutina-buscador-fuentes.txt`, miércoles y
+  sábados) trabaja esa cola antes que la zona del día. La caída no se borra:
+  queda de respaldo. `buscar-camaras.mjs` también cuenta como hueco un spot
+  con la cámara caída (o congelada, por `hash_desde`) más de 3 días.
+- **Borrado a los 5 meses en reserva** sin volver: `para_borrar` (y «🗑 para
+  borrar» en el informe); la rutina de cámaras caídas la quita del código.
+  Sustituye a la «retirada a las 3 semanas» de `ROBOT_REGLAS.md`.
+
+Lo que habría salido el 17/12 con los datos reales: «cámara propia (Mundaka):
+la imagen no cambia desde el 25/10/2026 (53 días) — en reserva, el spot tiene
+otra cámara (Surfline); próxima revisión 16/01/2027».
 
 ## Buscador de cámaras nuevas (2026-10-31)
 
@@ -2153,7 +4346,235 @@ UTC).
   sol dentro del ROI; con luz cálida la espuma tiene color de arena y la
   guarda la marca `orilla` (Mundaka 17:50 local).
 
+## Sin Open-Meteo: MET Norway y Copernicus Marine por defecto (2026-12-05)
+
+Mikel confirma que **no tiene el plan comercial de Open-Meteo** y Costaviva
+cobra suscripciones: el host gratuito (solo uso no comercial) no se puede
+usar. Desde este cambio la web y las Functions **no llaman nunca a
+Open-Meteo sin `OPEN_METEO_API_KEY`** (paso 1; las series con ERA5 son el
+paso 2, más abajo). Antes de esto producción ya iba a medias: la cuota
+gratuita daba 429 casi siempre y el respaldo servía MET/Copernicus; los
+spots de NZ salían sin bloques (Copernicus aún no tenía NZ).
+
+- **Por defecto** (`functions/_lib/fuentes.js`, `FUENTE_LIBRE`): atmósfera
+  de MET Norway (un punto en vivo, muchos desde `atmosfera/todos.json` y,
+  para NZ, `atmosfera/nz.json`); mar de Copernicus Marine (IBI en
+  `mar/spots.json` para España y Portugal; GLOBAL en `mar/nz/spots.json` para
+  NZ; celdas de costa de las dos en `mar/celdas/`). Misma forma de Open-Meteo:
+  el motor del índice no cambia. Cada respuesta trae `fuentes_datos` y
+  `fuentes_variables` (de dónde salió cada variable).
+- **Open-Meteo solo con key**: `pedirOpenMeteo` sin key lanza `sin_clave` sin
+  pedir nada (salvo `permitirHostGratuito: true`, que hoy no usa nadie).
+  `FUENTE_*=openmeteo` solo vale con key; sin ella cuenta como la libre. Con
+  key y sin interruptores, Open-Meteo da solo lo que las libres no tienen.
+  Respaldo: libre que falla + key -> Open-Meteo; Open-Meteo con
+  401/403/429/5xx -> libres; sin key, el error sube (nunca Open-Meteo).
+  `test/sin-open-meteo.test.js` lo garantiza (proxy con todas las variables,
+  /prevision de España y NZ, /viento-campo, ningún host de Open-Meteo en la
+  web).
+- **Lo que no tiene alternativa libre sale `null`** (nunca inventado):
+  ~~`wind_gusts_10m`~~ (MET solo da rachas en Escandinavia, comprobado en
+  `/complete` para Bizkaia y Auckland; **desde el 2026-12-06 salen de ECMWF
+  Open Data**, sección siguiente) y `swell_wave_peak_period`
+  (Copernicus no lo da; `periodoFondoPico` usa el periodo medio con el
+  cociente de las boyas). Mar de fondo: `VHM0_SW1`/`VTM01_SW1`/`VMDR_SW1`
+  (columnas `swh`/`swp`/`swd` de `descargar-ibi.py`; hasta la primera pasada
+  del job `mar` tras el merge, la mar de fondo de España sale null).
+- **NZ**: `descargar-ibi.py --region nz` (job `capas_nz`, 16:53 UTC) con
+  `cmems_mod_glo_wav_anfc_0.083deg_PT3H-i` (oleaje cada 3 h; las horas de en
+  medio, interpoladas en línea recta entre dos valores del modelo, las
+  direcciones por vectores, nunca extrapoladas) y
+  `cmems_mod_glo_phy_anfc_0.083deg_PT1H-m` (sin marea: la de NZ es LINZ).
+  DOIs 10.48670/moi-00017 y moi-00016 (comprobados en el STAC el
+  2026-12-05). `instantanea-met.mjs` hace en la misma pasada
+  `atmosfera/nz.json` (68 spots + rejilla de 2° que cruza el antimeridiano
+  para `/viento-campo`; ~0,6 MB, ~55 s medidos).
+- **×1,38 de Gipuzkoa solo con oleaje de Open-Meteo** también en el
+  navegador y en las fichas (`fuenteOla(marino)` en index.html y
+  diario.html, `planificador.js`, `seo/indice-hoy.js`): IBI no tiene ese
+  sesgo (MAE en Pasaia II 0,20 m frente a 0,53 de Open-Meteo, COMPARATIVA.md).
+- **Atribución**: por defecto «MET Norway» + «Generated using E.U. Copernicus
+  Marine Service Information» con los 4 DOIs (`meteo.js`, i18n
+  `mapa.atrib.meteo*`, `meteo.atrib.copernicus`, pies de las páginas
+  públicas y de los reels). Open-Meteo solo si una respuesta sale de allí.
+- **Ola de calor marina** (2026-12-09, sección «Avisos del agua»): solo
+  Copernicus. Climatología 2016-2025 de los reanálisis IBI_MULTIYEAR_PHY_005_002
+  (DOI 10.48670/moi-00029) y GLOBAL_MULTIYEAR_PHY_001_030 (moi-00021) en
+  `climatologia-agua/` (`climatologia-agua.yml`, a mano) y el agua de cada
+  día del análisis en `agua-diaria/` (jobs `mar` y `capas_nz`). La tarjeta
+  cita la atribución y esos DOIs; las series por spot (Open-Meteo) no se usan.
+- `scripts/fuentes/periodo-boyas.mjs` sin key no recalcula (la tabla
+  guardada sigue). `comparar-boyas.mjs` sin key se queda sin la columna de
+  Open-Meteo (cada fuente va en su try).
+- **Secretos**: ninguno nuevo. Copernicus solo se usa en GitHub Actions
+  (`COPERNICUSMARINE_USERNAME`/`_PASSWORD`, ya puestos); las Functions solo
+  leen el bucket público. Si algún día hay plan comercial:
+  `OPEN_METEO_API_KEY` como Secret en Cloudflare Pages (Production y Preview)
+  + redeploy (trampa 1) y en GitHub Actions.
+- **Pasado reciente guardado al vuelo** (`functions/_lib/pasado-met.js`):
+  MET no tiene pasado y ERA5T llega con ~6 días de retraso. Cada pasada de
+  `instantanea-met.mjs` guarda lo que MET prevé desde la hora anterior a
+  ahora hasta ahora + 3 h en `atmosfera/pasado/<es|nz>/<día UTC>-spots.json`
+  y `-rejilla.json` (la pasada siguiente lo pisa con algo más reciente).
+  `fuentes.js` rellena con eso las horas pasadas que hayan quedado null (MET
+  en vivo y ERA5 sin publicar), de los últimos 8 días, sin pisar nada; un
+  punto suelto usa el spot guardado a ≤ 15 km o la rejilla interpolada.
+  `/viento-campo` no lo lee (`pasado: false`). Empieza a llenarse al
+  fusionar: antes de esa fecha no hay nada guardado. Es previsión de corto
+  plazo, no observación. Tests: `test/pasado-met.test.js`.
+- Comparación al hacer el cambio (5/12): ver la descripción de la PR #773.
+
+- **El diario, sin Open-Meteo pase lo que pase (2026-12-13, Mikel: «quita
+  Open-Meteo»)**: todas sus peticiones al proxy van con `libre=1`
+  (`meteoLibre` en diario.html; `pedirMeteo(api, q, { libre: true })` en
+  `meteo.js`). El proxy, con `libre=1` (público: solo quita una fuente),
+  aplica `envSinOpenMeteo(env)` de `fuentes.js`: sin key y sin
+  `FUENTE_*=openmeteo`, así que aunque algún día exista
+  `OPEN_METEO_API_KEY` el diario sigue en MET Norway / ERA5 / ECMWF /
+  Copernicus; firma de caché propia. `fuenteOla` sin dato ya no supone
+  Open-Meteo (antes aplicaba el ×1,38 de Gipuzkoa). Pasado: atmósfera de
+  ERA5 (y lo guardado de MET, 8 días); mar solo los
+  `MAX_DIAS_PASADO_MAR = 9` días que guarda la instantánea de Copernicus
+  (`descargar-ibi.py --dias-atras 10`): más atrás no se pide mar ni marea,
+  la salida se guarda «parcial» con `indice_factores.condiciones_nota =
+  "sin_mar_fecha_antigua"` y la ficha lo dice (`diario.estado.sin_mar`).
+  Ya no hay los ~92 días de Open-Meteo. Tests: `test/sin-open-meteo.test.js`
+  (libre=1 con key y FUENTE_*=openmeteo: ni una petición),
+  `test/indice-pesca-v2.test.js`. Lo que queda de Open-Meteo en el resto de
+  la app (todo solo con key, que no existe): series por spot
+  (`scripts/series/`), aprendizaje (`datos.mjs`, `matriz.mjs`),
+  observaciones, `comparar-boyas.mjs`, `periodo-boyas.mjs`, turbidez,
+  espuma de cámaras (NZ fuerza `FUENTE_MAR=openmeteo`), el selector de
+  administrador de index.html (`fuente=openmeteo`) y el ×1,38 por defecto
+  de `fuenteOla` en index.html, `planificador.js` y `seo/indice-hoy.js`.
+
+**Pendiente (paso 2 y siguientes):**
+- Series históricas por spot (`series-spots.yml`, `scripts/series/`),
+  aprendizaje (`scripts/aprendizaje/datos.mjs`, `matriz.mjs`) y
+  observaciones (`scripts/observaciones/descargar.mjs`): siguen pidiendo
+  Open-Meteo **solo con key** (sin ella ya se saltan); pasarlas a ERA5
+  (`descargar-era5.py`) + Copernicus reanálisis.
+- ~~Rachas: ECMWF Open Data~~: hecho el 2026-12-06 (sección siguiente).
+
+## Rachas de viento: ECMWF Open Data (2026-12-06, pedido de Mikel)
+
+Desde la PR #773 `wind_gusts_10m` salía null (MET Norway solo da rachas en
+Escandinavia). Ahora sale del modelo IFS de ECMWF, sin IA, sin cuenta ni
+clave y sin Open-Meteo.
+
+- **Datos** (comprobados en los `.index` y con eccodes el 2026-12-06):
+  `data.ecmwf.int/forecasts/<día>/<00|12>z/ifs/0p25/oper/`, ejecuciones de
+  00 y 12 UTC, pasos 3..144 cada 3 h. `10fg` (pasos 3-90, stepRange
+  "2-3": racha máxima de la hora anterior, lo mismo que `wind_gusts_10m` de
+  Open-Meteo) y `10fg3` (pasos 93-144: la máxima de las 3 h anteriores). El
+  paso 0 no tiene racha. Se baja solo ese campo de cada paso (HTTP Range con
+  el `.index`, ~0,6 MB) y la máscara `lsm` del paso 0: ~28 MB por ejecución.
+- **Licencia y condiciones** (ecmwf.int/en/forecasts/datasets/open-data):
+  "governed by the Creative Commons CC-BY-4.0 licence and the ECMWF Terms of
+  Use ... may be redistributed and used commercially, subject to appropriate
+  attribution". El portal limita las conexiones simultáneas y guarda las
+  últimas 12 ejecuciones: el script usa una conexión, con pausa, dos veces
+  al día, y no baja nada si la ejecución ya está en el bucket. Crédito
+  «Rachas: ECMWF Open Data (CC BY 4.0)» en `ATRIBUCIONES_HTML.ecmwf`,
+  `assets/js/meteo.js` (sale por defecto, con MET y Copernicus), i18n
+  `meteo.atrib.ecmwf`, `mapa.atrib.meteo*`, `index.html` y el planificador.
+  Las páginas públicas y los reels no enseñan rachas: no lo citan.
+- **Robot**: `scripts/fuentes/descargar-rachas-ecmwf.py` (eccodes 2.41.0 y
+  numpy fijos en `requirements-rachas.txt`), job `rachas` de
+  `fuentes-gratuitas.yml`, `schedule` 09:13 y 21:13 UTC (ECMWF publica ~8 h
+  después de cada ejecución; si aún no está, usa la anterior) y a mano
+  (`parte=rachas`). Si los cron de GitHub se saltan a menudo (trampa 15),
+  pasarlo a pg_cron. Medido: ~2-2,5 min por pasada, ~470 MB de RAM antes de
+  recortar por paso (ahora solo guarda las celdas). Repo público: minutos de
+  Actions gratis.
+- **Instantáneas** `atmosfera/rachas-es.json` (España, Portugal, boyas) y
+  `atmosfera/rachas-nz.json`: celdas de 0,25° a ≤ 2 celdas de algún spot
+  (1.092 y 928 celdas, ~190 kB cada una), racha en m/s × 10 cada 3 h,
+  `ejecucion`, `generado_en`, `inicio` y `tierra` (celdas con lsm ≥ 0,5).
+  Cada pasada añade delante hasta 24 h de la instantánea anterior para que
+  las horas ya pasadas de hoy no se queden en blanco. Caché del borde: 1 h
+  (`ttlEdge`). Vigía de frescura: `rachas_ecmwf` y `rachas_ecmwf_nz` (26 h).
+- **Lectura** (`functions/_lib/rachas-ecmwf.js`): `fuenteDeVariable` manda
+  `wind_gusts_10m` a `ecmwf` cuando la atmósfera va por MET (con
+  `OPEN_METEO_API_KEY`, como antes, a Open-Meteo). Vale para el proxy
+  `/meteo/forecast` (planificador, diario) y para `pedirDatosMeteo` con
+  muchos puntos (`/prevision`, que hoy no pide rachas). Hora a hora: lineal
+  entre dos pasos de 3 h, nunca fuera del primero ni del último ni sobre un
+  hueco. Espacio: bilineal entre las 4 celdas, **solo con las de mar si hay
+  alguna** (en Getaria y Bakio la bilineal con celdas de tierra daba rachas
+  por debajo del viento medio). Punto lejos de los spots, instantánea que
+  falta, caducada (> 36 h) o rota: null, y la petición sigue sin citar a
+  ECMWF. **La racha nunca menor que el viento medio de la misma respuesta**
+  (`rachaNoMenorQueViento` de `fuentes.js`): en Cádiz MET y ECMWF no casan.
+- **Comprobación al hacerlo** (6-12-2026, noche de calma; ejecución de las
+  12 UTC del día 5): contra la racha máxima de 25 estaciones de AEMET
+  (`estacionesAemet` de `/prevision`, `vmax`), sesgo +0,8 m/s, MAE 1,3 m/s,
+  RMSE 1,7 m/s (medido 3,9 de media, ECMWF 4,8). Coherencia con el viento
+  medio de MET en las 66 h siguientes: con solo mar, la racha ≥ viento en
+  todas las horas de Bakio, Getaria y A Coruña; Tutukaka 1 hora y Cape Reinga
+  4 de 66 por debajo; Cádiz 22 de 66 (de ahí el suelo). Factor racha/viento
+  mediano de 1,1 a 2,0; rachas máximas de 29-52 km/h. Falta validarlo en un
+  día de temporal.
+- Tests: `test/rachas-ecmwf.test.js` y `test/rachas_ecmwf_test.py` (en
+  `tests.yml`).
+
+## Corrientes medidas por radar HF (2026-12-08, Mikel: «ok, hazlo también»)
+
+Corriente de superficie MEDIDA (no prevista) por los radares HF de la costa
+ibérica, sin IA, sin cuenta ni clave. La previsión de corriente sigue siendo
+la del modelo IBI; esto es «lo medido hace unas horas».
+
+- **Fuente y licencia** (comprobado el 2026-12-08): Copernicus Marine In
+  Situ `INSITU_GLO_PHY_UV_DISCRETE_NRT_013_048` (DOI 10.48670/moi-00041),
+  dataset `cmems_obs-ins_glo_phy-cur_nrt_radar-total_irr_202211`, un NetCDF
+  por red y día UTC en S3 público
+  (`s3.waw3-1.cloudferro.com/mdl-native-03/native/…/latest/AAAAMMDD/GL_TV_HF_HFR-<RED>-Total_AAAAMMDD.nc`).
+  **Solo esta copia** (licencia CMEMS: uso comercial y productos derivados
+  con atribución «Generated using E.U. Copernicus Marine Service
+  Information» + DOI). **Nunca** erddap.hfrnode.eu ni EMODnet EUHFR
+  («contact PI prior to commercial use»). Además se cita la institución de
+  la red (atributo `institution` del fichero; Euskadi: «AZTI; Ifremer»).
+- **Redes**: EUSKOOS (Euskadi, 43,3-44,6 N, −3,2 a −1,2), DeltaEbro,
+  ICATMAR, Ibiza, Gibraltar, Lisboa, South (Cádiz-Algarve) y PLOCAN
+  (Canarias). Galicia, sin datos desde el 2026-10-20. NZ no tiene. Rejilla
+  regular (~1-5 km), horaria, ~4-5 h de retraso. Las celdas pegadas a la
+  costa no tienen dato (frente a Getaria el primero sale a ~12 km).
+- **Robot** `scripts/fuentes/descargar-radar-hf.py` (netCDF4 1.7.2 y numpy
+  fijos en `requirements-radar.txt`), workflow propio
+  `corrientes-radar.yml` (lo lanza `prevision-precalculada.yml` cuando
+  `indice.json` tiene ≥ 5 h 45 min; schedule de respaldo 02:47, 08:47, 14:47
+  y 20:47 UTC con `FUENTES_GRATUITAS=true`, y a mano; pausa; sin `pull_request`). Baja el
+  fichero de hoy y el de ayer de cada red; solo celdas-hora con `QCflag`,
+  `GDOP_QC` y `VART_QC` = 1, < 3 m/s y a ≤ 30 km de algún spot o boya
+  (`puntos.mjs`). Sube a `fuentes-gratuitas/corrientes-radar/`:
+  `indice.json` (cajas, institución, último dato), `<RED>/ultimo.json`
+  (por celda, la última hora buena; lo lee el planificador) y
+  `<RED>/<AAAA-MM-DD>.json` (todas las horas buenas del día UTC; lo lee la
+  matriz). u/v en cm/s. Una red sin fichero no borra nada y el índice
+  conserva su entrada. ~30 s y ~4 MB por pasada; los diarios de más de 45
+  días los borra `limpiar-radar-hf.mjs`. Vigía de frescura:
+  `corrientes_radar_hf` (14 h).
+- **Lógica** `assets/js/corrientes-radar.js` (pura): celda buena más cercana
+  a ≤ 6 km (si no hay, **null**: nunca se inventa ni se rellena con el
+  modelo), nudos, rumbo **hacia** el que va el agua y edad en horas.
+- **Planificador** (ruta en barco): cada tramo lleva, si hay celda a ≤ 6 km
+  de su inicio, mitad o final y el dato tiene ≤ 12 h, «〰 corriente medida
+  hace 4 h: 0,3 nudos hacia el E (radar HF)» (CLI, texto y admin) y el pie
+  «Previsión: …» cita a Copernicus, el DOI y la institución. Solo el
+  planificador del admin y el CLI lo enseñan: no hay texto nuevo en i18n.
+  `--radar-dir <dir>` en el CLI lee una salida local del robot (pruebas).
+- **Matriz** (`matriz.mjs`): si el punto del momento cae en la caja de una
+  red, `momento.corriente_radar = { kn, hacia_grados, edad_h }` con la
+  medida más cercana en el tiempo (± 3 h; `edad_h` > 0, antes del momento)
+  de una celda a ≤ 6 km; dentro de la red sin dato, «corriente_radar» en
+  `faltan`; fuera, no aplica. Sin cambiar `VERSION_MATRIZ`: solo los
+  momentos nuevos (no hay histórico de antes del 2026-12-08).
+- Tests: `test/corrientes-radar.test.js` y `test/radar_hf_test.py` (en
+  `tests.yml`).
+
 ## Open-Meteo: licencia comercial, API key y proxy `/meteo/` (2026-10-08)
+
+> **Superado el 2026-12-05**: sin plan comercial, Open-Meteo solo con key; ver la sección de arriba.
 
 **Situación de la licencia.** Costaviva tiene suscripciones de pago, así que
 es una app **comercial** para Open-Meteo ("Subscriptions or ads make a site or
@@ -2212,11 +4633,15 @@ spots; lo que se paga es eso, no el número de fetches.
 
 ## Fuentes gratuitas: MET Norway y Copernicus Marine en paralelo (2026-10-08)
 
+> **Desde el 2026-12-05 son las fuentes por defecto** (sección "Sin
+> Open-Meteo" más arriba); lo de abajo es cómo se montaron.
+
 Decisión de Mikel: "por ahora gratis". Se montan dos fuentes gratuitas y
 válidas para uso comercial **en paralelo** a Open-Meteo, se comparan contra
 las boyas y se cambia **variable a variable** solo cuando Mikel vea la
-comparativa. **Hoy producción sigue entera en Open-Meteo** (interruptores
-apagados).
+comparativa. Interruptores apagados; **desde el 2026-12-01 el viento de
+/prevision sale de MET Norway** con Open-Meteo de respaldo (sección "Viento
+de /prevision", arriba); lo demás sigue en Open-Meteo.
 
 **Condiciones verificadas (2026-10-08):**
 - **MET Norway Locationforecast 2.0** (api.met.no/doc/TermsOfService):
@@ -2656,6 +5081,17 @@ pidan a la vez (`cargandoCapasMar`), y las imágenes se guardan por capa.
 
 ## Informe diario — Search Console real, conteo de cámaras, robot de especies (2026-09-20)
 
+> **2027-01-01, Mikel: el email diario ya no hace falta** (lo sustituye el
+> cuadro de mando en tiempo real). `daily-report.yml` ya no llama a
+> `/informe-diario-email`: el informe queda en el Issue «Informe diario»
+> (se edita su cuerpo, lo que no manda notificaciones) y en el resumen de
+> la ejecución. Lo que solo iba en el email porque es privado (Search
+> Console por país, embudo, buzón de ideas, fin de prueba, errores del
+> navegador) no se publica en ningún sitio público; la Function sigue ahí
+> (con `X-Cron-Secret`) para el cuadro de mando. Los avisos que solo salen
+> cuando algo se rompe (vigías, alarmas, SOS) NO cambian. Lo de abajo sobre
+> el email es histórico.
+
 Pedido explícito del usuario: ampliar `daily-report.yml` con (1) cuántas
 webcams funcionan bien y cuántas no, (2) cuántas cámaras nuevas encontró
 el robot buscador de fuentes, (3) evolución del robot de especies, (4)
@@ -2737,6 +5173,19 @@ volumen es tan bajo que entra en su umbral de privacidad (pasa con
 `costaviva.org` ahora mismo, SEO muy reciente). Verificado en real dos
 veces con `workflow_dispatch` antes de mergear — la propiedad detectada
 es `sc-domain:costaviva.org` (propiedad de dominio, no de prefijo URL).
+
+**Search Console por país en el email diario (2026-12-02, Mikel).** Paso
+`paises` de `daily-report.yml`: tabla fija Nueva Zelanda / España / Portugal
+(clics, impresiones, CTR y posición media, con % frente a los 7 días
+anteriores) y top 3 de búsquedas y de páginas de Nueva Zelanda. Filtro
+`dimensionFilterGroups` por `country` en ISO alfa-3 minúsculas (`nzl`,
+`esp`, `prt`); misma autenticación (Workload Identity, sin clave). Retraso
+de Google: las dos ventanas terminan en el último día **cerrado**
+(`dataState: "final"`), los provisionales no cuentan. **Solo email**: el
+script escribe en `$RUNNER_TEMP/informe-paises.txt` (nada en el log ni en
+el Issue, repo público) y el paso del email lo añade al final. Lógica:
+`scripts/seo/informe-paises.mjs`; formato puro en `informe-paises-lib.mjs`,
+probado en `test/informe-paises.test.js` (en `tests.yml`).
 
 **Indexación en Google (añadido 2026-09-28)**, pedido explícito del
 usuario: además del rendimiento, el informe diario trae qué URLs del
@@ -2840,8 +5289,8 @@ Detalle y pasos de Search Console/Bing en `SEO.md`.
   fijas); si un dato tarda > 4 s sale sin ese bloque y se guarda 5 min.
 - **Nada interno en público**: `TEXTO_INTERNO_PUBLICO` (datos.js) filtra
   notas de especies.json; el test recorre las 158 páginas. Cámaras de
-  terceros solo como enlace a su dueño. `RIOS_SPOT` es copia de `RIOS` de
-  index.html (el test avisa si se desvía).
+  terceros solo como enlace a su dueño. `RIOS_SPOT` es copia de
+  `assets/datos/rios.json` (el test avisa si se desvía).
 - **`sitemap.xml` generado**: `node scripts/seo/generar-sitemap.mjs` (284
   URLs); no editarlo a mano, el test falla si está desfasado.
 - **Un solo dominio** (`_lib/seo/indexacion.js`, en `_middleware.js`): GET de
@@ -2871,6 +5320,243 @@ Detalle y pasos de Search Console/Bing en `SEO.md`.
   medidos con fontTools, y `unicode-range` = los glifos de cada woff2, para
   que →, ▲ sigan saliendo en system-ui). `/mareas/*` ya iba con estilos en línea
   y letras del sistema: no se tocó.
+
+## Fichas con valor propio: especies (2026-12-02, Mikel: «que cada página pública sea distinta», solo datos reales)
+
+Debajo del h1 (nunca título, descripción ni h1: regla de las medidas), en
+/especies/<slug>, /en/species/<slug> y /pt/especies/<slug> (España, Portugal
+y NZ): `functions/_lib/seo/fichas-especie.js` (puro) y
+`carga-fichas.js` (tipo-fondo.json por env.ASSETS), aplicado en cada handler
+sobre el HTML ya hecho (`conFichaEspecie`), así no se pisan los ficheros de
+plantilla que tocan otras ramas.
+
+- Frase propia al final del primer párrafo (zonas, temporada más larga y más
+  corta, freza, número de spots), «Mes a mes» (12 meses por zona: ✓ temporada,
+  F freza, V veda, y la talla mínima de la zona con su norma), «Dónde se
+  pesca» (3-6 spots con su porqué: temporada ahora, fondo que prefiere;
+  máximo dos por región y desempate estable por especie) y «Cómo
+  reconocerla» (nombres con su fuente, grupo, fondo, profundidad
+  verificada) y una foto con licencia libre (ver abajo); sin foto válida, lo dice.
+- **Regla de Mikel: nunca inventar y nunca esconder un bloque.** Sin talla con
+  fuente → «Consulta la talla mínima en…» con el enlace oficial (BOE RD
+  560/1995, tabla de la DGRM o MPI). NZ: ninguna cifra, siempre MPI. Los
+  nombres es/pt de NZ son traducciones nuestras: no salen como «otros nombres».
+- Medida `fichas-especie-valor-propio`. Test `test/fichas-especie.test.js`.
+
+### Fotos de especies con licencia libre (2026-12-03)
+
+- En «Cómo reconocer X» (es/en/pt, España, Portugal y NZ): `<figure>` con la
+  foto (`loading="lazy"`, ancho y alto puestos) y pie «Foto: autor · licencia
+  (enlace) · Wikimedia Commons (enlace)», más un `ImageObject` en JSON-LD
+  (contentUrl, creator, license, acquireLicensePage, creditText,
+  copyrightNotice). Sin foto válida, la nota de siempre.
+- Datos en `datos/especies-fotos.json` (privado, se lee por env.ASSETS en
+  `carga-fichas.js`); imágenes propias en `assets/img/especies/<slug>.webp`
+  (800 px, WebP ~75, < 80 KB; caché de una semana en `_headers`). Nunca
+  enlazar a Wikimedia (CSP y velocidad).
+- Los genera, sin IA y a mano, `scripts/especies-fotos/generar.mjs`
+  (`NODE_USE_ENV_PROXY=1` en la nube; con ids, solo esas especies): Wikidata
+  P225 → P18, si no, búsqueda en Commons. Solo CC0, dominio público, CC BY o
+  CC BY-SA; autor en texto; la categoría o descripción del fichero nombra el
+  nombre científico (o un sinónimo de `SINONIMOS`); sin dibujos ni personas.
+  Revisión a ojo: lo que no sirve va a `DESCARTADAS` con su motivo. Sin
+  nombre científico concreto (urta, medregal, bicuda, palometa, «Trachurus
+  spp.») no se elige especie: sin foto. Wikimedia limita mucho desde las IP
+  de la nube (429 con Retry-After de 10 min): el script reintenta, prueba la
+  miniatura de 500 px y el original, y guarda lo descargado en una caché
+  (`FOTOS_CACHE`) para volver a ejecutarlo.
+- Medida `especies-fotos`. Test `test/especies-fotos.test.js`.
+
+### Secciones con la redacción de las búsquedas y preguntas rotatorias (2026-12-02)
+
+- `busquedas-especie.js`: 2-4 secciones por especie con el título como se
+  busca (palabras-{es,pt,nz}.json y Search Console: «pesca de lubina»,
+  «pesca ao robalo», «snapper fishing», «spinning», «surfcasting»…): «Pescar
+  X desde costa», «Cebos y señuelos para X», «Cuándo se pesca X: mejor época y
+  hora», «Pescar X desde embarcación» (en: «X fishing from the shore», «Best
+  bait and lures for X»…; pt: «Pescar X de terra», «Iscos e amostras para
+  X»…). Solo datos de especies.json (cebos con su técnica y su fuente,
+  meses pico por zonas, freza, actividad si habla de horas, consejo de
+  profundidad) + guías de Aprende por técnica (`GUIA_TECNICA`) y spots. En
+  en/pt, nada que no tenga su campo traducido. Medida `especies-busquedas`.
+- `preguntas-especie.js`: «Preguntas frecuentes» desde
+  `datos/especies-preguntas.json` (rama `claude/preguntas-especies`; sin el
+  fichero no sale: función pendiente, la excepción a «nunca esconder»). 5-6
+  candidatas por especie; se ven 3, rotando cada 14 días desde el
+  2026-12-03 (`rotacion(id, n, periodo)`, determinista: todo el mundo,
+  Googlebot incluido, ve lo mismo; sin cloaking). Las de un `tipo` que ya
+  tiene sección fija no rotan («cuando» y «hora» → «Cuándo se pesca X»,
+  «cebo_senuelo» → «Cebos y señuelos», y «como» si pregunta por pescar desde
+  costa → «Pescar X desde costa»). Formato del fichero: `{ version, especies:
+  { id: [ { tipo, demanda, q, a, fuentes } ] } }`, lo genera
+  `scripts/especies-preguntas/generar.mjs` (no editarlo a mano). Entran en el FAQPage de la página (el que ya
+  haya o uno nuevo) solo las visibles. Medida `especies-preguntas-rotacion`.
+- Análisis sin IA: `scripts/seo/preguntas-resultados.mjs` (en
+  indexacion-google.yml, martes y viernes) escribe
+  `datos-robots/seo/preguntas-rotacion.json` y `preguntas-resultados.json`
+  (por pregunta: periodos visible, impresiones/clics/CTR de las búsquedas que
+  encajan con sus palabras en esa página, totales de la página).
+  **Fijar las ganadoras** (campo `<idioma>_ganadoras`, sale cuando cada
+  candidata ha salido 2 ciclos completos) es un paso de la rutina de SEO:
+  dejar solo esas 3 en `datos/especies-preguntas.json` (o un `fijas: true`)
+  con una PR y una medida nueva. Test `test/busquedas-especie.test.js`.
+
+## Fichas con valor propio: spots (2026-12-02, mismo pedido)
+
+/spots/<slug>, /en/spots/<slug> y /pt/spots/<slug> (España, Portugal y NZ),
+debajo del h1 y antes de «Condiciones de hoy»: `fichas-spot.js` (puro),
+aplicado en cada handler (`conFichaSpotIB`/`conFichaSpotNZ`,
+`carga-fichas-spot.js`). Ayudantes (las mareas tienen los suyos en
+`valor-marea.js`, `mejoresHorasHoy`/`solYLuna`, hechos a la vez; si se unifican,
+que sea sobre `VA.indiceSpotHoras`, que usan los dos):
+
+- `functions/_lib/seo/mejor-hora.js`: `mejorHoraDelDia(especiesDatos, horas,
+  contexto, ahoraISO)` = el índice de la app (mismo resultado que
+  `VA.indiceSpot`, el test lo compara) para cada hora de lo que queda de hoy
+  (o mañana entero si quedan < 3 h), con `VA.indiceSpotHoras` sobre el trozo
+  de serie necesario: decenas de ms de CPU en vez de ~100.
+  `contextoIndiceSpot` (indice-hoy.js) da el contexto;
+  `bloqueMejorHora(m, idioma, especie)` el HTML.
+- `functions/_lib/seo/sol-luna-hoy.js`: `solYLunaHoy(lat, lon, zona)`
+  (solDelDia + lunaCalculada, sin red; con horas de luz y culminación de la
+  luna) y `bloqueSolLuna(x, idioma)`.
+
+España y Portugal reutilizan la serie que ya pide `datosPaginaSpot`
+(devuelve `mejorHora`, `solLuna`, `aguaAlt`); NZ pide /meteo/* en paralelo a
+/prevision (caché en el edge, mismo límite de 4 s). Además: «Especies de
+temporada aquí» con la talla de su zona y su norma (NZ: MPI), «Cámara» solo
+si el spot no tiene (la más cercana con distancia) y frase de abrigo
+(`ABRIGO_SPOTS`) al final del primer párrafo.
+
+**Nunca esconder un bloque** (regla de Mikel): sin datos de hoy,
+«Temporalmente no disponible» (en/pt igual); sin especies este mes, en qué
+mes vuelven y cuáles; «💧 Agua hoy» ya no desaparece: `lineaAguaHoy(…, alt)`
+con `aguaCercana` dice «temporalmente no disponible» si la cámara no ha leído
+hoy ni ayer, o la cámara más cercana con lectura si el spot no tiene.
+Medida `fichas-spot-valor-propio`. Test `test/fichas-spot.test.js`.
+
+## Páginas «a un paso» de la primera página (2026-12-03)
+
+Páginas que Google ya enseña en las posiciones 8-20 (o con 20+ impresiones y
+CTR < 2 % en posición <= 20), sumando todas las búsquedas y países de
+`datos-robots/seo/gsc-consultas.json`.
+
+- **Lista sin IA**: `scripts/seo/a-un-paso.mjs` (en `indexacion-google.yml`,
+  justo después de `gsc-palabras.mjs`, martes y viernes) escribe
+  `datos-robots/seo/a-un-paso.json` (privado: cada página con sus búsquedas,
+  impresiones y posición) y `functions/_lib/seo/a-un-paso-enlaces.js`
+  (GENERADO: solo ruta, idioma y texto del enlace; no editar a mano, el test
+  comprueba que corresponde al JSON). Máximo 15 páginas; solo las que existen
+  (el texto sale de los mismos datos que la página).
+- **«Lo más buscado»** (`mas-buscado.js`): hasta 8 enlaces a esas páginas, en
+  el idioma de la página, al final de `/spots`, `/especies`, `/mareas`,
+  `/aprende` y las páginas de región (es/en/pt). Se pone en `conCache`
+  (base.js) y a mano en `/mareas` y `/mareas/region/*`. No va en `/` ni en
+  `/login` (portada = login, ver arriba).
+- **Mareas de NZ** (`mareas-nz-extra.js`, /en/tides/nz-*, /mareas/nz-*,
+  /pt/mareas/nz-*, spots y pueblos): frase con las pleamares y bajamares de
+  hoy y mañana debajo del h1, «Sol y luna hoy» y preguntas frecuentes (pleamar
+  hoy, bajamar hoy, mañana) con FAQPage. Sin datos de LINZ: «Temporalmente no
+  disponible» y sin preguntas.
+- **Fichas de spot** (es/en/pt, España, Portugal y NZ): «Mareas para pescar
+  hoy» (`bloqueMareasPesca` en `fichas-spot.js`) detrás de «Mejor hora»:
+  mareas del día, marea ahora y si a la mejor hora sube o baja (el siguiente
+  extremo tras esa hora), con enlace a la página de mareas del spot.
+- Título, descripción y h1 sin tocar. Medida `a-un-paso`. Test
+  `test/a-un-paso.test.js`.
+
+### Las 20 páginas con más recorrido (2026-12-12, Mikel: «tendríamos que estar en 70-80 clics a la semana»)
+
+Medida `seo-20-paginas` (hasta el 2027-01-02): 21 páginas en posición 4-20
+con impresiones y ~0 clics (lista, base y cómo leerla en `medidas.json`).
+Títulos, descripciones y h1 sin tocar. Test `test/seo-20-paginas.test.js`.
+
+- **Aprende** (`preguntas-aprende.js`, es/en/pt): preguntas con la redacción
+  de lo buscado para circle hook, limpiar caña y carrete, inchiku, pescar
+  fondeado, nudo FG y Albright; las respuestas son SOLO campos de la ficha
+  (para, resumen, pasos, como_es, medidas, ojo, resistencia), visibles y con
+  FAQPage. En todos los materiales: el paso a paso (estaba en los datos y no
+  salía) abierto y con HowTo, y el primer apartado abierto.
+- **Especies** (es/en/pt): respuesta a «dónde se pesca X» encima de los spots
+  (`respuestaDondeSePesca`, «no desde costa» solo con `aplica: false`), el
+  nombre español en en/pt («In Spanish it is called “chopa”») e intro «Se
+  pesca desde embarcación».
+- **Mareas de España y Portugal en en/pt** (`mareas-hoy-ib.js`): tabla de
+  todas las pleamares y bajamares de hoy y mañana antes de la llamada y sus
+  preguntas con FAQPage, como /mareas en español. Sin `hoyManana`, nada.
+- **Enlaces**: `objetivos-seo.js` (a mano) va delante de la lista de
+  a-un-paso en «Lo más buscado», que pasa de 8 a 16 enlaces.
+- Mareas de NZ y la ficha de Kawakawa Bay: solo enlaces (mide su CTR
+  `mareas-nz-kawakawa-ctr`). «high tide kaiapoi» queda fuera: sin puerto de
+  LINZ cerca, no hay respuesta honesta.
+
+### Títulos según lo buscado en 28 páginas de España y Portugal (2026-12-24, aprobado por Mikel)
+
+Páginas es/en/pt con impresiones en posición <= 15 y 0 clics (tres semanas
+completas de `gsc-consultas.json` + el bloque de 28 días; nunca sumar el
+bloque de 28 días como total: se trunca a 2.000 filas). Título de **60 o
+menos** (Google no lo corta) que empieza por lo buscado y descripción de 155
+o menos sin horas ni valores: `functions/_lib/seo/titulos-gsc-dic.js` (se
+enciende el DESDE, 24/12; va en `documento()` de base.js detrás de
+`titulos-a-un-paso.js`, y a mano en `functions/mareas/[slug].js`). H1 sin
+cambios. Fuera las de `seo-20-paginas` y `titulos-a-un-paso-9dic` y todo lo
+de NZ y EE. UU. Medida `titulos-gsc-dic` (hasta el 2027-01-14). Test
+`test/titulos-gsc-dic.test.js` (longitud, unicidad, búsqueda delante,
+plantillas reales). Una página nueva aquí = su línea en la medida.
+
+## Descripción de las páginas de mareas sin horas y lastmod del día (2026-12-02, captura de Google de Mikel)
+
+- Google guarda la meta description días: el resultado de /mareas/bakio decía
+  «hace 5 días — próxima pleamar 17:55», que parece un dato caducado. Desde
+  ahora la descripción (meta, og y twitter) de /mareas/<spot>, /pt/mareas/<spot>
+  y /en/tides/<spot> de España y Portugal no lleva horas ni valores:
+  `descripcionMarea()` en `functions/_lib/seo/descripcion-mareas.js`. Las
+  horas siguen en la página; título y h1 sin cambios. Medida
+  `mareas-descripcion-fresca` en `datos-robots/seo/medidas.json`.
+- **Excepciones con fecha** (`DESCRIPCION_CONGELADA`, mismo fichero): no se
+  cambia a mitad de una medida de SEO que mide título o descripción.
+  /mareas/(getxo|laspalmas|santander|santona) siguieron con la descripción
+  con datos hasta el 2026-12-09 (`pueblos-mareas`); ese día se quitó su
+  línea y pasaron a la medida `mareas-descripcion-pueblos`. Nueva Zelanda
+  (`mareas-nz-hoy-y-manana`) acabó el 2026-12-12: /en/tides/nz-*,
+  /mareas/nz-* y /pt/mareas/nz-* usan `descripcionMareaNZ()` (mismo fichero:
+  sin horas ni valores, con LINZ, sin coeficiente; los pueblos sin olas ni
+  viento, que su página no tiene). Hoy no queda ninguna línea.
+  `test/mareas-descripcion.test.js` comprueba que cada `hasta` = fecha de su
+  medida + 14 días.
+- **Mareas de NZ y Kawakawa Bay (2026-12-12, medida `mareas-nz-kawakawa-ctr`
+  hasta el 26/12).** Resultado de `mareas-nz-hoy-y-manana` (en su entrada de
+  `medidas.json`): sin efecto medible; Kawakawa Bay, ~270 impresiones en
+  posición ~10 y 0 clics. Título de /en/tides/nz-*: `tituloMareaNZ()` de
+  `paginas-en.js` («X tides today & tomorrow: high & low tide times for
+  fishing» si cabe en 70, si no sin «for fishing»); h1 y títulos es/pt sin
+  cambios. /en/spots/nz-kawakawa-bay con título y descripción propios
+  (`SPOT_NZ_PROPIO`), solo con lo que la página enseña (especies del área
+  MPI, profundidad, olas/viento/agua, LINZ, cercanos). Sin «boat ramp»: el
+  punto OSM del spot es un muelle y la página no habla de rampas. Prueba:
+  `test/mareas-nz-kawakawa.test.js`.
+- **Mareas de NZ para clics y altas (2026-12-14, medida `nz-mareas-clics`
+  hasta el 28/12; sustituye a `mareas-nz-kawakawa-ctr`, que no llegó a medir
+  nada).** Título inglés `tituloMareaNZ()`: «X tides: today, tomorrow & 7-day
+  high & low tide times» (si no cabe, versiones más cortas; nunca «for
+  fishing», nadie lo busca); h1 «X tide times today and tomorrow»; tabla
+  «next 7 days» (`mareasSemanaNZ` → `datosMareaNZ().semana` →
+  `conExtraMareasNZ(…, semana)`, en/es/pt); fecha de hoy en la frase de
+  debajo del h1; pregunta «Where do the X tide times come from?» (puerto de
+  LINZ y km) en la FAQPage; mareas cercanas con km y pueblos
+  (`cercanosMareaNZ`). Botones de /en/tides/nz-* y /en/spots/nz-* a
+  `/empieza?lang=en&utm_campaign=seo-nz-tides|seo-nz-spots`
+  (`hrefEmpiezaNZ`); `hrefConOrigen` de `_lib/visitas.js` añade fuente y
+  medio también a los enlaces a /empieza y en las páginas /en/ y /pt/ (antes
+  su alta llegaba sin origen). Prueba: `test/nz-mareas-clics.test.js`.
+- **lastmod del sitemap**: `sitemap.xml` sigue siendo estático (lo escribe
+  `scripts/seo/generar-sitemap.mjs`, `--check` en CI), pero el middleware lo
+  sirve con el lastmod de hoy (UTC) en las páginas que cambian cada día
+  (`RE_CONTENIDO_DIARIO` en `functions/_lib/seo/sitemap.js`: cada spot en
+  /spots, /mareas y /tides en los tres idiomas, mareas por región y /mareas),
+  sin ETag y con una hora de caché. Sin commits diarios. El resto conserva la
+  fecha de sus datos. `indexnow.mjs --esperar` compara el sitemap servido sin
+  esas fechas.
 
 ## IndexNow, imágenes OG, PWA y 404 (2026-10-08, pedido de Mikel)
 
@@ -3395,6 +6081,26 @@ corrección); captura con técnica Spinning → campo de señuelo apareció y
 se guardó bien; hora exacta (07:40 y 08:15) guardada y mostrada
 correctamente tanto en la salida como en la captura.
 
+**Especie de la captura por bloques (2026-12-04, Mikel: «Ayer que pesqué
+pintarrojas debe aparecer ya en Lemoiz»):** el desplegable tiene tres
+`<optgroup>`: «En este spot» (lo que el usuario ya pescó en ese spot o a
+menos de 2 km, de más a menos veces; después lo que la ficha pública del spot
+da como de temporada: `VA.especiesDeTemporada` con región, mes de la salida y
+modalidad, sin las que el fondo descarta con `VA.topeHabitat`), «Resto de
+especies» (especies.json + `especies_comunidad`, alfabético) y «Otra». Lógica
+pura en `assets/js/especies-captura.js` (test
+`test/diario-especies-spot.test.js`). Las de siempre conservan su nombre
+exacto (`ESPECIES_LEGADO`) y absorben su id de especies.json. «Txitxarro /
+verdel» se separó en «Jurel / chicharro» y «Caballa / verdel» (2026-12-04,
+Mikel); las capturas antiguas con ese texto se editan sin perderlo. Las
+especies de Nueva Zelanda no salen en salidas de España/Portugal ni al revés
+(Mikel, 2026-12-04: «sí»). Si la foto no reconoce la especie, el desplegable
+se queda sin elegir con un aviso, no salta a «Otra». Lo escrito bajo «Otra»
+que ya está en la lista (sin mayúsculas ni acentos) se guarda con el nombre
+de la lista y no se da de alta en la comunidad. Sin cobertura usa lo que haya
+en memoria (las capturas de la copia y, si el service worker lo tiene,
+especies.json).
+
 ## Sesión de pesca "en curso" (2026-09-13)
 
 Pedido explícito del usuario: poder abrir una entrada de salida al
@@ -3431,7 +6137,8 @@ pasa de 20 min).
   usa **una cada 10 min y siempre la última publicada** (decisión de Mikel
   2026-10-08, `submuestrear()`): ~19 tomas en 3 h; el refresco de cada
   minuto mete la nueva al momento.
-  Bucket S3 público de 24 h `s3.waw3-1.cloudferro.com/openradar-24h`, sin
+  Bucket S3 público de 24 h `s3.r1.cloud.eumetsat.int/openradar-24h` (desde
+  el 2026-12-14; antes cloudferro, ver «Vigía de frescura en rojo»), sin
   clave ni coste. **Licencia CC BY 4.0** ("EUMETNET ... has decided to
   distribute these products under the CC BY 4.0 license",
   github.com/EUMETNET/openradardata-documentation). Atribución en el mapa.
@@ -3675,8 +6382,8 @@ explicación.
 
 | Ruta | Fichero | Qué hace | Auth |
 |---|---|---|---|
-| `/prevision` | `prevision.js` | Oleaje/viento/marea/corriente (Open-Meteo + boyas Puertos del Estado) + caudal de ríos por spot | No requiere sesión |
-| `/meteo/forecast`, `/meteo/marine` | `meteo/[api].js` | GET: proxy de Open-Meteo para el navegador, con lista blanca de parámetros, coordenadas a 0,01° y caché en el edge; añade la key comercial si existe `OPEN_METEO_API_KEY`; con los interruptores `FUENTE_*` sirve MET Norway / Copernicus con la misma forma (ver secciones de Open-Meteo y de fuentes gratuitas arriba) | No requiere sesión |
+| `/prevision` | `prevision.js` | Oleaje/viento/marea/corriente (Copernicus Marine + MET Norway desde el 2026-12-05; Open-Meteo solo con key; + boyas Puertos del Estado) + caudal de ríos por spot | No requiere sesión |
+| `/meteo/forecast`, `/meteo/marine` | `meteo/[api].js` | GET: proxy de datos meteorológicos para el navegador (MET Norway y Copernicus por defecto desde el 2026-12-05, forma de Open-Meteo), con lista blanca de parámetros, coordenadas a 0,01° y caché en el edge; añade la key comercial si existe `OPEN_METEO_API_KEY`; con los interruptores `FUENTE_*` sirve MET Norway / Copernicus con la misma forma (ver secciones de Open-Meteo y de fuentes gratuitas arriba) | No requiere sesión |
 | `/luna` | `luna.js` | Fase y posición lunar por coordenadas (`?lat=&lon=`) | No requiere sesión |
 | `/rayos-imagen` | `rayos-imagen.js` | Proxy del mapa de rayos de AEMET | No requiere sesión |
 | `/webcam/<slug>` | `webcam/[slug].js` | Proxy de imagen de webcam (evita CORS/hotlinking) | No requiere sesión |
@@ -3687,6 +6394,8 @@ explicación.
 | `/crear-checkout-stripe` | `crear-checkout-stripe.js` | POST: crea una Stripe Checkout Session (suscripción mensual/anual, con prueba) para el usuario que llama | **Requiere** `Authorization: Bearer <token de sesión>` |
 | `/crear-portal-stripe` | `crear-portal-stripe.js` | POST: crea una sesión del Billing Portal de Stripe para gestionar/cancelar la suscripción propia | **Requiere** `Authorization: Bearer <token de sesión>` |
 | `/admin-invitaciones` | `admin-invitaciones.js` | GET/POST: lista, crea (cupón de Stripe + email), reenvía y anula invitaciones | **Admin**: token + `es_admin()` comprobados en el servidor antes de `service_role` |
+| `/borrar-cuenta` | `borrar-cuenta.js` | POST: borra la cuenta del token y todos sus datos (Stripe, grupos, fotos, auth), con la palabra tecleada | **Requiere** `Authorization: Bearer <token de sesión>` |
+| `/cuentas-inactivas` | `cuentas-inactivas.js` | POST semanal: avisos y borrado de cuentas inactivas (por defecto solo cuenta) | `X-Cron-Secret` |
 | `/canjear-invitacion` | `canjear-invitacion.js` | POST: canjea un código de invitación para el email de la sesión, una sola vez | **Requiere** `Authorization: Bearer <token de sesión>` |
 | `/stripe-webhook` | `stripe-webhook.js` | POST: recibe eventos de Stripe (checkout/suscripción/`invoice.payment_failed`) y actualiza `suscripciones`; idempotente por `event.id` (tabla `stripe_eventos`, 2026-10-07) | Sin sesión — verifica la firma `Stripe-Signature` con `STRIPE_WEBHOOK_SECRET` |
 
@@ -3751,13 +6460,11 @@ igual que antes.
 
 ## Fórmulas del índice de mar / índice de pesca (`index.html`)
 
-**`indiceMar(s)`** (línea ~986): `alturaNorm*40 + vientoNorm*35 +
-factorOposicion*25`, con `alturaNorm = altura/1.2m` y `vientoNorm =
-viento/30km/h` (ambos tope 1) y `factorOposicion` según el ángulo entre
-dirección de ola y de viento. **Los umbrales 1.2m/30km/h y los pesos
-40/35/25 no citan ninguna fuente** — son un criterio de diseño inicial,
-no una referencia oficial. Si se ajustan alguna vez, documentar aquí el
-porqué del cambio.
+**Índice de mar nuevo (2026-12-23, ver «Índice de mar 0-100» al final).**
+Hasta ese día `indiceMar(s)` era `alturaNorm*40 + vientoNorm*35 +
+factorOposicion*25` (alturaNorm = altura/1,2 m, vientoNorm = viento/30 km/h,
+más alto = más movido), con 4 copias; sin fuente y saturado en cuanto había
+algo de mar (Bakio con 7,5 m daba 76, casi lo mismo que un día corriente).
 
 **Corregido 2026-09-12 — vigencia máxima de 1h, por spot.** Antes,
 `indiceMar()` no distinguía "dato real de ahora" de "dato ausente": si el
@@ -4183,9 +6890,9 @@ cientifica`, del top 10 de evidencia que aprobó Mikel, ver más abajo):
 2. Mar algo movida (1-2,5 m) desde costa: suma a esos depredadores y
    sustituye al factor de oleaje (con las dos reglas de escala de arriba);
    por encima de 2,5 m sale el aviso de ola peligrosa (sin tope).
-3. Río crecido (caudal "alto" con umbral oficial) a ≤ 3 km de la
+3. Río crecido (caudal "alto", `assets/js/caudal-nivel.js`) a ≤ 3 km de la
    desembocadura: suma a la lubina y resta al resto (salvo la lisa). Río del
-   spot = `RIOS[].spotCosta` de `index.html` (`rioDeSpot`); spot sin río
+   spot = `spotCosta` de `assets/datos/rios.json` (`rioDeSpot`); spot sin río
    asociado o río sin caudal real (los vascos) = sin dato, no aplica.
 4. Levante en el Cantábrico (al menos media ventana de 6 h con viento del
    sector 33,75°-146,25° = NE..SE, y 8 km/h o más de media): resta.
@@ -4667,7 +7374,7 @@ DÍA, no un acumulado de 30 días.
   foto de la ÚLTIMA escucha en `flota_parados` (migración
   `20261023130000_flota_parados.sql`): pesqueros con velocidad mediana
   < 0,5 nudos, contados en el puerto a menos de 2 km
-  (`scripts/flota/puertos.json`, aproximados ~1 km, + las lonxas de
+  (`assets/datos/puertos.json`, aproximados ~1 km, + las lonxas de
   `scripts/lonjas/lonjas-galicia.json`) o por celda en el mar; solo ≥ 3
   barcos, sin desglose por eslora. Círculos rojos con la cifra en su panel
   (encima de los spots), casilla "🔴 Parados" encendida por defecto y
@@ -4784,7 +7491,7 @@ escalonadas para no competir por runners:
 |---|---|---|
 | `security-scan.yml` | `30 4 * * 1` (lunes) | ZAP baseline (pasivo) contra producción → Issue "ZAP Scan Baseline Report" |
 | `smoke-test.yml` | `0 5 * * *` | login real → `/prevision` → `/webcam/mundaka` → crea/borra una salida de pesca de prueba. `/sos-alerta` excluido a propósito (ver más abajo) |
-| `daily-report.yml` | `13 6 * * *` + `13 7 * * *` (ver abajo) | salud + conteo real de SOS (24h) + síntesis del día → única entrada nueva diaria en el Issue "Informe diario — Costaviva", más un email real aparte (Resend) |
+| `daily-report.yml` | `13 6 * * *` + `13 7 * * *` (ver abajo) | salud + conteo real de SOS (24h) + síntesis del día → única entrada nueva diaria en el Issue "Informe diario — Costaviva" (se edita el cuerpo: sin notificación) y el resumen de la ejecución. **Sin email desde el 2027-01-01** (Mikel: lo sustituye el cuadro de mando en tiempo real) |
 | `auth-test.yml` | `17 6 * * *` | RLS sin token + prueba cruzada A-lee-B (secrets ya puestos) |
 | `presion-historico.yml` | `7 * * * *` (cada hora) | POST a `/registrar-presion` (secret `PRESION_CRON_SECRET`) — guarda la presión real de cada spot en `presion_historico`, para la tendencia real de `/prevision` (Fase 4, ver más abajo). **Activada y verificada en real el 2026-09-12**: primer intento falló (42501, faltaba política de `insert` en la RLS de `presion_historico` — ni el propio endpoint podía escribir con la anon key sin sesión), corregido en `20260912230000_fix_insert_presion_historico.sql`; segundo intento escribió filas reales, confirmado leyendo la tabla. |
 
@@ -5356,6 +8063,19 @@ GitHub trata los `schedule:` como "cuando pueda": `camaras-salud.yml` y `notific
 - El `schedule:` de los dos workflows se queda como respaldo, con `concurrency` para que dos ejecuciones no se solapen.
 - Para añadir otra tarea: añadir su fichero a la lista de `lanzar_workflow_github()` y un `cron.schedule` nuevo, en una migración.
 - **Estado:** hasta el 2026-10-08 no funcionaba (sin clave en Vault: camaras-salud.yml corrió 50 veces por `schedule` y 6 a mano en 10 días, en vez de ~480). La clave ya está guardada (prueba 204 del 2026-10-08, 16:09 UTC); cada trabajo nuevo de pg_cron solo empieza a correr cuando se aplica su migración. `espuma-camaras.yml` se añade a la lista en `20261008210000_programador_espuma_camaras.sql`, y `robot-marketing-instagram.yml`/`robot-reel-instagram.yml` en `20261009130000_programador_marketing.sql` (calendario de redes; misma lista de seis que `20261009140000_programador_aprendizaje.sql`, que añade `aprendizaje-semanal.yml`). La clave ya está en Vault (prueba 204 del 2026-10-08, 16:09 UTC).
+- **Robots nocturnos de la matriz (2026-12-04)**: `series-spots.yml` a las
+  01:03 UTC y `matriz-momentos.yml` a las 03:03 UTC, en
+  `20261204230000_programador_series_matriz.sql` (**sin aplicar**, pendiente
+  del sí de Mikel; misma clave de Vault, ningún secreto nuevo). Horas elegidas
+  para no coincidir con los pesados de la noche: copia-bd 02:17,
+  lonjas-historico 02:41, retención (domingos) 03:17, vigía del esquema 03:41.
+  El `schedule:` de cada uno se queda de respaldo, pero con el paso
+  «¿Ya corrió hoy?» de `flota-ais.yml` (si hay un `workflow_dispatch` de hoy,
+  UTC, que no falló, no hace nada): las series gastan cuota de Open-Meteo y
+  no deben correr dos veces. Test: `test/programador-series-matriz.test.js`
+  (la lista cerrada es la anterior más estos dos, y todo lo que lanza pg_cron
+  está en ella). `probar` del 2026-12-04: era la única pendiente; crea la
+  función y los trabajos 27 y 28, y ROLLBACK.
 
 ## Cámaras caídas: fuera de la vista a las 24 h, e IPCamLive resuelto en vivo (2026-09-28)
 
@@ -5988,6 +8708,31 @@ calidad.
   degradación (aviso, no rojo). Si sale `sin_suscripcion`, la cuenta de
   `SMOKE_TEST_EMAIL` no tiene acceso y conviene darle acceso permanente.
 
+## Identificación por foto: breca y aprendizaje de correcciones (2026-12-13, Mikel: «No ha detectado la breca en ninguna de las dos fotos. Debe aprender»)
+
+- **Qué pasó**: la foto sí acertó la especie, pero con otro nombre: dijo
+  «Pandora» y «Pagel / Breca» (las dos son *Pagellus erythrinus*). El
+  desplegable no las encontró (`buscarEspecie` no partía «A / B» y la breca
+  solo tenía «Breca», «Bica», «Common pandora») y se quedó sin elegir. El
+  2026-12-06 otra breca salió como «Pargo» (error de verdad).
+- **Arreglo**: el modelo devuelve también `cientifico` y el diario busca
+  primero por él (`especieDeIdentificacion` de `especies-captura.js`);
+  `buscarEspecie` prueba cada parte de «A / B» y «A (B)»; `ALIAS_EXTRA` da a
+  la breca «pandora», «pagel», «pagell». El prompt pide el nombre oficial de
+  España (nunca «Pandora»/«Pagel») y lleva `RASGOS_ESPECIE` escritos a mano
+  para breca, besugo, aligote, pargo y sargo; el de la breca incluye «el
+  carmín de la branquia» (Mikel). ~350 tokens más por foto (≈0,00004 USD).
+- **Aprende sin IA programada**: `capturas.especie_estimada` (lo que dijo
+  la foto) frente a `especie` (lo que guardó el pescador) ya se guardaba. El
+  aprendizaje semanal (`confusionesEspecie`, sin IA) ahora lleva los dos
+  nombres a su especie de la lista (sinónimos no cuentan como error) y
+  publica las correcciones del dueño (administradores) desde 2 casos; las de
+  los demás siguen necesitando 5 casos de 3 personas (repo público). Van a
+  `talla-foto-calibracion.js` y la función las añade al prompt, con los
+  rasgos de `RASGOS_ESPECIE` de la especie correcta si están escritos.
+- **Conjunto dorado**: `test/identificacion-especie.test.js`. Añade un caso
+  por cada nombre real que la foto devuelva y el desplegable no reconozca.
+
 ## Token de Instagram: por qué murió en una hora y cómo regenerarlo (2026-09-25)
 
 **Diagnóstico real, no "caducó a los 60 días".** El secret
@@ -6227,6 +8972,46 @@ defecto) y nota interna. Lista con estado y acciones reenviar/anular.
 
 Para dar acceso completo para siempre a una cuenta concreta sin hacerla admin (primer caso: el primer acceso permanente (2026-10-01), pedido del usuario). Por email, así que vale aunque la persona aún no se haya dado de alta. `mi_estado_suscripcion()` devuelve `estado: 'permanente'` y `con_acceso: true`, y `fin_prueba_fuera_de_ciclo()` la excluye de recordatorio y desactivación. Para añadir o quitar a alguien: migración nueva con `insert`/`delete` en `public.accesos_permanentes` (email en minúsculas). Sin políticas RLS: solo la leen funciones security definer. Al añadir a alguien le llega solo, una vez, el email "¡Tienes enchufe!" (paso "acceso permanente" de `avisar-fin-prueba.js`, columna `avisado_en`).
 
+## Consejos durante la prueba (2026-12-02, Mikel: «haz todo»; APAGADO hasta que lo encienda)
+
+4 altas en 30 días, 1 checkout y 0 pagos. Dos emails más en la prueba de 14
+días, **solo a quien está en la prueba que empezó al darse de alta** (email
+confirmado, sin suscripción ni acceso por otra vía: `fin_prueba_fuera_de_ciclo`,
+sin pasar aún a gratis):
+
+| Día | Email |
+|---|---|
+| 3 (hasta el 9 si se retrasa) | «Tu prueba de Costaviva: tres cosas que ya puedes usar»: índice de pesca, cámaras y diario, y la fecha de fin |
+| 10 (hasta el 13) | «Tu prueba de Premium termina el X: qué pasa después»: te quedan N días, no se cobra nada (sin tarjeta, nada que cancelar), pasa solo al plan gratuito, qué sigue gratis, qué necesita Premium, los datos se quedan, y cómo se cancela una suscripción si la hace |
+
+- **LSSI (regla de Mikel: nada comercial)**: emails de servicio sobre su propia
+  prueba. Sin precios, descuentos, ofertas ni urgencia (el test lo comprueba
+  en los tres idiomas). Dicen por qué los recibe y llevan **baja en un clic**:
+  `/baja-consejos-prueba?t=<consejos_prueba_token>` (GET apaga y enseña una
+  página; POST para `List-Unsubscribe-Post`, RFC 8058) + `List-Unsubscribe`.
+  Quien se da de baja sigue recibiendo los avisos de siempre. es/en/pt por
+  `user_metadata.idioma`.
+- **El del día 10 hace de recordatorio**: `marcar_consejo_prueba` pone también
+  `fin_prueba_recordatorio_en` y `desactivar_previsto_en` (la fecha que dice
+  el email, misma regla que el del día 11), así que el del día 11 de
+  `avisar-fin-prueba.js` ya no sale. Sin él (baja o interruptor apagado),
+  todo sigue como antes. La bienvenida dice ahora «te avisaremos unos días
+  antes» (era «3 días»).
+- Se marca **después** de que Resend confirme (E8), nunca dos veces. Guarda de
+  volumen: más de 15 de golpe, no envía ninguno (rojo).
+- Reloj: `notificar-altas.yml` (pg_cron cada 30 min, trampa 15), después de
+  `/avisar-fin-prueba`: `/avisar-consejos-prueba` con `X-Cron-Secret`.
+- Código: `functions/_lib/consejos-prueba.js` (textos),
+  `functions/avisar-consejos-prueba.js`, `functions/baja-consejos-prueba.js`.
+  Migración **sin aplicar** `20261202201000_consejos_prueba.sql` (4 columnas
+  en `perfiles` y 3 funciones solo service_role; sin tablas ni policies). Sin
+  ella, el endpoint responde `migracion_pendiente`. `/privacidad` (es/en/pt)
+  lo cuenta.
+- **Encenderlo**: (1) sí de Mikel + `sql-aprobado` + aplicar la migración;
+  (2) `CONSEJOS_PRUEBA_ACTIVO=true` en Cloudflare Pages Production y redeploy
+  (trampa 1). Pruebas: `test/consejos-prueba.test.js` (la importa
+  `test/mar-bueno.test.js`).
+
 ## Fin de prueba: o se suscribe o su cuenta queda desactivada (2026-09-28)
 
 > **Sustituido el 2026-10-11**: la prueba dura 14 días y al acabar la cuenta
@@ -6430,6 +9215,10 @@ actividad. Las funciones `comunidad_capturas_por_zona` y
 `comunidad_capturas_por_condiciones` existen, pero solo para service_role, y
 la app no las usa.
 
+**Sustituida el 2026-12-23** por la «Comunidad» (muro global con revisión
+previa, PR #1052; `aprendizaje/decisiones.json` lo marca). Lo de abajo queda
+como historia del mapa anónimo por zonas.
+
 Decisión de Mikel: **esperar** a tener unas 100 capturas compartidas antes de
 enseñar en la app el mapa por zonas y «qué técnica funciona aquí». Con k = 5,
 hoy saldrían vacíos (11 capturas de 2 personas). No construirlo antes sin
@@ -6460,6 +9249,10 @@ Plan gratis de Pages Functions: **10 ms de CPU por petición**; si se pasa, Clou
 - `vigia-paginas.yml` (diario, sin IA, `scripts/vigia/paginas.mjs`) recorre todo el sitemap y `/prevision`: en rojo si una página falla dos veces o si la mayoría de spots están en error. Se identifica como robot (`UA_VIGIA`, 2026-11-26): ve lo que ven Google y Bing; sin «bot» la portada sin sesión daba 302 al login y el vigía salía en rojo cada día (24-26/11). `cpu-cloudflare.yml` del repo polizas-ai mide la CPU de las cuatro webs (token de Cloudflare con Account Analytics Read).
 - Lo que queda por encima de 10 ms en frío es `/prevision` (~100-150 ms) y las fichas de spot la primera vez: la solución de fondo es precalcular `/prevision` en un workflow y que la Function solo la sirva.
 
+- **Copia vieja mientras se rehace (2026-12-03)**: `conCache` guarda cada página `ttl` + `vidaVieja(ttl)` (45 min las de datos de hoy, 23 h las fijas) con `x-cv-generado`/`x-cv-ttl`; pasado `ttl` sirve la copia (`x-cv-cache: vieja`, max-age 60) y la rehace con `waitUntil`, una vez por isolate. `/prevision?region=nz` igual (30 min fresca + 45 min vieja, como los 75 min de la precalculada de España). Antes, la primera visita tras caducar esperaba a /prevision y /meteo (2-4 s). Test `test/cache-vieja.test.js`. Medida `cache-vieja`.
+
+- **Aviso de Cloudflare del 2026-12-12** («más de 100 veces en 24 h» por encima del límite de CPU del plan gratis; no se pasa a pago). Banco local (Node, `process.cpuUsage`, mismas URL que rastrean Bing y Google): `/prevision?region=nz` gastaba ~600 ms por cálculo (`coeficienteDia` de LINZ formateaba con `Intl` todas las pleamares de dos años en cada spot), `/spots/<slug>` y `/mareas/<slug>` 15-50 ms (reparsear los ~0,6 MB de `/prevision` en cada página y el índice hora a hora con todos los motivos de todas las especies). Ahora: NZ precalculada por el robot (`prevision/nz.json`) y, si falta, ~40 ms; `coeficienteDia` solo mira ±2 días; `eventosTabla`/`eventosDePuerto` y `reservasCercanas` memorizados por isolate; `pedirConLimite` memoriza `/prevision` 5 min (`MEMO_PREVISION_MS`, solo con `env.ASSETS`); `indiceSpotHoras` puntúa sin textos y solo escribe los motivos de la mejor especie de cada hora; `celdaCercana` lee primero solo su caja de `mar/celdas`. Mismo HTML byte a byte en las 125 URL del banco. Páginas de spot por la mañana: 20-50 ms → 10-14 ms. Lo que queda: la primera petición de cada isolate (JIT) y el índice de las fichas de spot a primera hora.
+
 ## Previsión precalculada (2026-11-22)
 
 `prevision-precalculada.yml` (sin IA; la lanza pg_cron a las :22 y :52 de cada hora,
@@ -6474,8 +9267,8 @@ añade `estacionesAemet` (la clave de AEMET está solo en Cloudflare). Si falta
 o tiene más de 75 min (`MAX_EDAD_PRECALCULADA_MIN`), la Function la calcula
 como antes. `generado_en` tiene que ser la PRIMERA clave del JSON: la edad se
 lee de los primeros caracteres. El robot usa las mismas fuentes que la web
-(`OPEN_METEO_API_KEY` y las variables `FUENTE_*` del repo, que deben coincidir
-con las de Cloudflare) y sale en rojo sin subir nada si más de la mitad de
+(desde el 2026-12-05 MET Norway y Copernicus; `OPEN_METEO_API_KEY` y las
+variables `FUENTE_*` del repo, que deben coincidir con las de Cloudflare) y sale en rojo sin subir nada si más de la mitad de
 los spots vienen con error. Pruebas: `test/prevision-precalculada.test.js`.
 
 ## Preguntas frecuentes en las páginas de región (2026-11-23, pedido de Mikel)
@@ -6487,6 +9280,30 @@ inventado: todo sale de los datos de la página (si la diferencia máxima es
 menor de 0,5 m dice «marea pequeña», p. ej. el Mediterráneo). Motivo: el pico
 de impresiones del 14/11 vino de las páginas de región. Prueba:
 `test/faq-region.test.js`. Nueva Zelanda igual (mismo día): mareas de LINZ por zona (`/prevision?region=nz`), sin «tabla» en la respuesta porque esas páginas solo tienen la lista.
+
+## Mareas de cada spot con contenido propio (2026-12-02, Mikel: «a la mayor velocidad»)
+
+`functions/_lib/seo/valor-marea.js` (puro; carga en `cargarValorMarea` y
+`valorMareaDe` de `seo/carga.js`) añade a /mareas/<spot>, /en/tides/<spot> y
+/pt/mareas/<spot> de España y Portugal, debajo del h1 y sin tocar título,
+descripción ni h1: párrafo con los datos de hoy (rango de la marea de hoy,
+coeficiente, dirección del mar y si el spot es abierto/abrigado, agua,
+cámara propia o la más cercana con enlace), «Mejor hora para pescar hoy»
+(el índice de pesca desde costa de la app en las horas que quedan, con
+`VA.indiceSpotHoras` = `indiceSpot` hora a hora en un solo paso, tramos de
+`mejoresVentanas` y la especie y motivos de la mejor hora), «Sol y luna»
+(`VA.solDelDia` y `lunaCalculada` de `luna.js`, sin red), curva SVG de hoy
+(coseno entre las pleamares y bajamares de `marea.hoyManana`; antes del primer
+extremo de hoy no se dibuja), «Especies de la zona» (de temporada y desde
+costa, con talla y norma de especies.json) y «Cerca de aquí» (km).
+**Regla de Mikel: nunca inventar y nunca esconder un bloque.** Dato que falla
+hoy → «Temporalmente no disponible»; ausencia estructural → alternativa real
+(sin especies de temporada: el mes en que vuelven y cuáles; sin talla con
+fuente: enlace al RD 347/2011 o a la DGRM; sin cámara: la más cercana).
+La serie horaria sale de las mismas consultas `/meteo/*` que /spots/<slug>
+(caché del edge), pedidas a la vez que /prevision. CPU: `partes()` de
+`regiones.js` memoriza `formatToParts` (era ~30 % del índice). Las páginas de
+Nueva Zelanda aún no lo llevan. Prueba: `test/valor-marea.test.js`.
 
 ## Títulos sin « | Costaviva» (2026-11-23, Mikel: «quítalo»)
 
@@ -6505,6 +9322,37 @@ por palabra. El principio («Pesca en X», «Mareas hoy en X») no se toca.
 En Aprende, `SUFIJO_TEMA` da títulos con sentido a normas, apnea, fondeo y
 material de submarina (antes «General rules in Spain: types, which to use
 and uses from shore and boat»).
+
+## Llamada propia de cada página, debajo del dato (2026-12-02, Mikel: «haz todo»)
+
+En 30 días, ~150 visitas de buscadores y redes y 2 clics en la llamada. La
+genérica («Prueba Costaviva 14 días gratis», «¿Cuándo pica hoy…?») no decía
+qué gana esa persona en esa página. `functions/_lib/seo/cta-gancho.js`:
+
+- **Mareas** de España y Portugal: «Mira la cámara en directo y el índice de
+  pesca de hoy en Bakio» (cámara solo si el spot tiene webcam en la app,
+  `WEBCAMS`), si no «Mira el índice de pesca de hoy y la mejor hora para salir
+  en X». En /mareas/<spot> (español, estilo propio) es un `<h2 class="gancho">`
+  encima del botón de siempre; en /pt/mareas es el bloque entero.
+- **Especies** (es/en/pt de España y Portugal): «Lubina: mira hora a hora
+  cuándo pica hoy en tu spot», en lugar de «¿Cuándo pica hoy…?».
+- Botón «Pruébalo gratis 14 días →» / «Try it free for 14 days →» /
+  «Experimente 14 dias grátis →». **Sin precio**: «Sin tarjeta. Al acabar
+  sigues gratis con las mareas y las condiciones básicas». Mismo destino
+  (`/login?alta=1`, el middleware añade la fuente) y misma medición
+  (`paso_cta` de `visita.js`).
+- **Medidas en curso** (`CONGELADAS` + `ganchoPermitido()`): no se cambia la
+  llamada de una página mientras otra medida mide su llamada.
+  `cta-arriba-y-embudo` y `nz-profundidad-camaras` (26/11) → fichas de spot
+  (es/pt/en, también NZ y regiones), /en/tides y mareas de NZ **hasta el
+  2026-12-10 incluido**. /en/tides de España y Portugal comparte función con
+  /pt/mareas y se enciende sola el 11/12 (medida `cta-gancho-en-tides`). Las
+  fichas de spot y las páginas de NZ (`paginas-en.js`, `paginas-nz.js`,
+  `paginas-pt.js`) **no llevan el gancho**: desde el 11/12 se puede añadir con
+  su PR y su medida. El test exige que cada `hasta` sea el día 14 de su
+  medida.
+- Medida `cta-gancho` en `medidas.json`. Prueba: `test/cta-gancho.test.js` (la
+  importa `test/seo-paginas.test.js`).
 
 ## Cloudflare Web Analytics en las páginas públicas (2026-11-23, Mikel: «ponla»)
 
@@ -6527,3 +9375,2527 @@ posición). **Cada cambio nuevo que toque páginas públicas se apunta en
 `medidas.json`** (fecha, título, PR y patrones de ruta) en la misma PR.
 La captación (`metricas_captacion`) también sale a diario desde ese día.
 Prueba: `test/efectividad.test.js`. Desde el mismo día (Mikel: «los temas en cuadros»), visitas, Google y efectividad salen como tablas Markdown (`tablaMd`) y el email las pinta como `<table>` (`functions/_lib/informe-html.js`); la captación lleva su tabla semana a semana.
+
+## Visitas sin robots (2026-12-02, Mikel: ~3.800 «directo» en 30 días frente a ~150 de buscadores y redes)
+
+Qué pasaba (análisis del código, sin datos personales):
+- Del 2 al 20 de noviembre el contador aún sumaba **cada GET** en el servidor
+  (`_middleware.js`): cualquier robot con user-agent de navegador, y los
+  nuestros sin «bot» en el nombre (`CostaVivaApp/0.1`, el `node` por defecto
+  de `fetch` en Node 22, que la lista no cogía), contaba como «directo». Son
+  19 de los 30 días: la mayor parte de los ~3.800. Desde el 21/11
+  (`CONTADOR_FIABLE_DESDE` del informe) solo cuenta la baliza de
+  `assets/js/visita.js`, que necesita un navegador que ejecute JavaScript.
+- Lo que aún se colaba desde el 21/11, y se cierra aquí:
+  1. **Previews**: la baliza contaba en cualquier `*.pages.dev`, y las previews
+     escriben en la base de datos de producción. Ahora solo
+     `costaviva.org`/`www.costaviva.org` (`HOSTS_CONTADOS`).
+  2. **Páginas precargadas**: Chrome «prerenderiza» páginas desde la barra de
+     direcciones (sin referer = «directo») y ejecuta su JavaScript aunque la
+     persona no llegue a abrirlas. `visita.js` espera a `prerenderingchange` y,
+     en pestañas abiertas en segundo plano, a que se vean; el servidor descarta
+     además `Sec-Purpose: prerender`.
+  3. **Usuarios de la app**: cada vez que alguien con cuenta abría /login (o
+     una página pública) contaba como visita «directo». Con la marca de
+     sesión `cv_sesion=1` (la de `portada-sesion.js`) ya no cuenta como
+     visita; sus pasos del embudo sí.
+  4. **Robots que ejecutan JavaScript sin decir «bot»**: `NO_PERSONA` amplía
+     la lista (GoogleOther, Google-InspectionTool, ChatGPT-User,
+     Perplexity-User, Claude-User, meta-externalagent, YandexRenderResolver,
+     ZAP, Lighthouse/PTST, monitores, librerías HTTP y todo lo que lleve
+     «costaviva») y `esPersona()` exige que el user-agent empiece por
+     `Mozilla/5.0 (` como todos los navegadores.
+- No se guarda el user-agent: se decide en memoria y se descarta. No se
+  reescriben los datos pasados. Los robots que imitan del todo a un navegador
+  (Chrome real, sin `webdriver`) siguen siendo indistinguibles sin guardar
+  nada de la persona: si «directo» vuelve a crecer sin que crezcan las altas,
+  mirar primero qué tipo de página (`pagina`) lo sube.
+- La tabla de visitas del informe diario ya no suma los pasos del embudo
+  (`paso_*`) en el total. Prueba: `test/visitas-sin-robots.test.js` (la
+  importa `test/captacion.test.js`).
+
+## Pruebas de RLS (2026-12-01, comun seguridad.md ampliación 3)
+
+`pruebas-rls.yml` (sin IA, gratis, los lunes y a mano; nunca en las PR
+contra producción) copia **solo el esquema** de producción (`pg_dump
+--schema-only`, sin datos; más la configuración de los buckets) a un
+`supabase/postgres` local de la misma versión, como `copia-bd.yml`, y allí
+crea tres usuarios de mentira (A, B, C) con una fila inventada en cada tabla.
+Con `set local role authenticated`/`anon` y los claims del JWT comprueba que
+A no ve, cambia, borra ni crea filas de B ni le pasa las suyas; que `anon`
+no ve ni toca nada de nadie ni lee tablas sin dueño que no estén declaradas
+públicas; que un usuario normal no escribe en las tablas sin dueño; storage
+(un objeto por usuario en cada bucket) y que ninguna vista enseñe filas con
+el id de otro. Rojo con un resumen en español: tabla, operación y quién
+puede hacer qué. Nunca escribe en producción.
+
+- Motor (igual en las cuatro apps): `.github/scripts/pruebas-rls/motor.sql`.
+  Lo propio de esta app, en `config.sql`: lo compartido a propósito **con su
+  motivo**, las tablas públicas, valores para sembrar y cómo se desactiva a
+  alguien. Si sale en rojo, o se arregla la policy (flujo de SQL de arriba)
+  o se declara en `config.sql` por qué es a propósito; nunca se quita una
+  comprobación sin motivo.
+- El job `autoprueba` (también en las PR que tocan esos ficheros, sin
+  secrets) carga `autoprueba/esquema.sql`, un esquema de juguete con fallos
+  plantados, y exige encontrar exactamente los de `autoprueba/esperado.txt`.
+  En local: un Postgres 16/17 y `PRUEBA=postgresql://postgres@localhost:5432/x
+  bash .github/scripts/pruebas-rls/ejecutar.sh autoprueba`.
+- Costaviva: cada uno lo suyo; grupos con `es_miembro_de()`. Sin usuarios
+  desactivados (no se prueba). Públicas a propósito: mareas, cámaras,
+  flota, GFW, oleaje, presión, turbidez, ríos y sinónimos; compartido:
+  `especies_comunidad` (lo ve cualquiera con sesión) y la propuesta de
+  sinónimos de anon. Validado el 2026-12-01 con el esquema real (leído del
+  catálogo): 0 fallos.
+
+## Escaneo de secretos en CI (2026-12-01, ampliación 2 de comun/estandares/seguridad.md)
+
+`.github/workflows/secretos.yml` pasa gitleaks (binario oficial a versión
+fija con sha256 comprobado; sin IA, sin licencia) en cada PR y en cada push a
+main, **solo sobre los commits nuevos**: una clave vieja ya rotada que siga
+en el historial no lo deja en rojo para siempre. Si encuentra algo, rojo,
+con regla, fichero, línea y commit en el resumen y nunca el valor
+(`--redact`). Lanzado a mano (`workflow_dispatch`) escanea todo el
+historial y solo informa, para auditorías. Repo público: sin límite de minutos.
+
+- Excepciones en `.github/gitleaks.toml` (en `.github/` para que Pages no
+  la sirva), cada una con su porqué: clave publicable de Supabase
+  `sb_publishable_…` y JWT con `role=anon` (una `service_role` sigue
+  saltando). Excepciones propias: el token de Cloudflare Web Analytics (`data-cf-beacon`), las lookup keys de Stripe y un UUID inventado de los tests. El historial completo da 0 hallazgos con estas excepciones (las JWT anon antiguas, ya desactivadas, son públicas por diseño).
+- **Un secreto de verdad se rota, no se añade a las excepciones.** Los
+  comentarios `gitleaks:allow` no valen (`--ignore-gitleaks-allow`).
+- En local: descarga la misma versión y
+  `gitleaks git . --config .github/gitleaks.toml --redact --log-opts="origin/main..HEAD"`.
+
+## Tiempo máximo en llamadas salientes (2026-12-02, W16 de comun/estandares/web-y-despliegue.md)
+
+Toda llamada HTTP saliente de las Functions y de los robots de `scripts/` va por `fetchConTiempo(url, opts, ms)` de
+`functions/_lib/fetch-con-tiempo.js` (`AbortSignal.timeout`, sin
+reintentos; al agotarse lanza `TimeoutError` como un fallo de red). Tiempos
+en `TIEMPO`: `usuario` 8 s (por defecto), `proveedor` 15 s (Stripe, Resend), `datos` 20 s (Open-Meteo, MET, AEMET, SAIH), `lote` 30 s (robots y Functions que llaman los workflows), `propia` 100 s (`/prevision`, `/webcam` de la propia web), `claude` 120 s, `descarga` 5 min. Nunca un `fetch(` a pelo ni
+`fetchImpl = fetch` por defecto: `test/fetch-con-tiempo.test.js` falla en
+CI. Si una llamada de verdad no debe tener tiempo, comentario
+`// sin-timeout: motivo` en la misma línea.
+
+## Visibilidad del agua en redes y turbidez al día (2026-12-02, Mikel: «es importante lo de la turbidez, destaquémoslo de vez en cuando»)
+
+Origen: un comentario en redes («la visibilidad bajo el agua es importante
+para mí»). Nunca se cita ni se nombra a quien lo escribió.
+
+- **Fallo arreglado**: `datosTurbidezPorSpot()` (`functions/prevision.js`)
+  pedía los 90 días de `turbidez_historico` de una vez y PostgREST corta en
+  1000 filas: con ~39 cámaras al día solo llegaban las más antiguas y la
+  turbidez de la app (globo del spot, índice de pesca, páginas públicas) se
+  quedó congelada en la lectura del **2026-10-12** aunque `turbidez.yml`
+  escribía a diario. Ahora va por páginas de 1000 (máx. 8) y la
+  clasificación es pura (`clasificarTurbidez`), con un campo nuevo
+  `percentil` (0-1: parte de los días del spot con el agua igual o más
+  turbia que hoy).
+- **Reel "¿Dónde está el agua más clara para bucear?"**
+  (`scripts/marketing/reel-visibilidad.mjs`, sin IA, plantilla
+  `reel-lista.html` y clip de peces como las demás series). Ocupa el hueco
+  del **sábado de España** (el de peces) solo cuando toca: cada 14 días de
+  mayo a octubre y cada 28 de noviembre a abril; antes (mín. 7/14 días) si
+  la mitad o más de al menos 8 cámaras dan "no turbia"; nunca con menos de 3
+  spots claros. Si no toca o falla, sale con código 10 y
+  `robot-reel-instagram.yml` monta el de peces. A mano: `tipo:
+  visibilidad`. Estado en `rotacion-reels-visibilidad.json` (fecha de la
+  última, truco usado, spots).
+- Contenido: hasta 4 spots "no turbia" con lectura de hoy o de ayer (una
+  cámara caída no cuenta), de más a menos clara respecto a su propio
+  histórico y separados 15 km ("Más clara que 70 de sus últimos 72 días"),
+  un truco para leer la visibilidad (rotan 4, `TRUCOS`) y dónde verlo en la
+  app (globo del spot, línea «💧 Agua»). Siempre avisa de que es el color
+  del agua que ve la cámara, relativo al propio spot, **no metros de
+  visibilidad** (no se miden). Solo España y en español: NZ no tiene
+  turbidez. Mismo flujo con veto de 12 h.
+- Test: `test/turbidez-visibilidad.test.js`.
+- **Línea «💧 Agua hoy» en las fichas públicas** (propuesta
+  `costaviva-visibilidad-visible`, aceptada por Mikel el 2026-12-02):
+  `functions/_lib/seo/agua-hoy.js` (puro, `test/agua-hoy.test.js`), dentro
+  del bloque «Condiciones de hoy» de `/spots/<slug>`, `/en/spots/<slug>` y
+  `/pt/spots/<slug>` de España y Portugal. Sale solo si `/prevision` trae
+  `turbidez[slug]` con lectura de hoy o de ayer (fecha local del spot); si
+  no, nada. Texto: «más clara de lo normal / normal para este spot / más
+  turbia de lo normal (más clara que 61 de sus 64 días anteriores)», la
+  fecha de la lectura y que es el color del agua que ve la cámara frente a
+  sus 90 días, no metros de visibilidad. Recuentos desde `percentil` y
+  `lecturas`; sin ellos, solo la etiqueta. Sin llamada nueva: la ficha ya
+  pedía `/prevision` (cacheado) en `datosPaginaSpot` (`carga.js`, campos
+  `turbidez` y `hoy`). No toca título, descripción ni h1 (medidas de SEO
+  en curso en las fichas). Medida `agua-hoy-spots` en `medidas.json`.
+
+## Vigía de frescura de los datos (2026-12-02, Mikel: «que chequee que todos los campos que tenemos estén operativos todos los días con datos actuales»)
+
+Origen: la turbidez de la app estuvo congelada en el 12/10 siete semanas
+(límite de 1000 filas de PostgREST en `/prevision`) mientras `turbidez.yml`
+escribía cada día; nadie lo vio. Sin IA ni API de pago.
+
+- **Un solo sitio con los campos y umbrales**: `scripts/vigia/frescura-campos.mjs`
+  (`CAMPOS`: id, de dónde se lee la fecha, `max_horas` = cadencia × ~2 +
+  margen, productor, ficheros y cómo diagnosticar). Campo nuevo en la app =
+  una entrada ahí. `CLAVES_PREVISION`/`CLAVES_SPOT`/`CLAVES_BLOQUE` dicen qué
+  campo vigila cada clave de `/prevision`: `test/vigia-frescura.test.js` falla
+  si `/prevision` devuelve una clave de primer nivel sin umbral, y el vigía
+  avisa en vivo de claves nuevas de spot o de bloque.
+- **No basta con que el robot escriba**: los campos `*_app` comparan lo que
+  enseña `/prevision` con su fuente (`comparar`): turbidez con
+  `turbidez_historico`, cámaras con `camara_estado`, monte con
+  `euskalmet_rios`; el viento exige `fuenteViento: metno` en la mayoría de
+  spots; la previsión, la cabecera `x-prevision: precalculada`.
+- Lecturas (`scripts/vigia/frescura.mjs`, lógica pura en
+  `frescura-logica.mjs`): GET de costaviva.org, HEAD del bucket público
+  (Last-Modified), `max` de UNA columna de fecha por tabla (con
+  `SUPABASE_SERVICE_ROLE_KEY`; sin ella, las no públicas salen «no
+  comprobable»; nunca filas ni datos personales) y la fecha del último commit
+  de los ficheros de `datos-robots/`.
+- **`vigia-frescura.yml`**: rojo solo si un campo está viejo; tabla en el
+  resumen de la ejecución; deja `datos-robots/frescura.json` (commit
+  `[skip ci]` en main: `{generado, resumen, claves_sin_umbral, campos:[{id,
+  nombre, fuente, edad_horas, max_horas, estado: ok|viejo|no_comprobable,
+  detalle, workflow_productor, ficheros_relevantes, diagnostico}]}`) para la
+  rutina del plan que repara la causa. Hora: pg_cron a las 05:17 UTC
+  (`20261202190000_programador_vigia_frescura.sql`, **pendiente del sí de
+  Mikel**, en su propia PR) y `schedule:` 04:23 UTC de respaldo; acaba antes
+  de las 09:00 de Madrid.
+- `daily-report.yml` ejecuta el mismo script (`--sin-rojo`) y añade
+  «Frescura de los datos» al Issue y al email: «Todo al día» o la lista de
+  campos viejos con su productor.
+- A mano: `node scripts/vigia/frescura.mjs` (solo lectura de producción).
+
+**Cómo diagnosticar cada campo** (el detalle está en `diagnostico` de cada
+entrada de `frescura-campos.mjs`):
+
+| Campo | Lo produce | Lo sirve / lee |
+|---|---|---|
+| prevision_precalculada | `prevision-precalculada.yml` (pg_cron :22/:52) → `scripts/prevision/precalcular.mjs` | `functions/prevision.js` (sin cabecera `x-prevision` = calculada en vivo) |
+| viento_met, met_instantanea | paso MET de `prevision-precalculada.yml` (`scripts/fuentes/instantanea-met.mjs`) | `functions/_lib/viento-metno.js` (más de 6 h → Open-Meteo) |
+| turbidez_app / turbidez_bd | `turbidez.yml` → `/registrar-turbidez` | `datosTurbidezPorSpot` en `prevision.js` |
+| camaras_app / camaras_bd | `camaras-salud.yml` (pg_cron) → `/registrar-estado-camaras` | `datosCamarasPorSpot` |
+| monte_rios_app / monte_rios_bd | `euskalmet-rios.yml` → `/actualizar-euskalmet-rios` | `datosMonteRios` |
+| oleaje_camaras | `espuma-camaras.yml` (pg_cron, de día) | `datosOleajeCamaras` |
+| presion_bd, coeficiente_marea | `presion-historico.yml` (solo `schedule:` horario) → `/registrar-presion` | tendencia de presión y coeficiente de `/prevision` |
+| boyas_app / boyas_storage | `boyas-copernicus.yml` (pg_cron cada 2 h) | `datosBoyasCopernicus` |
+| rayos, caudales, estaciones_aemet | en vivo (AEMET, SAIH, AEMET OpenData) | `metaRayos`, `datosCaudal*`, `estacionesAemetConRespaldo` |
+| flota_ais, gfw_esfuerzo, lonjas | `flota-ais.yml`, `esfuerzo-gfw.yml`, `lonjas-galicia.yml` | capas del mapa y precios |
+| mar_copernicus, capa_*, capas_nz, pasado_era5, comparativa_fuentes | `fuentes-gratuitas.yml` (partes mar, capas_nz, pasado, comparativa) | `functions/_lib/instantaneas.js` (36 h máx.), capas de `index.html`, diario |
+| radar_lluvia, cielo_metar, viento_campo, luna | en vivo | `functions/lluvia/tomas.js`, `cielo.js`, `viento-campo.js`, `luna.js` |
+| observaciones, mareas_nz | `observaciones.yml` (semanal), `linz-mareas.yml` (anual, a mano) | `/especies`, mareas de NZ |
+
+**Estado el 2026-12-02 (primera pasada, 22:00 UTC)**: 4 viejos — turbidez de
+la app (12/10, se arregla al desplegar #711), presión (13 h: el `schedule:`
+horario sale 1-2 veces al día; la migración del vigía la pasa a pg_cron),
+caudales (la web del SAIH del Júcar ya no trae el array de aforos) y radar de
+lluvia (el bucket `openradar-24h` no tiene composiciones OPERA de hoy).
+
+## Preguntas frecuentes por especie (2026-12-02, Mikel: «busca las preguntas típicas de cada especie»)
+
+`datos/especies-preguntas.json`: 5-6 preguntas candidatas por especie (las
+70 de `especies.json`, también las de NZ), en es/en/pt. La ficha enseña 3 y
+las rota para probar cuáles funcionan (la plantilla es cosa de la rama de
+las fichas, no de este fichero). Cada pregunta: `tipo` (cuando, como, donde,
+cebo_senuelo, hora, talla_legal, comer, diferencia, otro), `demanda`
+(alta/media/baja: fuerza de la evidencia de que la gente lo pregunta), `q` y
+`a` por idioma y `fuentes` (dónde aparece la pregunta: URL o consulta real de
+`datos-robots/seo/`; solo trazabilidad, no se enseña). Ordenadas de más a
+menos demanda.
+
+- **No se edita el JSON a mano.** Lo genera
+  `node scripts/especies-preguntas/generar.mjs` a partir de:
+  `manual-1/2/3.mjs` (escritas a mano tras buscar en la web; respuestas
+  propias, nunca copiadas) y preguntas derivadas de `especies.json`
+  (cuándo = `presencia`, talla mínima = remite a la tabla oficial de la
+  ficha, cebo = `cebos`). Si una especie tiene una manual del mismo tipo, la
+  derivada no se añade.
+- **Reglas de las respuestas:** nada de tallas, cupos, pesos ni récords
+  inventados (las de `talla_legal` no llevan ningún número y remiten a la
+  norma; en NZ, solo MPI); comestibilidad conservadora (ciguatera en
+  Canarias, espinas del cabracho/rascacio, salema, anisakis en crudo).
+- `test/especies-preguntas.test.js` (en `tests.yml`): JSON al día con el
+  generador, 5-6 por especie, ids de `especies.json`, textos completos en los
+  tres idiomas, sin repetir las `preguntas` que ya tiene `especies.json`,
+  ninguna cifra con unidad que no sea una talla de esa especie, fuentes
+  válidas (las de `datos-robots/seo/` deben existir en ese fichero) y avisos
+  de seguridad presentes.
+- Especie nueva en `especies.json`: añade sus preguntas a un `manual-*.mjs`
+  y regenera; el test falla hasta que tenga 5.
+
+## Series históricas por spot (2026-12-04, Mikel: «series continuas de todo el año, y de años anteriores»)
+
+Base de la matriz de momentos: cada momento de pesca apunta a una serie
+continua de su spot y el «antes / durante / después» se calcula desde ella
+con la ventana que haga falta. Sin IA, sin datos de usuarios.
+
+- **Qué:** por cada spot público de `SPOTS` (173; nunca spots de usuarios: el
+  bucket es público y una serie con nombre diría dónde pesca alguien), hora a
+  hora: ola, periodo y dirección, mar de fondo (altura, periodo medio y, desde
+  el 2026-12-04, periodo de pico y dirección), agua,
+  nivel del mar, corriente (velocidad y dirección), presión, lluvia, aire,
+  viento, dirección, rachas y nubes (Open-Meteo, CC BY 4.0; la ola sin
+  `factorOleaje`, que va en el fichero). Día a día: saturación de la cámara
+  (`turbidez_historico`, desde 2026-09) y de la capa 〰 Frentes de su día
+  (distancia al frente y al de clorofila, nivel de clorofila, corriente de la
+  capa; desde 2026-10-09). Sol, luna, coeficiente y pleamar/bajamar NO se
+  guardan: se calculan al leer. Caudales: una instantánea diaria de
+  `prevision/es.json` en `series/rios/<AAAA-MM>.json` (`dias[fecha][clave]`,
+  solo los ríos de `assets/datos/rios.json` y con `rios`: clave → río y spot),
+  solo desde que se guarda (no hay histórico de aforos).
+- **Dónde y por qué:** Supabase Storage, bucket público `fuentes-gratuitas`,
+  `series/<spot>/<AAAA-MM>.json` (el mes en gzip + base64 dentro de un JSON,
+  porque el bucket solo admite `application/json` y PNG; como el histórico de
+  frentes) e índice `series/indice.json` (cobertura por spot y mes). Hora a
+  hora en Postgres serían ~1,5 M filas por año: no cabe en el plan gratuito.
+  Tamaño medido con datos sintéticos: ~215 KB por spot y año → **~37 MB por
+  año** para los 173 spots, ~185 MB con 2022-2026. Código puro en
+  `scripts/series/series.mjs`; red en `scripts/series/actualizar.mjs`; test
+  `test/series-spots.test.js`.
+- **Desde cuándo:** 2022-01 (el histórico marino de Open-Meteo empieza ahí:
+  MFWAM 10/2021, mareas/corrientes SMOC y agua 01/2022). La atmósfera sale de
+  `historical-forecast` (los mismos modelos de la app) y, si falla, de
+  `archive` (ERA5).
+- **Workflow `series-spots.yml`** (pg_cron a las 01:03 UTC con
+  `20261204230000_programador_series_matriz.sql`, **pendiente del sí de
+  Mikel**; `schedule:` de las 03:37 UTC de respaldo, que no repite si pg_cron
+  ya la lanzó ese día, para no gastar dos veces la cuota; solo main,
+  `AUTOMATION_PAUSED`; si aun así se salta un día, el relleno y el «al día» de
+  3 días se ponen al día solos): 1) al día, últimos 3
+  días de todos los spots (todas las coordenadas de una zona en una petición)
+  + turbidez + frentes de ayer + caudales; ~350 unidades de cuota por noche
+  (~10.500 al mes, ~1 % del plan Standard); 2) relleno hacia atrás por tramos
+  de 3 meses, primero los spots con salidas en el diario (se cuentan con la
+  service_role solo para ordenar; no se escribe ni se imprime) y sus vecinos
+  a ≤ 30 km, del tramo más reciente al más antiguo, hasta
+  `max_unidades` (3000 por defecto, variable `SERIES_MAX_UNIDADES`). Todo el
+  relleno 2022-01 → 2026-11 son ~44.400 unidades (3.460 tramos): ~15 noches.
+  Cuota: unidades ≈ max(1, variables/10) × max(1, días/14) por ubicación
+  (`unidadesOpenMeteo`). A mano, modo `capas-historicas`: vuelca una vez la
+  turbidez y los frentes ya guardados.
+- **Dirección y periodo de pico del mar de fondo (2026-12-04, para las
+  flechas de la línea de tiempo):** `swell_wave_direction` y
+  `swell_wave_peak_period`. La dirección no cuesta nada (10 variables marinas
+  = 1 unidad, como 9); el pico pasa a 11 (×1,1 en la petición marina, +5 %
+  del tramo): «al día» 346 → ~363 unidades por noche (~+520 al mes) y el
+  relleno completo 44.360 → ~46.580 (menos de una noche más). Un mes sin
+  `fondo_dir` donde hay mar de fondo no cuenta como hecho (`cobertura`): si
+  se guardó alguno antes, el relleno lo vuelve a pedir solo (el día del
+  cambio no había ninguno).
+- **Sin `OPEN_METEO_API_KEY`** sale en rojo sin pedir nada (el plan gratuito
+  es no comercial).
+
+## Matriz de momentos (2026-12-04, Mikel: «un mapa de N variables, no reglas sacadas de un caso»)
+
+Una fila por **momento** de pesca en la tabla privada `matriz_momentos`
+(migración `20261204220000_matriz_momentos.sql`, **SIN APLICAR**): cada
+captura, cada picada, cada salida sin nada (un momento a mitad de la salida)
+y las observaciones de terceros de `CALIBRACION.jsonl` (`captura_observada`).
+Sin IA. No hay reglas: solo puntos con todas sus variables, para que el
+análisis (y la rutina, ver abajo) busque combinaciones por especie y fase.
+
+- **Qué lleva cada fila** (`datos` jsonb): qué pasó (especie, cantidad,
+  talla, peso, técnica); el objetivo de la salida; el momento (todas las
+  variables de la serie de su spot, marea con horas a pleamar/bajamar, sol,
+  luna, coeficiente, turbidez de la cámara con su etiqueta como /prevision,
+  frentes y clorofila del día); «antes» y «después» con **ventanas
+  configurables** (`aprendizaje/config.json` → `matriz`: 6 h, 24 h, 72 h, 5,
+  10 y 30 días antes; 6, 24 y 48 h después), tendencias, anomalía frente a la
+  media de ese mes en ese spot (todos los años guardados) y días desde el
+  último temporal (ola sobre el percentil `percentil_temporal` de ese spot y
+  mes, no un umbral fijo); el pronóstico que guardó la app al crear la salida
+  (`salidas_pesca` + `indice_factores.real`) contra la serie; el índice de
+  **cada** especie de temporada (motor `calcularVentana`, nivel y 5 factores);
+  y la fase (mes, agua y su anomalía, cambio del agua en 5 días, talla, peso,
+  horas de luz). No se inventan fases: se guardan los datos para verlas.
+- **De dónde:** cada momento apunta a la serie del spot público más cercano a
+  ≤ 15 km (`series/`, sección «Series históricas por spot»); si no hay, una
+  petición propia a Open-Meteo en el punto (tope `max_llamadas_open_meteo`;
+  nunca se guarda en Storage). **Caudal** (`momento.rio`, desde
+  `VERSION_MATRIZ` 2): el río del spot de la serie (o del más cercano a
+  ≤ 15 km) sale de `assets/datos/rios.json` y su caudal de la foto nocturna
+  de `series/rios/` del día (si falta, la de la noche siguiente; queda en
+  `fecha_lectura`): `caudal_m3s`, `nivel` (bajo/normal/alto frente al
+  normal histórico del mes, `assets/js/caudal-nivel.js`), `cambio_3d_m3s` y `distancia_desembocadura_km`
+  (`caudalDeSpot` de `scripts/series/series.mjs`). Ríos vascos (sin aforo
+  real) y días anteriores a la primera foto: `caudal_m3s: null` con
+  `sin_dato` y «caudal» en `faltan`; nunca se inventa. Spot sin río:
+  `rio: null` (no aplica). En el mapa del admin, ejes «Caudal», «Cambio del
+  caudal en 3 días» y «Distancia a la desembocadura»; en la exportación
+  anónima, solo `caudal_nivel` (el número diría qué río es).
+  `faltan` dice qué faltó en cada fila.
+- **Objetivo de la salida** («¿Qué buscabas?», Mikel: «el que va al chipirón
+  no pesca lubina»): columnas `salidas_pesca.especies_objetivo text[]` (ids
+  de especies.json y/o `lo_que_salga`), `tecnicas_objetivo text[]` y
+  `cebo_objetivo text` (la misma migración). En el formulario de la salida:
+  casillas con las especies del spot (las de «En este spot» del desplegable
+  de la captura), «Lo que salga», un desplegable con el resto, técnicas y
+  cebo o señuelo. **Regla si se deja en blanco** (`assets/js/objetivo-salida.js`,
+  tabla `assets/datos/objetivo-tecnica.json`, test `test/objetivo-salida.test.js`):
+  1) se deduce de la técnica (eging → calamar, sepia y pulpo; surfcasting o
+  fondo → las de fondo y orilla de temporada en el spot; spinning →
+  depredadores costeros…) y del cebo o señuelo (potera → calamar), con
+  `objetivo_origen: "deducido"`; 2) lo capturado cuenta como buscado en esa
+  salida; 3) sin técnica, ni cebo, ni nada: `"desconocido"`: capturas y
+  picadas cuentan como puntos positivos, pero un momento sin captura **no es
+  un intento fallido de ninguna especie** (`buscoEspecie` → "desconocido"; en
+  el mapa, otro gris; el análisis lo excluye de «con / sin captura»); 4)
+  guardar en blanco nunca se bloquea; al concluir la jornada, un recordatorio
+  suave en la confirmación («¿Qué buscabas hoy? (ayuda a que la app
+  aprenda)»). Hasta que se aplique la migración, el diario guarda la salida
+  sin esas columnas.
+- **Privacidad:** la tabla es solo backend (RLS sin policies, sin permisos
+  para anon ni authenticated; la lee el admin con `admin_matriz_momentos()`,
+  security definer con `es_admin()`). FK con cascade a la cuenta, la salida,
+  la captura y la picada; quien se opuso a las estadísticas no entra y sus
+  filas se borran en cada pasada. El robot no imprime nada de nadie.
+- **Workflow `matriz-momentos.yml`** (pg_cron a las 03:03 UTC, dos horas
+  después de las series, con la misma migración; `schedule:` de las 05:23 UTC
+  de respaldo que no repite; solo main, pausa): solo
+  momentos nuevos, de versión vieja (`VERSION_MATRIZ`) o incompletos de antes
+  de ayer (los recientes se completan cuando la serie cubre las 48 h de
+  «después»; a los 40 días se dan por cerrados). Sin la tabla, termina en
+  verde sin hacer nada. Tests: `test/matriz-momentos.test.js`.
+- La propuesta `costaviva-calamar-oleaje-fondo-largo` (un solo caso) quedó
+  `retirada` («sustituida por la matriz de momentos: un caso no basta»):
+  estado nuevo de Costaviva en `propuestas.mjs`, con `motivo_retirada` y
+  `fecha_retirada`.
+
+### Mapa, exportación anónima y rutina de la matriz (2026-12-04)
+
+- **El mapa es para nosotros y para el algoritmo, no para la gente**
+  (Mikel). Solo en `admin.html` («🧭 Matriz de momentos»; página privada con
+  `noindex`, `PAGINAS_PRIVADAS`): elige especie, eje X, eje Y, mes,
+  modalidad y «solo cuando se buscaba esa especie». Capturas en color,
+  picadas en naranja, «se buscaba y no salió» en gris, «lo que salga» en gris
+  claro y «sin captura, no se sabe qué se buscaba» en otro gris, aparte. Al
+  tocar un punto, su ficha con todas las variables; casilla de coordenadas
+  paralelas. SVG propio (`assets/js/matriz-mapa.js`, test
+  `test/matriz-mapa.test.js`). Los datos solo llegan por
+  `admin_matriz_momentos()` (es_admin() en el servidor); ningún endpoint de
+  `functions/` toca la matriz, ninguna página de usuarios ni pública la
+  enlaza, no está en el sitemap ni en los textos de marketing (el test lo
+  comprueba). Para los usuarios, lo único visible es «¿Qué buscabas?».
+  `admin.html` sigue en la lista blanca de rutas porque la página tiene que
+  servirse; su seguridad es la de Supabase, como el resto del admin.
+- **Exportación anónima** (`scripts/aprendizaje/matriz-exportar.mjs`, los
+  domingos en `matriz-momentos.yml`, a `aprendizaje/matriz-anonima.json` en
+  main): sin usuario, sin lugar (solo región), sin fecha ni hora (mes y
+  franja de 3 h), variables en rejillas gruesas, cantidad topada en 10, orden
+  por huella del contenido. Filas de otros usuarios solo con 5 personas o más
+  (`K_USUARIOS`); las del dueño y sus observaciones, sí
+  (`matriz.publicar_filas_del_dueno`, a false para no publicarlas);
+  agregados con 3 personas o más (`CONFIG_MOMENTOS`). `comprobarPublicable`
+  aborta si ve algo personal. Incluye el **análisis sin IA**: por especie y
+  estación, mediana de cada variable con captura, en el esfuerzo sin captura
+  buscándola (nunca los «desconocido») y en **todas las horas** de las series
+  de esos spots y meses (línea base). El RESUMEN.md semanal lo resume.
+- **Rutina del plan «Costaviva - Matriz semanal»**: prompt en
+  `rutinas/matriz-semanal.md` (lunes 09:17 Madrid, sin conectores). Lee la
+  exportación y escribe **hipótesis** (no reglas) en
+  `aprendizaje/hipotesis-matriz.json` con su evidencia; solo las que cumplen
+  `matriz.hipotesis` de `aprendizaje/config.json` (los mínimos del ajuste:
+  80 momentos, 15 con y 15 sin captura, 5 personas, z ≥ 3) pasan a
+  `propuestas.json` con `requiere_si`. Rama `robot/aprendizaje-matriz-*`
+  (la PR la abre `robot-diseno-pr.yml`). **Pendiente (Mikel): crearla en
+  claude.ai/code/routines.**
+
+### Línea de tiempo de la matriz (2026-12-04, Mikel: «que TODAS las variables, fases lunares, TODO, esté recogido ahí, y que se superpongan las capturas, por especialidad»)
+
+Vista principal de «🧭 Matriz de momentos» en `admin.html` (la dispersión
+queda como pestaña secundaria). Solo admin: el módulo
+`assets/js/linea-tiempo.js` solo lo importa `admin.html` y no sale en i18n
+(test `test/linea-tiempo.test.js`).
+
+- **Controles:** spot de los que tienen serie (`series/indice.json`; arriba
+  los que tienen momentos), «Capturas de» ese spot o toda su región, especie
+  (todas, una o varias), modalidad y periodo (semana, mes, 3 meses,
+  temporada, año) con flechas ← → y gesto de deslizar.
+- **Franjas apiladas, mismo eje de tiempo:** sol (noche y crepúsculo náutico
+  sombreados en todas), luna (% iluminada, fases, salida ↑ y puesta ↓ hasta
+  un mes), marea (nivel, pleamares ● y bajamares ○, coeficiente), presión y
+  barras de su cambio en 3 h, viento con rachas y flechas, oleaje con periodo
+  y flechas, mar de fondo (altura gruesa, periodo discontinuo, flechas y
+  sombra en los tramos de fondo largo, periodo de pico ≥ 11 s (`PERIODO_LARGO_S`, igualado con la app el 2026-12-04) o el medio si no
+  hay pico), agua y aire, lluvia y nubes, turbidez y clorofila como **bandas
+  de color por día** con la palabra dentro si cabe (clorofila baja / moderada
+  / alta de la capa 〰; turbidez no turbia / turbia / muy turbia como
+  /prevision: la lectura del día frente a los 90 días anteriores de la
+  cámara, mínimo 14 lecturas, `nivelesTurbidez`, igual que `turbidezDelDia`
+  de la matriz; admin.html baja los 3 meses anteriores solo si el spot tiene
+  turbidez), frentes (km) en franja propia, corriente con flechas, caudal del río (foto diaria de
+  `series/rios/`, solo ríos con aforo) y el índice de las especies elegidas
+  (con «Todas», el de las 3 con más capturas del periodo; motor
+  `calcularVentana`). Sin datos en el periodo → franja plegada «sin datos».
+  Cabeceras en castellano llano («Mar de fondo: olas que vienen de lejos
+  (altura, periodo y de dónde vienen)») con su leyenda, partidas en líneas
+  para el móvil (`lineasCabecera`).
+- **Encima:** línea vertical por captura (color = especie, forma = modalidad:
+  ● costa, ▲ barco, ◆ submarina), picadas en pequeño, intentos sin captura
+  como banda gris durante la salida (`datos.salida`, desde `VERSION_MATRIZ` 3;
+  antes, ±2 h), observaciones de `CALIBRACION.jsonl` con borde discontinuo.
+  Al tocar, la ficha de `matriz-mapa.js`.
+- **Rendimiento:** el navegador baja solo los meses del periodo (caché en
+  memoria) y los descomprime con `DecompressionStream("gzip")`; SVG propio,
+  ~1 punto por píxel (`reducir`). Un año sintético se pinta en < 1 s.
+- **Enlace filtrado:** `admin.html#linea?spot=…&especie=…&modalidad=…&periodo=…&fecha=…`
+  (`enlaceLinea` / `leerEnlace`).
+- **Prueba en Chromium móvil** con series y momentos INVENTADOS
+  (`test/serie-sintetica.mjs`, `test/navegador/linea-tiempo.test.mjs`); con
+  `CAPTURA_LINEA_TIEMPO=<png>` guarda una captura de pantalla.
+
+### Lo que va encontrando el robot (2026-12-04, Mikel: «que un robot/agente busque permanentemente una relación»)
+
+- **Cada noche, sin IA**, en `matriz-momentos.yml` justo después de
+  `matriz.mjs`: `scripts/aprendizaje/matriz-relaciones.mjs` busca
+  relaciones por especie, modalidad (o todas) y estación (o todo el año).
+  Compara las capturas con (a) los intentos sin captura buscando esa especie
+  (nunca los «desconocido» ni los que iban a otra especie; Fisher exacta) y
+  (b) todas las horas de esos spots en esos meses, todos los años guardados
+  (binomial exacta frente a la proporción de horas). Rasgos simples
+  (`RASGOS`: marea subiendo/bajando, repunte, día/crepúsculo/noche, fase de
+  la luna, coeficiente, presión bajando/estable/subiendo, tramos de ola y
+  viento, lluvia de 72 h, nubes, agua frente a lo normal, turbidez, caudal,
+  días tras un temporal; los cuatro últimos solo contra el esfuerzo) y pares
+  de rasgos de variables distintas con ≥ 3 capturas. Todas las pruebas de la
+  noche se corrigen juntas (Benjamini-Hochberg, `q_valor`). Mínimo 5
+  capturas por grupo. Fiabilidad alta: q < 0,01, ≥ 30 capturas, ≥ 5 personas
+  y ≥ 30 de referencia; media: q < 0,05, 15, 3 y 15; si no, baja. Se guardan
+  las 500 más fuertes (|diferencia| × −log10 q) y se rehace todo cada noche.
+- **Dónde:** tabla PRIVADA `matriz_relaciones` (migración
+  `20261205090000_matriz_relaciones.sql`, **SIN APLICAR**): RLS sin
+  policies, `revoke` a anon y authenticated; el admin la lee con
+  `admin_matriz_relaciones()` (security definer, `search_path` fijo,
+  `es_admin()`). No va al repo: una relación puede ser el caso de una sola
+  persona y su filtro lleva spot y fecha. Sin la tabla, el paso termina en
+  verde sin hacer nada.
+- **En admin**, «🤖 Lo que va encontrando el robot» (bajo la matriz): frase
+  en castellano llano («Calamar desde costa: 11 de 12 capturas con marea
+  subiendo (92 %), frente al 50 % de todas las horas de noviembre en ese
+  spot»), n, personas, fiabilidad, qué falta y enlace a la línea de tiempo
+  filtrada (`#linea?...`).
+- **A la rutina semanal** solo llega `relaciones_sin_ia` en
+  `aprendizaje/matriz-anonima.json` (los domingos, `matriz-exportar.mjs`):
+  solo las de 3 personas o más (o solo del dueño) y, contra el esfuerzo,
+  con 3 personas o más también en la referencia; sin spot, fecha, frase ni
+  enlace. Las propuestas siguen exigiendo los mínimos de `matriz.hipotesis`.
+- Test: `test/matriz-relaciones.test.js` (en `tests.yml`).
+
+## Lista de ríos en `assets/datos/rios.json` (2026-12-04)
+
+La lista `RIOS` que vivía dentro de `index.html` es ahora
+`assets/datos/rios.json` (`{ nota, rios: [{ rio, spotCosta?, puntos: [{ tramo,
+lat, lon, caudal: null, slugCaudal? }] }] }`), con la misma información. La
+leen:
+
+- `index.html`: `riosCargados` (fetch al cargar). Hasta que llega, `RIOS` está
+  vacío; el caudal que llegue antes de `/prevision` se guarda en
+  `caudalesRecibidos` y se aplica al cargar, y la capa se repinta. El índice
+  (`cargarEspeciesDatos`) espera a la lista junto con `especies.json`, así
+  `rioDeSpot` y `caudalRioSpot` no ven una lista vacía.
+- `scripts/series/actualizar.mjs` (`leerRios`, `fotoCaudales`): la foto diaria
+  de `series/rios/` solo guarda ríos de la lista y avisa de claves nuevas.
+- `scripts/aprendizaje/matriz.mjs` (`riosPorSpot` + `caudalDeSpot`): caudal
+  de cada momento (sección «Matriz de momentos»).
+- Copias a mano: `RIOS_SPOT` en `functions/_lib/seo/datos.js` (el test
+  comprueba que no se desvía) y `RIO_SPOT` de
+  `scripts/marketing/reel-peces.mjs` (subconjunto a propósito, los ríos del reel).
+
+Río nuevo: se añade al JSON (con `spotCosta` si tiene spot y `slugCaudal` si
+tiene aforo real) y a `RIOS_SPOT`. Test: `test/rios-datos.test.js` (en
+`tests.yml`); el diario no usa la lista.
+
+## Planificador de pesca (2026-12-04, Mikel: «el lunes voy a Getaria y el martes vuelvo, ¿dónde tendría que intentar pescar? ¿qué?»)
+
+Fase 1, **sin IA ni API de pago**. Reúne lo que la app ya calcula; la nota
+es SIEMPRE la del motor (`VA.calcularVentana`, la de la ficha del spot):
+el planificador no puntúa nada por su cuenta.
+
+- **Lógica pura** `assets/js/planificador.js`: puntos del radio (spots de
+  `/prevision`; en embarcación, también veriles de 20/50/100 m de
+  `isobatas.json` y celdas de `flota_zonas_dia` con 3 barcos o más), cada
+  especie de temporada de la modalidad (`VA.especiesDeTemporada`, sin las
+  que descarta `VA.topeHabitat`) y cada hora. **Ventana** = horas seguidas
+  del mismo día en «bueno» (≥ 60) y a no más de `margen_dia` (8) puntos de
+  la mejor hora de ese día (como `VA.mejoresVentanas`; sin esto, con mar
+  en calma, todo el día salía «bueno»). De cada una: nota y nivel, porqué
+  (motivos de `VA.paraUsuario` + condiciones llanas: marea, luna, agua, ola,
+  viento), avisos (`seguridadHora`: ola sobre `max_seguro_m`, mar corta
+  ≥ 1,5 m con < 7 s, mar de fondo ≥ 3 m, viento, rachas > 30/40 km/h; en
+  barco los niveles kayak/embarcación pequeña de `especies.json`), zonas sin
+  pesca a ≤ 2 km (dentro de una reserva: no se recomienda), técnica/cebo
+  (`VA.cebosParaRegion` + `consejoProfundidad`), freza y **confianza**:
+  capturas reales parecidas (ola ± 0,6 m, agua ± 1,5 °C, ± 1 mes) en la
+  matriz de momentos — privada en el admin (`admin_matriz_momentos()`, por
+  spot) o anónima en el CLI (`aprendizaje/matriz-anonima.json`, por
+  región) —, si no «solo modelo». Con usuario (`perfilUsuario`: sus
+  salidas, `especies_objetivo` y capturas) cambia el ORDEN, nunca la nota.
+  Agrupado por día y franja («Lunes 7 al atardecer»). Umbrales propios en
+  `CONFIG_PLAN` (criterio de diseño, sin norma oficial).
+- **Serie** (`serieHoraria`): `/meteo/marine` + `/meteo/forecast` como
+  `datosHorariosSpot` de index.html; en barco, la ola de MAR ABIERTO (con el
+  factor de Gipuzkoa), no la de la orilla. Copias literales de
+  `factorOleaje`, `coeficienteDesdeParametros` y `coefOrillaDesdeTabla`
+  (el test las compara con las de `functions/`).
+- **Ruta en barco** (Mikel sale de Armintza a Getaria el lunes y vuelve el
+  martes): `puntosDePaso` (puertos de `assets/datos/puertos.json` —movido
+  desde `scripts/flota/` para que el navegador lo lea— y spots a ≤ 12 km
+  de la línea, desplazados 1,5 mn hacia el veril de 50 m; tramos de 5 mn
+  como mucho; rumbo aproximado, no es cartografía náutica), `pasada` (hora
+  de paso a la velocidad de tránsito, por defecto 11 nudos, con el rango a
+  10-12; ola, periodo, mar de fondo, viento y rachas respecto al rumbo: de
+  proa / popa / través; a ≥ 9 nudos con mar de proa ≥ 1 m, aviso de bajar a
+  6-8; puertos de refugio), `mejorSalida` (sin hora: la de menos riesgo y
+  con luz), `paradasEnRuta` (en orden; solo si la ventana buena empieza
+  durante la parada, nota ≥ 75, a 3 mn de la anterior y llegando antes del
+  anochecer; cada parada suma su tiempo, 1-1,5 h según la técnica o
+  `--parada`, y las horas siguientes se recalculan), plan en destino hasta
+  la vuelta, **plan B** (abrigos del mar dominante del día),
+  `loQueSeComenta` (especies que «se comentan», sin comprobar: dónde, con
+  qué técnica, mejor ventana y la normativa de `especies.json` sin inventar;
+  `normativaEspecie`), `flotaEnRuta` (AIS sin identificar barcos) y el aviso
+  de que en Euskadi no hay lonja diaria pública. Siempre: «NO sustituye a la
+  previsión oficial de navegación (AEMET, aviso costero de Euskalmet,
+  Salvamento Marítimo)».
+- **Puntos de pesca del camino** (`assets/js/planificador-candidatos.js`):
+  cantiles (veril de 50 m a ≤ 1 km del de 20 m), calas y puntas por la
+  forma de la costa (16 rayos contra `assets/datos/tierra/es.geojson`, OSM
+  simplificado a 0,003°: no ve calas pequeñas), bocas de ría (`rios.json`),
+  fondo de `tipo-fondo.json` solo junto a un spot, frentes del día
+  (`capas/frentes.json`). Nombres solo de datos (spots, puertos, ríos); si
+  no, «cala sin nombre a 1,2 mn al E de Lekeitio». Coordenadas a 0,01°.
+  Dentro de una reserva: excluido y avisado. Zonas pendientes sin
+  coordenadas (`ZONAS_SIN_CARTOGRAFIAR`: Gaztelugatxe) solo avisan.
+- **Orquestación compartida** `assets/js/planificador-datos.js` (red
+  inyectada): la usan el CLI y la vista, sin copias.
+- **CLI** `scripts/planificador/planificar.mjs` (sin secretos: `/prevision`
+  y `/meteo/*` públicos de costaviva.org + `assets/datos/`): `--spot getaria
+  --desde … --hasta … [--radio 25] [--modalidad costa,embarcacion]
+  [--especie calamar]` o `--ruta armintza,getaria --ida 2026-12-07[THH:MM]
+  [--vuelta …] [--velocidad 11] [--parada 1.5] [--paradas 4] [--comentadas
+  jurel,besugo] [--geojson ruta.geojson]`; `--json`. `--usuario <uuid>`
+  necesita `SUPABASE_SERVICE_ROLE_KEY` y no imprime nada de esa persona.
+  Una ruta Armintza-Getaria ida y vuelta son ~58 consultas a `/meteo`
+  (cuota de Open-Meteo de la app; caché en el edge por coordenada).
+- **Admin** «🧭 Planificador» (`assets/js/planificador-vista.js`, solo lo
+  importa `admin.html`, que solo se enseña con `es_admin()`): modo Ruta /
+  Lugar, tarjetas, y en la ruta un **mapa Leaflet** (el de index.html, ya en
+  la CSP; sin teselas: costa OSM del repo) con tramos por seguridad (verde,
+  ámbar, rojo; vuelta discontinua), paradas numeradas con su ficha,
+  candidatos tenues, plan B, zonas sin pesca en rojo suave y refugios ⚓.
+  «Abrir JSON del CLI» pinta un resultado sin recalcular. Sin `on*=`.
+  Abrirlo a usuarios de pago: más adelante, no ahora.
+- El proxy `/meteo/` admite desde ahora `wind_gusts_10m` y
+  `swell_wave_direction` (rachas y dirección del mar de fondo). Hasta que
+  se despliegue, el planificador pide sin ellas y dice «rachas sin dato».
+- Tests: `test/planificador.test.js` (tests.yml) y
+  `test/navegador/planificador.test.mjs` (móvil, datos inventados; con
+  `CAPTURA_PLANIFICADOR`, `PLAN_JSON` y `PREVISION_JSON` guarda capturas de
+  un resultado real).
+
+### Verificador de aciertos del índice (2026-12-04, fase 2 del planificador)
+
+Sin IA. `predicciones-indice.yml` (pg_cron a las 17:41 UTC con
+`20261205100000_predicciones_guardadas.sql`, **SIN APLICAR**; `schedule:`
+de las 19:07 UTC de respaldo que no repite; solo main, pausa) lanza
+`scripts/aprendizaje/predicciones.mjs`:
+
+- **guardar**: en los spots con actividad (los públicos con alguna salida
+  del último año u observación de `CALIBRACION.jsonl` a ≤ 15 km; 40 como
+  mucho) y para MAÑANA, por modalidad (costa y barco) y especie de
+  temporada, la nota de cada hora del motor y las ventanas buenas (≥ 60 y a
+  ≤ 8 de la mejor hora del día, como el planificador). Solo lo que tiene
+  ventana (lo que la app «afirma»). Previsión: `/prevision` y `/meteo/*`
+  públicos. Retención: 400 días.
+- **verificar** (últimos 10 días): momentos de `momentosDeDiario` y
+  `momentosObservados` (matriz.mjs; fuera cuentas de prueba y quien se
+  opuso) al spot público más cercano a ≤ 15 km. **Acierto**: captura (u
+  observación) dentro de una ventana buena. **Fallo**: captura fuera de la
+  ventana, captura de una especie sin ventana ese día (se apunta una fila
+  sin ventanas, `version: "sin_ventana"`) o salida que buscaba esa especie
+  (declarado o deducido; nunca «desconocido») durante una ventana buena sin
+  sacarla. **Sin dato**: nadie fue. Capturas sin hora no cuentan.
+- Tabla PRIVADA `predicciones_guardadas` (RLS sin policies, `revoke`, sin
+  nada que identifique a nadie: solo horas, tipo y cantidad); el admin la
+  lee con `admin_aciertos_indice()` (security definer, `es_admin()`).
+  Sin la tabla, el robot termina en verde sin hacer nada. La migración
+  redefine `lanzar_workflow_github()` con la lista de
+  `20261204230000_programador_series_matriz.sql` más
+  `predicciones-indice.yml`: **si aquella se aplica después de esta, hay
+  que volver a añadirlo** (comprobar con `pg_get_functiondef`).
+- **Admin «🎯 Aciertos del índice»**: % por especie y modalidad (90 días) y
+  aciertos recientes. Es material para preparar A MANO un reel «Acertamos»
+  (`scripts/marketing/aciertos/`, con permiso de quien pescó): nada se
+  publica solo.
+- Tests: `test/predicciones.test.js` (en `tests.yml`).
+
+## Punto de cada captura y picada en barco (2026-12-06)
+
+Mikel: «cuando es embarcación, el spot de salida es uno pero el de capturas irá
+variando». En barco el spot de la salida es el **puerto de salida**; cada
+captura y picada guarda su propio `lat/lon` (`capturas`, `picadas_pesca`;
+migración `20261206150000_punto_captura_picada.sql`, aplicada el 2026-12-06).
+
+- Captura: «¿Dónde?» con puerto, las marcas de la salida o **«📍 Estoy aquí»**
+  (GPS al pulsar). Con la jornada en curso y sin elegir nada, el GPS lo pone
+  solo (y deja la marca con el nombre del pez, como antes). Si luego se
+  cambia el pez, la marca cambia de nombre con él (y, si la captura no tenía
+  punto, toma el de la marca).
+- Picada «+1» en directo: GPS sin hacer esperar; la pastilla enseña 📍.
+- La marea, las condiciones del momento y la matriz (`matriz.mjs`) se calculan
+  en ese punto. Sin punto, en el puerto. Lógica pura en
+  `assets/js/punto-captura.js`; test `test/punto-captura.test.js`.
+- Privado: `obtener_capturas_grupo()` quita `lat/lon` (los grupos no ven el
+  punto). La comunidad sigue con la salida difuminada a 5 km.
+
+## Avisos del agua: ola de calor marina y agua dulce de los ríos (2026-12-08, pedido de Mikel)
+
+Idea sacada de un servicio irlandés de acuicultura (olas de calor marinas y
+agua menos salada tras las crecidas). Sin IA, sin API de pago y **sin
+Open-Meteo**. Lógica pura en `assets/js/avisos-agua.js` (tests
+`test/avisos-agua.test.js`, `test/agua-diaria.test.js` y
+`test/climatologia_agua_test.py`, en `tests.yml`).
+
+- **Dónde:** tarjeta «AVISOS DEL AGUA» del panel del spot de `index.html`
+  (debajo de la temperatura del agua), oculta si no hay nada que avisar. No
+  sale en las páginas públicas (sin cambios de SEO ni medida nueva).
+- **Ola de calor marina / agua más fría de lo normal** (Hobday et al. 2016;
+  la fría, Schlegel 2017). **Encendido el 2026-12-09** (Mikel: «¿no puedes
+  encenderlo?») **solo con Copernicus Marine** (uso comercial permitido con
+  «Generated using E.U. Copernicus Marine Service Information» + DOI; la
+  tarjeta lo cita en `panelAvisoTempFuente` con los DOIs enlazados). Antes
+  comparaba con las series por spot, que son de Open-Meteo, y por eso estaba
+  apagado; **las series ya no se usan para nada aquí**.
+  - **Lo normal** = `fuentes-gratuitas/climatologia-agua/<spot>.json` (~7 kB
+    por spot): media, p10 y p90 de cada día del año (calendario de 366
+    días; índice 59 = 29-F, en años no bisiestos cae en el 1 de marzo) en la
+    celda del spot, con los 10 años **2016-2025** del reanálisis, ventana de
+    11 días y suavizado circular de 31 (Hobday). Sin 7 de los 10 años con
+    ≥ 8 de los 11 días, ese día es null. Datasets (comprobados con
+    `copernicusmarine describe` el 2026-12-09): España y Portugal
+    `cmems_mod_ibi_phy-temp_my_0.027deg_P1D-m` (IBI_MULTIYEAR_PHY_005_002,
+    DOI 10.48670/moi-00029, 1993-01-01..2026-09-08, 1/36°); NZ
+    `cmems_mod_glo_phy_my_0.083deg_P1D-m` (GLOBAL_MULTIYEAR_PHY_001_030,
+    DOI 10.48670/moi-00021, 1993-01-01..2026-10-27, 1/12°); `thetao` del
+    primer nivel (0,494 m).
+  - **Robot**: `scripts/fuentes/climatologia-agua.py` (como
+    `descargar-ibi.py`: toolbox `copernicusmarine==2.5.0`, mismos secrets,
+    arco-time-series, solo los bloques 16x16 con algún spot, celda de mar
+    más cercana a ≤ 0,25° con un día de arco-geo-series), workflow
+    **`climatologia-agua.yml`, solo a mano** (región es/nz/todas, años,
+    `max_spots`, `rehacer`). Reanudable: salta lo que ya está en Storage con
+    el mismo periodo, y lo escrito se sube aunque el job se corte.
+    `--prueba` = datos sintéticos sin red. Medido sobre el Zarr público con
+    3 spots: ~3 s por bloque en IBI (los 105 spots de España y Portugal son
+    ~74 bloques: unos minutos) y ~20 s por bloque en GLOBAL. **Hay que
+    lanzarlo una vez** tras el merge (desde main, región «todas») y luego
+    cada enero subiendo los años de referencia.
+  - **El agua de cada día** = `fuentes-gratuitas/agua-diaria/<es|nz>/<AAAA-MM>.json`
+    (~20 kB por mes, todos los spots: `spots.<slug>[día-1]`, °C): media de
+    cada día UTC ya pasado (≥ 20 h) de la columna `sst` que acaba de bajar
+    `descargar-ibi.py` (IBI_ANALYSISFORECAST_PHY_005_001 en el job `mar`,
+    GLOBAL_ANALYSISFORECAST_PHY_001_024 en `capas_nz`; trae 10 días atrás),
+    con `scripts/fuentes/agua-diaria.mjs`. Se fusiona con el mes guardado
+    (lo nuevo pisa, un null no borra; si Storage falla al leer, el paso sale
+    en rojo en vez de pisar la historia) y se queda para siempre (la matriz
+    lo usa para fechas pasadas). Solo acepta instantáneas `copernicus-*`.
+  - **Regla**: aviso solo con ≥ 5 días seguidos por encima del p90 de su
+    fecha (o por debajo del p10); tamaño = agua del día − media de esa fecha
+    (°C, °F en imperial con `I18n.difTemp`). La racha se cuenta hacia atrás
+    hasta 30 días o hasta el primer día sin dato: entonces sale «N+». Sin
+    climatología, sin dato en los 3 últimos días o con un fichero que no sea
+    de Copernicus (`fuenteAguaComercial`): nada, no se adivina. El panel
+    pide primero la climatología; sin ella no pide más. La nota dice el día
+    y el periodo («Copernicus Marine, 2016–2025») y que 10 años de
+    referencia (la oficial usa 30) lo hacen orientativo.
+  - **Al empezar**: el primer día tras el merge solo hay los 10 días que
+    trae la instantánea, así que una racha larga sale como «10+» al
+    principio. Las fechas anteriores a esos 10 días no tienen dato diario
+    (la matriz las deja null). Climatología (reanálisis) y dato del día
+    (análisis) son modelos distintos de Copernicus en la misma rejilla:
+    puede haber un sesgo pequeño entre ellos.
+- **Agua dulce de los ríos:** el río del spot (`assets/datos/rios.json`,
+  `spotCosta`) con caudal real crecido frente a su normal histórico del mes
+  (Anuario de Aforos del CEDEX) o por encima de su nivel oficial de aviso
+  (`assets/js/caudal-nivel.js`; en NZ, sin normal: nada). Ríos sin aforo real (los vascos) o sin umbral (Segura,
+  Lagares): nada.
+- **Matriz de momentos** (`VERSION_MATRIZ` 4): `momento.ola_calor_marina`
+  (calor / frio / normal / null), `momento.anomalia_temp_agua` (°C),
+  `momento.dias_extremo_agua` y `momento.rio_crecido` (true / false / null).
+  Desde el 2026-12-09 los tres de temperatura salen de la misma
+  climatología y `agua-diaria/` (spot público a ≤ 15 km del momento), sin
+  cambio de versión: antes eran siempre null y no hay dato diario de
+  Copernicus anterior al primer día del robot. En la exportación anónima,
+  `anomalia_temp_agua` (rejilla 0,5) y la categoría `ola_calor_marina`.
+## Puerto de salida en barco: puertos de OSM y los más cercanos (2026-12-13)
+
+Mikel: «En el diario, cuando le doy a puerto de salida no me aparece el menú
+de puertos. Debiera sugerir los más cercanos al GPS del momento.» Causa: en
+barco el desplegable solo ofrecía spots de tipo `embarcacion` (los ~90 fijos
+son todos de costa), así que salía «Mi ubicación» y nada más.
+
+- Datos: `assets/datos/puertos-salida.json` (~70 KB; `[id, nombre, lat, lon,
+  pais]`), OpenStreetMap por Overpass (marinas, `harbour`, `landuse=harbour`,
+  `seamark:type=harbour`; rampas `leisure=slipway` solo en NZ), **ODbL** (lo
+  dice el JSON y la nota bajo el desplegable). Lo genera A MANO
+  `scripts/puertos/generar-puertos-salida.mjs` (cajas de ES con islas, PT con
+  Azores y Madeira, NZ; sin Francia ni Gibraltar; fuera lo que esté tierra
+  adentro a > 3 km de la orilla, astilleros, ferris, etc.; nombres genéricos
+  con el pueblo de `pueblos-costa.json`). La réplica de Overpass que
+  respondía: `maps.mail.ru` (`--cache DIR` para reintentar por cajas). Los
+  `puertos.json` de la flota y las lonxas son otra cosa (AIS), no se tocan.
+- Desplegable en barco: «Mi ubicación», «📍 Cerca de ti» (8 puertos más
+  cercanos a ≤ 80 km, con km; GPS de una vez con tope de 10 s, sin bloquear:
+  se pinta ya y se repinta al llegar sin perder lo elegido; sin GPS, «Cerca
+  de tu última salida»), favoritos y ubicaciones de barco propias, y el resto
+  «Puertos · <región>» (la del punto primero, alfabético). En costa y
+  submarinismo, si el permiso de ubicación ya está dado, los 5 spots más
+  cercanos arriba.
+- Valor `puerto:<id>` en `spot_slug` (nunca choca con un spot); `spot_nombre`,
+  `lat` y `lon` los del puerto. Al editar, el sitio guardado se conserva
+  aunque ya no esté en las listas (`sitioEditado`). Lógica pura en
+  `assets/js/puertos-salida.js`; tests `test/puertos-salida.test.js` y
+  `test/navegador/diario-puertos.test.mjs` (GPS simulado en Bermeo).
+
+## Avistamientos del diario (2026-12-08)
+
+Idea de las Ocean Sessions de Copernicus (previsión de medusas con lo que ve
+la gente). En cada salida, fila «👀 Avistamientos» con un toque por cosa vista:
+🪼 medusas, 🐦 pájaros comiendo, 🐟 banco de peces, 🐬 delfines, 👀 otro. En
+directo, con la hora de ahora (y en barco el GPS, como las picadas); en una
+salida pasada se pide la hora. Tocar la pastilla la borra.
+
+- Tabla privada `avistamientos_pesca` (migración
+  `20261208120000_avistamientos_pesca.sql`, **sin aplicar**): tipo cerrado,
+  hora, punto y condiciones; sin texto libre. RLS como `picadas_pesca`;
+  baseline y pruebas de RLS («estricta») al día.
+- La matriz guarda en cada momento de la salida `datos.avistamientos`
+  ([{tipo, hora}]). Sin la tabla, el diario y la matriz siguen igual.
+- Test: `test/avistamientos.test.js`.
+
+## 📋 Vista de tabla `/tabla` (2026-12-09, Mikel: «para los móviles sería más cómodo una "tabla" de ubicaciones cercanas»)
+
+Prototipo, **sin SQL, sin IA, sin API de pago**. El mapa en filas: lista de
+sitios y, al tocar uno, su tabla de horas.
+
+- **Página** `tabla.html` (mismo armazón, sesión y Premium que el diario;
+  en `CON_LOGIN`, `PAGINAS_I18N` y la lista blanca de `rutas-publicas.js`).
+  Entrada: interruptor «🗺️ Mapa | 📋 Tabla» en su cabecera, botón 📋 en la
+  cabecera del mapa y «📋 Tabla de sitios y horas» en el menú 👤 de mapa,
+  diario, alarma y grupos. El menú inferior no cambia (5 píldoras no caben a
+  360 px); en /tabla queda activa «Mapa».
+- **Lógica pura** `assets/js/tabla.js` (test `test/tabla.test.js` en
+  tests.yml): columnas de −4 h a +7 días (cada hora hasta el final de
+  mañana, luego cada 3 h en punto; en las de 3 h la lluvia se suma y la
+  racha es la máxima), colores (cortes en `tabla-escalas.js`, abajo),
+  medido/estimado, **pasado: lo medido manda** (en negrita); sin medida, lo
+  que daba el modelo, en gris y cursiva (Mikel, 2026-12-09: «hay muchas
+  celdas vacías»). Nada de «menos fiable» en los días lejanos (Mikel:
+  «suena mal»): la leyenda dice una vez «desde ahora: predicción». Mejor ventana del
+  día (≥ 60 y a ≤ 8 de la mejor hora, como el planificador), lista «cerca de
+  ti» (12 sitios a ≤ 60 km; un pueblo a < 1,5 km de un spot es ese spot) +
+  favoritos + puntos propios. El índice de mar, de `assets/js/indice-mar.js`
+  (sin copia). Copia literal con test: `factorCamara()` de
+  `functions/_lib/oleaje-camaras.js`.
+- **Pintado y red** `assets/js/tabla-vista.js`: `/prevision` (y
+  `?region=nz` si el centro está en NZ), `/meteo/marine` + `/meteo/forecast`
+  por sitio (≤ 10 variables cada una, con los respaldos de la ficha; caché
+  30 min en memoria y `sessionStorage`; 3 sitios a la vez), boyas de
+  `fuentes-gratuitas/boyas/copernicus.json` (serie de las últimas ~6 h),
+  radares HF de `corrientes-radar/`, `especies.json` y el índice del motor
+  (`VA.indiceSpotHoras`, o `VA.calcularVentana` con una especie elegida).
+- **Medido** (lógica interna, ya no se rotula) = spot público con boya a
+  ≤ 40 km y dato de ≤ 4 h, cámara del spot con lectura de ≤ 12 h, o radar
+  HF a ≤ 6 km: la ola se corrige como en la ficha (cámara > boya, más el
+  sesgo por plazo con orilla propia) y las horas pasadas enseñan lo medido
+  (boya: ola de mar abierto, periodo, dirección y agua; cámara: ola; radar:
+  corriente). **Estimado** = todo lo demás (spots sin medida cerca, pueblos,
+  puntos del usuario): pueblos y puntos = el modelo en ese punto (mar
+  abierto, sin abrigo).
+- **Sellos (2026-12-09, Mikel: «en cuanto a medido o estimado, pon "cámara
+  en vivo" o nada»)**: fuera «📡 medido», «≈ estimado», su leyenda y el
+  borde discontinuo; todas las tarjetas iguales y sin sello de «pueblo».
+  Solo **«📷 cámara en vivo»** (`tabla.camara_vivo`) en la tarjeta y en la
+  cabecera del detalle de un spot con cámara que funciona:
+  `T.camaraEnVivo(slug, camaras)` = la regla del punto verde del mapa
+  (`estadoCamaraSpot` de `camaras-externas.js`) con el `camaras` de
+  `/prevision`; como `SPOTS_CON_WEBCAM` vive en index.html, cuenta como
+  propia la fila de `camara_estado` del spot comprobada hace ≤ 6 h (una fila
+  vieja de una cámara retirada no la enciende). No abre la cámara (la
+  tarjeta entera ya es un botón). En el buscador sí se dice el tipo
+  («pueblo», «mi punto»): un spot y un pueblo pueden llamarse igual. La
+  cabecera lleva la marca («Costaviva») y el interruptor «Mapa | Tabla», sin
+  el título «📋 Tabla» repetido.
+- **Pueblos de costa** `assets/datos/pueblos-costa.json` (3.073: ES 1.933,
+  PT 587, NZ 553; 108 kB), generado una vez con
+  `scripts/pueblos/generar-pueblos-costa.mjs` (cabecera: cómo rehacerlo y
+  cada decisión). Lugares de **GeoNames** (CC BY 4.0; Overpass de OSM no
+  respondía desde la sesión). **Solo mar abierto** (2026-12-09, Mikel: «Hay
+  un fallo gordo. Tienen que ser pueblos con costa. Asua, Astrabudua… no
+  tienen»: la primera versión, 3.552, contaba la orilla de la ría de Bilbao
+  como costa porque la línea de costa de OSM sube por las rías). Regla en
+  `scripts/pueblos/mar-abierto.mjs`, sobre la tierra de OSM del repo
+  (`assets/datos/tierra/`) en rejilla de ~220 m: agua a ≥ 0,6 km de tierra,
+  conectada con el mar del recorte por canales de ≥ 1,2 km, ensanchada otra
+  vez 0,6 km (apertura), menos `ESTUARIOS_RIO` (hoy solo el Tajo interior,
+  cuyo cuello de ~2 km no corta la regla). Un pueblo entra con agua de mar
+  abierto a ≤ 2 km de su punto; un barrio (PPLX) a ≤ 1 km. Ciudades
+  grandes con el punto de GeoNames tierra adentro pero con playa o puerto
+  de mar abierto: lista corta `CIUDADES_FRENTE_MAR` del generador, cada una
+  con un ANCLA en su frente de mar (Barcelona en la Barceloneta, Valencia en
+  la Malvarrosa, Porto en la Foz, Gaia en Lavadores, Ferrol en Doniños,
+  Viveiro en Covas, Auckland en Mechanics Bay, Dunedin en St Clair…), que es
+  el punto de sus datos y su distancia; el generador falla si un ancla no
+  pasa la regla. Las de ≥ 50.000 habitantes que siguen fuera, cada una con
+  su motivo (ría/estuario como Barakaldo, Avilés, Irun, Lisboa; municipio
+  cuya playa ya está con su nombre, como Calvià o Mijas; interior), en la
+  cabecera del generador. No se afloja la regla para todos. Resultado:
+  Bizkaia sin Barakaldo, Sestao, Asua, Astrabudua, Erandio, Leioa, Bilbao
+  ni Portugalete (boca de la ría, 3,2 km); Rías Baixas dentro (Redondela,
+  Mugardos, Pontevedra fuera); Tajo interior, Ria de Aveiro y Mar Menor
+  fuera; Ria Formosa (Faro, Olhão) dentro porque la tierra simplificada no
+  separa la laguna; Manukau y el Waitematā exterior dentro, lo de tras el
+  Harbour Bridge fuera. Test fijo de Bizkaia en `test/tabla.test.js`.
+  Azores queda fuera del recorte de `es.geojson`.
+- **Puntos de usuario fuera del mar abierto** (2026-12-09, Mikel: «Debiera
+  dejar marcar un spot en otro punto, como la ría de Bilbao hasta donde se
+  pesca, pero a efectos de mostrar datos, el pueblo costero le debiera
+  valer»): se guardan donde sea, sin bloquear. El generador deja también
+  `assets/datos/mar-abierto.json` (la misma regla en celdas de 0,005°,
+  tramos por fila, 145 kB; solo se pide si hay puntos de usuario) y
+  `assets/js/mar-abierto.js` (`enMarAbierto`, `fuenteDeDatos`). Un punto
+  propio o público de otro usuario fuera de esa franja
+  (`T.conFuenteDeDatos`) toma los datos del pueblo de costa o spot público
+  en mar abierto más cercano (≤ 60 km; un spot trae también su corrección
+  por boya o cámara) y lo dice en la tarjeta, la cabecera del detalle y el
+  buscador: «datos de Getxo (a 5,3 km)» (`tabla.datos_de`), y en el detalle
+  `tabla.info_datos_de`. Dentro de la franja o sin máscara: el modelo en su
+  sitio exacto.
+- **+ Añadir punto**: solo con «📍 Estoy aquí» (GPS) o tocando el mapa
+  (Leaflet + mapa base cargados al abrirlo); nombre opcional («Mi punto N»).
+  Se guarda en `spots_usuario` (privado, `tipo` según la modalidad) y
+  aparece también en el mapa. Favoritos con `spots_favoritos`.
+- **Variables** (⚙️): cada fila se enciende o apaga; se recuerda en
+  `localStorage` (`cv-tabla-variables`). Modalidad en `cv-tabla-modalidad`,
+  último centro en `cv-tabla-centro` (GPS ya permitido > último centro >
+  `perfiles.base_*` > elegir zona).
+- **Huecos** (2026-12-09; recuento con datos reales: `scripts/tabla/rellenos.mjs`,
+  sin secretos, pide a costaviva.org lo mismo que la página y cuenta las
+  casillas con dato por fila): MET Norway va cada 6 h más allá de ~60 h y
+  las rachas de ECMWF cada 3 h. La vista rellena en línea recta (dirección
+  por el camino corto) huecos de menos de 6 h en viento, dirección,
+  rachas, presión, aire y nubes (`T.interpolarHuecos`). La lluvia de esos
+  pasos de 6 h la reparte el propio proxy (`serieDesdeMet` de
+  `functions/_lib/met-norway.js`: `next_6_hours` / 6 en sus 6 horas, sin
+  pisar horas con dato; afecta también al mapa). Lo del día (clorofila,
+  frentes, cámara, río, agua frente a lo normal) se repite en todas las
+  columnas de hoy; coeficiente (astronómico), luna y sol, en todas. Una
+  fila sin ningún dato en ese sitio se esconde y se nombra debajo («Sin
+  dato aquí: …»). Rachas más allá del horizonte de ECMWF (~144 h desde su
+  pasada): vacías.
+- **Límites conocidos**: marea del modelo (nivel del mar de Copernicus,
+  sobre el mínimo de la serie; en NZ sin marea porque GLOBAL no la trae y
+  LINZ no está por hora); sin estaciones de AEMET/Euskalmet en el pasado;
+  el índice de un punto propio no usa tipo de fondo ni batimetría; MET da
+  saltos de 6 h más allá de ~2,5 días (casillas vacías si el proxy no
+  interpola). Prueba en el navegador: `test/navegador/tabla.test.mjs` (con
+  `CAPTURA_TABLA=<carpeta>` guarda las capturas del móvil; `tabla-getxo.png`
+  es la lista cerca de Getxo con un punto propio en la ría).
+
+### Segunda tanda (2026-12-09, Mikel: «faltarían clorofilas, las temperaturas de agua, mar de fondo…», «en el móvil debiera aparecer primero la tabla», «un campo para buscar un spot», «todos los campos deben tener una graduación de color»)
+
+- **Filas nuevas**: clorofila (`capas/clorofila.json`, satélite de
+  Copernicus, `CapasMar.valorCercano`), frente más cercano (`capas/frentes.json`,
+  `Frentes.contextoFrentes`; también entra en el índice de barco y submarina
+  de las horas de hoy, como el mapa), agua de la cámara (`/prevision`
+  turbidez, solo con lectura de hoy o ayer), río (`rios.json` + caudales de
+  `/prevision`, desembocadura a ≤ 8 km), agua frente a lo normal
+  (`avisos-agua.js` `avisoAguaDeSpot`, solo spots públicos, sin tocar ese
+  módulo), coeficiente de marea (el del spot en `/prevision`; los demás días,
+  `coeficienteMareaAstronomico`), luna con % iluminado y periodos solunares
+  (`sol-luna.js`). Lo del día va UNA vez, en la columna de «ahora». Las
+  capas (~0,4 MB cada una) solo se piden si alguna fila o campo las usa.
+  **Sin rayos**: `/rayos-cerca` es Xweather de pago con cupo mensual.
+- **Campos de la lista**: sección «En la lista» del panel ⚙️
+  (`T.CAMPOS_LISTA`, `localStorage` `cv-tabla-lista`); por defecto índice
+  ahora, mejor franja, ola, mar de fondo, viento y agua.
+- **Colores**: TODOS los cortes en `assets/js/tabla-escalas.js` (`ESCALAS`,
+  con la fuente de cada uno, y `claseCelda`): semáforo (verde/ámbar/rojo con
+  el sentido de la app, según la modalidad) o secuencial (`--escala-1..3`,
+  tres azules: solo cuánto). Donde hay un corte del motor (especies.json,
+  nivel-indice.js, CONFIG_PLAN, PERIODO_LARGO_S) es el mismo, y
+  `test/tabla.test.js` lo compara. Leyenda «ℹ️ Qué significan los colores»
+  (claves `tabla.esc.*`). Si cambias un umbral del motor, cambia aquí.
+- **Color en degradado** (2026-12-09, Mikel: «es mejor transiciones en
+  degradados más que en celdas enteras»): cada casilla tiene una posición
+  `t` de 0 a 1 en su rampa (`posicionCelda`, `posicionRampa`): en el corte
+  a, 0,25; en el b, 0,75; en medio, el ámbar/azul medio puro; a media banda
+  más allá, verde/rojo puros (con «nada», 0 mm o 0 %, ya en el extremo;
+  clorofila en logaritmos). Por categorías (dirección, marea, presión, sol,
+  luna, turbidez, río, frentes) tres escalones 0/0,5/1. `fondosFila` funde
+  cada casilla con las de al lado por el punto medio (`--ti`, `--t`, `--td`
+  en `style`, lo permite la CSP), solo desde «ahora»: el pasado sigue liso
+  en `--pasada` y no se funde; tampoco con casillas sin color. El color lo
+  calcula el CSS de tabla.html con `color-mix(in oklch, …)` de los tokens
+  (`--bueno/medio/malo-fondo`, `--escala-1..3`): claro/oscuro sin repintar;
+  sin `color-mix`, el color liso de la clase (`bueno`, `s2`…, que se sigue
+  poniendo). OKLCH y no OKLab ni sRGB: verde → ámbar sin pasar por caqui.
+  `claseDePosicion(t)` = `claseCelda` salvo justo en el corte, y
+  `colorRampa` (la misma mezcla, comprobada contra Chromium) deja a
+  `test/tokens.test.js` exigir ≥ 7:1 de `--tinta` en TODA la rampa (peor:
+  secuencial claro 7,48). Leyenda: «bueno ▬ malo» y «poco ▬ mucho» con
+  barras en degradado. Frente más cercano sin ninguno: «—» y «ninguno a
+  30/50 km» en el `title` (y en `.solo-lector`), no repetido en cada hora.
+- **Buscador** arriba de la lista: spots, pueblos, puntos propios y
+  favoritos ya cargados, sin red, sin tildes ni mayúsculas
+  (`T.buscarLugares`); flecha abajo/Enter con el teclado. Los pueblos
+  incluyen ahora los municipios de costa sin núcleo de su nombre (GeoNames
+  ADM3 en España, ADM2 en Portugal: Lemoiz y Santoña solo estaban así).
+- **En el móvil, primero la tabla** (`assets/js/vista-inicio.js`): con
+  sesión, la portada `/` sin parámetros ni `#` y pantalla ≤ 720 px va a
+  `/tabla` (lo hace el primer `<script id="sin-sesion">` de index.html,
+  después de mirar los robots; mira `screen.width` porque aún no se ha leído
+  el `<meta viewport>`). Elegir «🗺️ Mapa» en el interruptor guarda
+  `cv-vista-inicio = mapa` y ya no se le devuelve; «📋 Tabla» (interruptor,
+  📋 del mapa o la píldora) lo vuelve a `tabla`. La primera píldora del menú
+  inferior es «Tabla» en el móvil y «Mapa» en el ordenador (`.solo-movil` /
+  `.solo-pc` de costaviva.css). `test/navegador/web.mjs` deja
+  `cv-vista-inicio = mapa` por defecto para que las pruebas que abren `/` en
+  el móvil sigan viendo el mapa (`vistaInicio: null` para probar la tabla).
+### Tercera tanda (2026-12-09, Mikel: «respecto a la clorofila, agua y demás, debes estimar para los siguientes días» y «explicar (con una ⓘ…) qué es cada concepto»)
+
+- **Días siguientes de las filas del día**: agua frente a lo normal
+  (anomalía prevista + 🔥/🧊 de la racha prevista), clorofila, frente más
+  cercano y agua (cámara) salen del fichero de **simulaciones por variable**
+  (`simulaciones/<es|nz>/ultimo.json`, sección de abajo), leído con
+  `cargarSimulacion` una vez por visita y solo si alguna de esas filas está
+  encendida. Lógica pura: `T.diariosFuturos(sim, lugar, spots, { hoy })` y
+  `T.celdas(..., { futuros })`. **Se enseña sea o no `publicable`** (Mikel
+  quiere ver una estimación; todo lo futuro ya es «predicción»); la
+  evaluación del robot no cambia y `valorSimulado()` sigue filtrando por
+  defecto para quien lo use de otra forma. Hoy = lo observado de siempre.
+  - Spot público: su simulación (por slug). Pueblo, punto propio o spot sin
+    simulación: la del spot público más cercano **a ≤ 15 km**
+    (`CONFIG_TABLA.sim_max_km`) que tenga esa variable, y la casilla lo dice
+    en su título («Estimación del spot X a N km»). La **cámara** solo en su
+    propio spot (la clase es relativa a esa cámara). **Río**: sin predicción
+    (el robot aún no guarda histórico de caudales): vacío.
+  - Horizonte (el del robot): agua/anomalía/racha/frente 9 días (la tabla
+    llega a 7), clorofila 7, cámara 3. Fichero de más de 3 días
+    (`sim_max_edad_dias`): no se usa. Frente `null` = «ninguno a 50 km»
+    (sin color). Colores: los mismos cortes de `tabla-escalas.js`.
+  - Atribución: debajo de la tabla, `#atribucionSim` con el texto de
+    Copernicus Marine y los DOIs del fichero (`atribucionSimulacion`) y MET
+    Norway si sale la cámara.
+- **ⓘ en cada fila** (tabla de horas y lista ⚙️ Variables): botón
+  `.info-var` (`aria-expanded`, `aria-controls`/`aria-describedby` =
+  `#infoVariable`, `role="tooltip"`), un solo globo para todas. Se abre al
+  pasar el ratón (solo `pointerType` mouse), al tocar (en el móvil no hay
+  «hover») y con el teclado (Tab con `:focus-visible`, Enter); se cierra al
+  salir el ratón, al tocar fuera, al volver a tocarlo y con **Escape (que no
+  cierra la hoja ni la ventana de Variables)**. Sin `on*=` (CSP): eventos
+  delegados en `engancharInfo()`. Textos `tabla.info.<id>` en es/en/pt
+  (cortos, para pescadores; sin prometer: «orienta», «es experiencia, no una
+  regla fija», «no está demostrado» en solunar). Variable nueva = su
+  `tabla.info.<id>` (el test lo exige).
+- Tests: `test/tabla.test.js` (predicción desde un fichero inventado,
+  celdas y colores, explicaciones en los tres idiomas) y
+  `test/navegador/tabla.test.mjs` (clorofila de mañana desde un
+  `ultimo.json` inventado; la ⓘ se abre al tocar, se cierra con Escape y al
+  tocar fuera, teclado, y la de ⚙️ Variables no marca la casilla; con
+  `CAPTURA_TABLA` guarda `tabla-info.png`).
+
+### Ficha del sitio encima de la tabla de horas (2026-12-09, Mikel: «Cuando entramos por el mapa tenemos la visualización del spot con la cámara, las especies que se pueden pescar y demás. En cambio, en tabla no podemos ver ni los sitios, ni las cámaras, ni qué especies pescar o qué no pescar»)
+
+Sin SQL, sin IA, sin API de pago. Lo puro en `assets/js/ficha-lugar.js`
+(test `test/ficha-lugar.test.js` en tests.yml); el pintado en
+`tabla-vista.js`; marcado en `tabla.html` (`#detalleFicha`).
+
+- **Sitio en la hoja**: la hoja de detalle baja entera (`#hojaScroll`):
+  info, ficha, tabla de horas (con su propio desplazamiento y cabeceras
+  fijas; al llegar a ella ocupa la pantalla bajo la cabecera, `max-height`),
+  leyenda y pie. Arriba, «⬇️ Tabla de horas» (baja hasta ella) y
+  «🗺️ Ver en el mapa». Cada bloque es un `<details>` (`data-bloque`
+  camara/especies/avisos); abierto o cerrado se recuerda en `localStorage`
+  `cv-tabla-ficha` (`FL.bloquesAbiertos`, try/catch). Por defecto, abiertos.
+- **📷 Cámara en vivo**: solo si la tarjeta lleva «📷 cámara en vivo»
+  (`T.camaraEnVivo`, la regla del punto verde del mapa). Propia viva
+  (`T.camaraPropiaViva`: fila de `camara_estado` de ≤ 6 h con señal):
+  vídeo HLS (hls.js 1.6.15 de cdnjs, el mismo del mapa, cargado solo
+  entonces) o la imagen de `/webcam/<slug>` refrescada cada minuto; si no
+  carga, se quita. `FL.WEBCAMS_HLS`/`WEBCAMS_HLS_FUENTE` son **copia** de
+  las de index.html (las leen también `daily-report.yml` y
+  `buscar-camaras.mjs`, por eso no se mueven): el test falla si no son
+  iguales; si el robot cambia una URL, en los dos. Las de terceros, con
+  las MISMAS funciones que el mapa, que ahora viven en
+  `camaras-externas.js`: `camarasExternasVisibles(slug, camaras)` (antes en
+  index.html) y `htmlCamarasTerceros(lista, idioma, t)` (embebidas con
+  atribución, fotograma de Skyline con su dueño, botones «Ver cámara»);
+  Windy con `htmlCamarasWindy`. Tocar la imagen o el vídeo la amplía
+  (`#zoomCam`, `zoom-foto.js` como el mapa); Escape cierra el visor y no
+  la hoja.
+- **🐟 Qué se pesca aquí ahora** (`FL.especiesAqui`): especies de
+  `especies.json` con presencia ESTE mes en la región del sitio
+  (`VA.regionPorCoordenadas` de sus coordenadas: vale para pueblos y
+  puntos) y la modalidad elegida (`VA.especiesParaModalidad`), con talla
+  mínima (`VA.tallasParaRegion`, la de Euskadi solo en su costa; en NZ solo
+  el enlace de MPI del área) y sello rojo `veda` / `prohibida` / `solo
+  captura y suelta` (`VA.vedaActiva`, `tipo` de la veda). Orden del mapa:
+  nota de ahora de cada especie (`VA.calcularVentana` en la hora actual,
+  mismo contexto que la fila del índice, `contextoIndice`) de mayor a
+  menor; las vedadas al final. Se ven las 6 mejores y TODAS las vedadas;
+  el resto con «Ver N más». Tocar una = elegirla en `#selEspecie` (si no
+  está en el desplegable, se añade): la fila del índice se repinta sin
+  pedir nada (`pintarTablaDetalle`) y la lista se recalcula; tocarla otra
+  vez vuelve a «Todas». Pie: «manda siempre la norma publicada».
+- **⚠️ Avisos y normas**: agua frente a lo normal (ola de calor / más fría,
+  `avisos-agua.js`, los textos `mapa.avisos_agua.*` del mapa; del sitio que
+  da los datos) y río crecido (`T.rioDeLugar` con `umbralAlto`, nivel
+  «alto»); zonas sin pesca o con limitaciones DENTRO o a ≤ 3 km del punto
+  (`zonasCercaDe`/`distanciaZonaKm`/`regionZonasDe`, nuevas en
+  `zonas-sin-pesca.js`, sobre el mismo geojson del mapa; regla en el
+  idioma, norma con enlace y «contorno aproximado»; nunca dice «fuera»);
+  licencia (`FL.licenciaDe`: España, Portugal continental con la DGRM,
+  Azores/Madeira su licencia regional; enlace a `/spots/fishing-licence`
+  en es/en/pt, como la ficha pública; NZ nada).
+- **«🗺️ Ver en el mapa»** (`FL.enlaceMapa`): `/?spot=<slug o id>&lat=&lon=`
+  (un pueblo, solo `lat`/`lon`). index.html lo lee con `leerEnlaceMapa`
+  (**copia literal** de la de ficha-lugar.js, el test las compara):
+  `DESTINO_URL` fija la región de arranque, centra a zoom 12, no deja que
+  la base del usuario mueva el mapa (`centrarEnZonaUsuario`) y
+  `abrirDestinoUrl()` abre la ficha del spot o del punto en cuanto su
+  marcador está (spots de España, región NZ al cargar, puntos de Supabase)
+  y **después del `load`** (antes, abrir la ficha bloqueaba la carga en
+  Chromium). Con parámetros el móvil no salta a /tabla (`debeIrATabla`).
+- Textos `tabla.ficha.*` en es/en/pt (glosario: veda→defeso, talla
+  mínima→tamanho mínimo). Sin `on*=`.
+- Prueba en el navegador (`test/navegador/tabla.test.mjs`): especies.json
+  con una veda INVENTADA del sargo para que el sello salga cualquier mes y
+  `/webcam/bakio` con una foto del repo; cámara solo en el spot con cámara
+  viva, sello «veda» al final, talla, tocar una especie cambia
+  `#selEspecie` y la fila del índice (la vedada: «veda»), plegado
+  recordado, visor con Escape, avisos (ola de calor, licencia), axe, y
+  `/?spot=bakio&lat=…` abre el mapa con la ficha de Bakio en el móvil. Con
+  `CAPTURA_FICHA=<ruta.png>` guarda la captura (y `-avisos.png`).
+
+## Simulaciones por variable (2026-12-09, Mikel: «tenemos que hacer simulaciones. Aprende a hacerlas por variable»)
+
+Para los campos que solo tenían el valor de hoy (agua más cálida o más fría
+de lo normal, clorofila, frentes, claridad del agua, río): previsión de los
+próximos días con **un método por variable, elegido y validado contra el
+pasado**. Sin IA, sin API de pago, **sin Open-Meteo**, sin SQL. Los días
+simulados se llaman **«predicción»**, nunca «poco fiable» (Mikel).
+
+- **Robot** `.github/workflows/simulaciones.yml` (sin IA): `simular` cada
+  noche tras la bajada de Copernicus (06:23 UTC España y Portugal, tras `mar`;
+  18:13 UTC NZ, tras `capas_nz`) y a mano (`parte` = es | nz); `entrenar` los
+  domingos y a mano. `FUENTES_GRATUITAS=true` para el `schedule`, respeta
+  `AUTOMATION_PAUSED`, sin `pull_request` (Dependabot no lo lanza). Secrets
+  que ya había (Copernicus y `SUPABASE_SERVICE_ROLE_KEY`). Dependencias: las
+  de `scripts/fuentes/requirements.txt`.
+- **Salida** (bucket `fuentes-gratuitas`): `simulaciones/<es|nz>/<fecha>.json`
+  (el archivo, ~440 kB España y ~300 kB NZ), `ultimo.json` (lo que lee la
+  app), `evaluacion.json`; `simulaciones/rios/<region>/<AAAA-MM>.json` (foto
+  diaria de los caudales). Por spot y día: `dias[fecha][variable] = { valor,
+  banda, metodo, publicable }` + `observado` (para evaluar). En el repo:
+  `datos-robots/simulaciones/EVALUACION.md` (commit nocturno [skip ci]) y
+  `modelo-claridad.json` (commit de los domingos).
+- **Lector para la app** `assets/js/simulaciones.js` (puro; lo usa `/tabla`
+  para los días siguientes, sin filtrar por `publicable`: ver «Tercera
+  tanda» de la sección de la tabla): `cargarSimulacion`,
+  `valorSimulado` (null si no es publicable), `simulacionDelDia`,
+  `etiquetaDia` (siempre «predicción»), `atribucionSimulacion` (texto de
+  Copernicus + DOIs; MET Norway en la claridad), `variablesPublicables`.
+- **Métodos** (detalle y números en `EVALUACION.md`):
+  - **Agua / anomalía / racha**: la temperatura que ya prevé Copernicus
+    (columna `sst` de `mar/spots.json` y `mar/nz/spots.json`, 9-10 días)
+    menos `climatologia-agua/`; racha de Hobday (`estadoAgua` de
+    `avisos-agua.js`) con los días observados seguidos de los previstos.
+  - **Clorofila**: persistencia amortiguada del satélite (AR(1) en log10 hacia
+    la media de 30 días del spot, `rho^h` ajustado cada noche). El modelo
+    biogeoquímico (IBI_ANALYSISFORECAST_BGC_005_004) se probó
+    (`estudio-clorofila-bgc.py`) y perdía contra la persistencia incluso con
+    su análisis. Satélite a ≥ 5 km de la costa (8 en NZ); **sin datos en el
+    Mediterráneo** (el producto atlántico no lo cubre, como la capa 🌿).
+  - **Frente**: el frente térmico de la capa 〰 Frentes (funciones de
+    `descargar-capas.py`, importadas) sobre la temperatura prevista de cada
+    día; distancia al spot (`null` = ninguno a menos de 50 km).
+  - **Claridad** (cámaras de España): regresión logística ordinal escrita a
+    mano con la última clase, oleaje, lluvia, viento hacia tierra y nubes
+    (`entrenar-claridad.mjs`; oleaje pasado con `historico-claridad.py`).
+  - **Río**: omitido (sin histórico de caudales); empieza a guardarse.
+- **Validación** (`logica.mjs`): cada noche, con los ficheros de los 60 días
+  anteriores, error del método frente a la persistencia y a lo normal por
+  días de antelación. **`publicable: true` solo con ≥ 100 pares, ≥ 10 días de
+  emisión, error menor que la persistencia con t ≥ 1,645 (mejora media por
+  día entre su error típico) y no mayor que lo normal.** Banda = cuantiles 10
+  y 90 del error de ese día de antelación (solo con evaluación suficiente).
+  Mientras no haya pares de verdad vale la retrospectiva (clorofila: origen
+  rodante con el satélite visto; claridad: la del entrenamiento).
+- **Estado al crear (9-12)**: se publica solo la clorofila de NZ (días 0-2,
+  12-16 % mejor que la persistencia). Agua, anomalía, racha y frente: Copernicus
+  no guarda previsiones pasadas, así que se miden desde la primera noche
+  (día 1 de antelación evaluable a partir de ~12 noches). Clorofila de
+  España: gana a la persistencia pero aún no con claridad. Claridad: como
+  clase no gana a la persistencia (sí como probabilidad): no se publica.
+- **Atribución**: «Generated using E.U. Copernicus Marine Service
+  Information» + los DOIs del fichero (`dois`): física 10.48670/moi-00027 /
+  moi-00016, climatología moi-00029 / moi-00021, oleaje moi-00025, satélite
+  de clorofila moi-00288 / moi-00279 (los dos ya citados por la capa 🌿).
+  Ningún producto nuevo de Copernicus en lo publicado (el BGC, moi-00026,
+  solo en el estudio). MET Norway (CC BY 4.0) en la claridad.
+- **Primera vez**: tras el merge, lanzar a mano `Simulaciones por variable`
+  con `es` y con `nz` (desde main). Hasta entonces no hay `ultimo.json`.
+- Tests: `test/simulaciones.test.js` y `test/simulaciones_test.py` (en
+  `tests.yml`).
+
+## Reel «¿Qué hay bajo la costa...?» (2026-12-09)
+
+`scripts/marketing/reel-fondo.mjs` (sin IA, gratis, no publica nada): bloque
+3D del relieve real, el mar se vacía de 0 a −3.500 m, contador «NIVEL DEL
+MAR», etiquetas que salen al quedar al aire y cierre con CTA; 1080x1920,
+13 s, 30 fps, H.264 + AAC mudo, faststart, ≤ 8 MB (`--max-mb`), y hoja de
+contactos de 8 fotogramas. **Norte arriba** (Mikel, 2026-12-10): cámara
+desde el sur mirando al norte, costa de izquierda a derecha abajo y el mar
+encima; nada de vistas giradas. Etiquetas con texto prudente («zona de
+pesca», no «aquí se pesca»). Aspecto «Azulejo atlántico» (cobalto, ocre, crema; Fraunces y
+Atkinson de `assets/fonts`). Piezas en `scripts/marketing/reel-fondo/`:
+`preparar_datos.py` (+ `requirements.txt`) descarga EMODnet DTM 2024 por WCS
+(o GEBCO_2026 por OPeNDAP fuera de Europa) y Copernicus DEM GLO-90 (AWS Open
+Data) para la tierra, y **imprime la profundidad real de cada etiqueta**: el
+texto de una etiqueta se cambia si no cuadra con esa cifra; `plantilla.html`
+(three.js + HTML, WebGL por SwiftShader, sin GPU); `regiones/<id>.json` (caja,
+fuentes, textos, créditos, etiquetas y su `ajuste`, `render` para cámara).
+Región nueva = copiar `regiones/vasco.json`; ejemplos `nazare.json` (EMODnet)
+y `hauraki.json` (GEBCO), con datos comprobados pero sin encuadre afinado.
+Afinar: `--cuadros 0,3,6,12 --posiciones 1` saca PNG sueltos y dónde cae cada
+etiqueta. Uso y opciones en la cabecera del script (~5 min por vídeo en
+CPU). Créditos en pantalla obligatorios (EMODnet CC BY 4.0, Copernicus DEM,
+GEBCO).
+
+## Reel del agua que se enfría: datos de temperatura (2026-12-11)
+
+`datos-reel-sst.yml` (sin IA, gratis, solo a mano) + 
+`scripts/marketing/descargar-sst-reel.py`: temperatura del agua diaria
+observada (L4 sin huecos, `SST_ATL_SST_L4_NRT_OBSERVATIONS_010_025`, dataset
+`IFREMER-ATL-SST-L4-NRT-OBS_FULL_TIME_SERIE`, 0,02°, DOI 10.48670/moi-00152)
+en una caja del golfo de Bizkaia → NetCDF compacto como artefacto `sst-reel`
+(5 días). No escribe en Storage ni publica; el vídeo se monta fuera.
+Crédito en pantalla: «Datos: Copernicus Marine Service (E.U.)».
+
+## Robot de reels de datos: borradores sin IA que aprenden de las métricas (2026-12-12)
+
+Mikel: «hay que hacer de otras zonas también. Pon un robot a generar cosas de
+estas constantemente, sobre todo las ideas que vemos que funcionan».
+`reels-datos-robot.yml` (sin IA ni APIs de pago; ~6-8 min por pasada) +
+`scripts/marketing/reels-datos/`. **Solo prepara borradores, nunca publica**:
+cada pieza lleva `soloManual: true` y `publicar-con-veto.mjs` la salta aunque
+se active `PUBLICACION_AUTOMATICA`; se publica con «Publicar post de Instagram»
+(`issue_number`) cuando Mikel dice sí.
+
+- **Calendario**: domingo 20:41 y jueves 19:52 UTC (España), martes 09:23 UTC
+  (NZ); vigía diario de temporales 05:17 UTC (España) y 21:43 UTC (NZ), que
+  solo deja borrador si la previsión trae uno. A mano: `mercado`, `zona`,
+  `formato`, `gancho`, `ensayo` (artefacto, sin comitear ni abrir Issue). Las PR
+  que tocan el robot hacen un ensayo (Rías Baixas, Hauraki, Estrecho).
+- **Cada pasada**: `metricas.mjs` mide los reels publicados (Graph API, mismo
+  token; views, reach, saved, shares, total_interactions,
+  ig_reels_avg_watch_time, follows; de 24 h a 7 días, con hitos a 24 y 72 h y
+  la franja de publicación: «Lecciones de los reels») →
+  `datos-robots/marketing/reels-metricas.json` → `robot.mjs preparar` elige →
+  baja los datos de Copernicus Marine → guion (JS puro) → MP4 1080x1920 de
+  16,5 s con música propia y hoja de contactos JPEG en
+  `assets/marketing/reels/datos/` (commit del bot a main, como
+  `robot-reel-instagram.yml`; quedan los 6 últimos y los de Issues abiertos) →
+  Issue `marketing` con el formato de #849 (vídeo, hoja, texto, «por qué esta
+  pieza» y `<!-- PIEZA -->`). Registro de borradores:
+  `datos-robots/marketing/reels-datos-piezas.json`.
+- **Formatos = módulos** (`formatos/<id>.mjs` + `<id>/descargar|analizar|render.py`;
+  montaje común en `video.py`: pregunta 0-3 s con el mapa ya en movimiento,
+  cifra que cambia, respuesta con números, cierre «Mándaselo a quien pesca
+  contigo» + costaviva.org): `sst` (temperatura del agua L4, el reel que
+  funcionó: ganchos cambio en 6/8/12 semanas, anomalía frente al año
+  anterior, punto más templado/más frío junto a un pueblo), `temporal`
+  (PREVISIÓN de oleaje IBI/global con estelas; solo por disparador: ola en la
+  franja de costa ≥ 4 m, ≥ 3 m en el Mediterráneo, a < 20 km de un pueblo
+  rotulado y con el pico después de publicar) y `corrientes` (corriente con
+  marea del día de publicación, partículas; zonas con `lectura`: Estrecho y
+  Cook Strait). Sin umbral superado no hay reel: prueba otra zona.
+- **Zonas** (`zonas.json`, 21): las regiones de España/Portugal y 5 de NZ (en
+  inglés). Máscaras de tierra de GEBCO en `mascaras/` (`preparar_mascaras.py`,
+  una vez; `--hoja` para ver encuadres). Solo pueblos y regiones, nunca
+  puntos de pesca. Créditos en pantalla y en el texto: «Generated using E.U.
+  Copernicus Marine Service Information» + DOI y GEBCO.
+- **Aprendizaje** (`aprendizaje.mjs`): cada reel se puntúa contra la mediana
+  de su mercado (log2 de reproducciones, + visionado medio, + compartidos,
+  guardados y seguidores); por formato, formato×zona×idioma y gancho, con
+  encogimiento hacia 0. 70 % lo que mejor puntúa, 30 % lo menos probado;
+  nunca la misma zona dos borradores seguidos; un formato con ≥ 3 reels y
+  media ≤ −1,5 deja de proponerse (el «archivo» de los reels de peces cae ahí
+  en cuanto haya 3 medidos). Tests: `test/reels-datos.test.js`,
+  `test/reels_datos_test.py`.
+
+## Reels de datos: seis formatos nuevos (2026-12-13, ideas de mapped.earth elegidas por Mikel)
+
+Mikel eligió 6 ideas (#3, #5, #6, #8, #9 y #10 de la lista inspirada en
+mapped.earth: solo la técnica —fondo oscuro, el dato brillando, reloj o fecha
+siempre a la vista—, nada de su arte ni su marca). Son módulos del robot de
+arriba (`formatos/<id>.mjs` + `<id>/descargar|analizar|render.py`), con lo
+común en `oscuro.py` (estilo), `geo.py` (puro, solo numpy), `sst_corta.py`,
+`formatos/textos.mjs` y lo de cada zona en `formatos-zonas.json`. Siempre
+borradores (`soloManual`), nunca publica.
+
+- **`frentes`** «¿Dónde se juntan dos aguas hoy?»: frentes térmicos (Sobel
+  sobre la SST L4 adelgazado a una celda, ≥ 0,08 °C/km; 0,10 en OSTIA para NZ;
+  manchas ≥ 4 celdas) de
+  la última semana; al final el más largo, el pueblo y los °C a cada lado.
+  **Desde el 2026-12-13 (Mikel descartó el de Asturias, #874: «El de frentes
+  no dice nada»)** solo sale un frente obvio: ≥ 1,5 °C de salto, ≥ 30 km,
+  ≥ 300 px en el vídeo, con su punto a la vista y a ≤ 15 km de un pueblo
+  rotulado; si no, esa semana no hay frentes. Uno por semana y
+  mercado (`cadaDias: 7`), todas las zonas de `sst`.
+- **`bonito`** «¿Cuándo llega el agua del bonito al Cantábrico?»: zona nueva
+  `golfo-bizkaia`; brilla el agua de 16-18 °C, la «ventana preferente» de
+  Sagarminaga y Arrizabalaga 2010 (Fish. Oceanogr. 19:121-134, AZTI; se cita
+  el dato). Siempre «agua del bonito», nunca «hay bonito». Junio-octubre, uno
+  por semana. **Sin variante de NZ**: la evaluación oficial del curricán de la
+  costa oeste (Kendrick 2021, FAR 2021/35) no encontró relación con la SST y no
+  hay un rango comprobable.
+- **`afloramiento`** (disparador): índice de Bakun con la tensión del viento
+  observada (Copernicus Marine `WIND_GLO_PHY_L4_NRT_012_004`) ≥ 500 m³/s/km de
+  media 5 días Y costa ≥ 1 °C más fría que el mar a 40-80 km, abril-octubre;
+  Rías Baixas, norte de Portugal y Lisboa. Termina con la clorofila L4
+  (`OCEANCOLOUR_ATL_BGC_L4_NRT_009_116`). Uno por zona y mes.
+- **`pluma`** (disparador) «¿Hasta dónde llega el Miño en el mar?»: SPM del
+  `OCEANCOLOUR_ATL_BGC_L3_NRT_009_111` (sí trae SPM), compuesto con lo último
+  sin nubes ≤ 4 días, pluma ≥ 4 g/m³ unida a la boca. Salta con ≥ 15 km y el
+  doble de la mediana de 4 semanas (el NRT guarda ~30 días: no hay p95 de
+  años). Miño (zona nueva `mino`), Duero y Tajo; el Nervión y el Ebro caen en
+  el borde del encuadre. Una por riada (semana ISO).
+- **`viento`** (disparador de los jueves, sale el viernes): partículas de la
+  previsión de ECMWF Open Data (10u/10v, HTTP Range, funciones de
+  `descargar-rachas-ecmwf.py`) de viernes a domingo: «¿Levante o poniente
+  este finde?» (Tarifa), «¿Viene galerna?» (Bermeo, mayo-octubre, solo si el
+  modelo ve el giro brusco al NW) y «Northerly or southerly?» (Cook Strait).
+- **`faros`** «Así bailan los faros de la Costa da Morte» (título de Mikel
+  del 17/12, Issue #873; subtítulo «¿Sabrías reconocerlos de noche?»; por zona
+  en `formatos-zonas.json` `faros.<zona>.titulo/subtitulo`, si no «Así bailan
+  los faros de <lugar>»; primera línea del texto = título + 💡; cierre de 2 s
+  con `cierreSegundos` → 16,5 s): luces de OSM
+  (`seamark:light:*`, ODbL; copia por zona en `faros/osm/`, Overpass y, si se
+  cae, la API de OSM por teselas de costa) destellando a su ritmo real (el
+  vídeo va a tiempo real) sobre el relieve GEBCO, con la luna de esa noche
+  (`lunaCalculada`). Una vez por zona (Costa da Morte, Algarve, Cantabria),
+  como mucho cada 3 semanas. Zona nueva `costa-da-morte`.
+- **Calendario** (`calendario.mjs`, pegado en `elegir`): `temporada`,
+  `cadaDias`, `unaVezPorZona`, `cuota {max, ventana}` (sirve para la regla
+  de «vacía»: 1 de cada 3) y `activo` (día en que mira un disparador). Nunca
+  dos borradores seguidos del mismo formato en el mismo mercado (el elector
+  cae en lo que haya si no queda otro; los disparadores se saltan). Los
+  formatos nuevos empiezan con puntuación 0 y el aprendizaje los puntúa como
+  al resto. Disparadores en el vigía diario, en este orden: temporal, pluma,
+  afloramiento, viento; `clave`/`fuerza` de cada formato para no repetir un
+  suceso.
+- **Licencias resueltas**: Copernicus Marine (todo lo de arriba) comercial con
+  cita; ECMWF Open Data CC BY 4.0; OSM ODbL; GEBCO libre con cita.
+  **GloFAS (CEMS)**: la licencia CEMS-FLOODS permite reproducir, distribuir y
+  adaptar con la cita «Generated using Copernicus Emergency Management Service
+  information [año]» (no es un aviso de inundación), pero la descarga pide una
+  cuenta y un token del EWDS: no se usa; el disparador de la pluma mira el
+  propio satélite. **Puertos del Estado**: no se usa (su aviso legal de datos
+  abiertos da 404; sin confirmar). **HydroRIVERS**: no hace falta (no se
+  dibujan ríos). FishBase, eBird y Open-Meteo: nunca.
+- **Borradores descartados a mano** (2026-12-13): `metricas.mjs` mira con
+  `GH_TOKEN` los Issues del registro; cerrado como «not planned» =
+  `rechazada` en `reels-datos-piezas.json`. Cuenta como un reel de −3 en su
+  formato y formato×zona (tres descartes vetan el formato) y esa combinación
+  no se propone en 60 días (`rechazadoReciente`). Para descartar: cerrar el
+  Issue como «not planned» («Close as not planned»).
+- `--hasta AAAA-MM-DD` (ensayos con un verano pasado) e `--ignorar-disparador`
+  (solo con `--ensayo`) en `robot.mjs`; el lanzamiento a mano con «ensayo» los
+  pasa. Las PR del robot hacen un ensayo de cada formato en paralelo
+  (artefactos `reel-datos-ensayo-<formato>`). Tests:
+  `test/reels-formatos.test.js` y `test/reels_datos_test.py`.
+
+### Temporal de costa: «Así creemos que va a llegar el temporal» (2026-12-17, Mikel: «muy visual, impactante y que enganche»)
+
+Variante del formato `temporal` para la zona `costa-norte` (de Galicia a
+Gipuzkoa; `soloAMano`: ni el elector ni el vigía la cogen solos, se pide con
+`zona=costa-norte formato=temporal`). Lo suyo en `formatos-zonas.json`
+`temporal.costa-norte` (ciudades con su etiqueta, boyas, encuadre del golfo).
+
+- Datos: la ola de IBI de siempre y, además, el nivel del mar con la marea
+  (`zos` de `cmems_mod_ibi_phy_anfc_0.027deg-2D_PT1H-m`, producto
+  `nivel-ibi`) en la franja de las ciudades (`temporal/descargar.py`). Por
+  ciudad, la ola más alta a ≤ 5 km en el mar y el nivel en la celda de mar
+  más cercana (`temporal/analizar.py`, `costa()`).
+- **Hora peligrosa** (`horaPeligrosa` de `formatos/temporal.mjs`): las horas
+  alrededor de una pleamar (máximo local ±3 h) con el nivel a ≤ 0,35 m de
+  ella, si la ola pasa del umbral (4 m). Ventana del vídeo: desde la hora de
+  publicación, 32 h. Sin ninguna ciudad en peligro no hay reel.
+- Vídeo (`temporal/costa.py`, 19,5 s): gancho con «Olas de hasta X m» desde el
+  fotograma 0 → «Olas mar adentro» con la ola más alta a la vista en cada
+  hora (crece con el temporal) y las boyas de aguas profundas de Puertos del
+  Estado como chinchetas con su nombre (Villano-Sisargas, Estaca de Bares,
+  Cabo Peñas, Bilbao-Vizcaya; solo su sitio: sus datos no se usan) → «HORA
+  PELIGROSA» con las ciudades de Galicia a Cantabria → acercamiento de cámara
+  al golfo de Bizkaia (máscara fina `costa-norte-x4.png` de GEBCO,
+  `preparar_mascaras.py`) → las ciudades vascas → cierre de 2 s «Así creemos
+  que va a llegar el temporal» / «Este fin de semana, disfruta de la belleza
+  del mar… desde lejos.» (`CIERRE_COSTA`, también en el texto antes de
+  «Mándaselo a quien pesca contigo»). **Mikel (2026-12-18): nada de «el lunes
+  te enseñamos si acertamos» ni «aquí lo mediremos»: parece un juego.** Escala de 0 a 10 m de azul a rojo y
+  morado (paleta `temporal`). Las ciudades brillan en rojo mientras el reloj
+  (siempre hacia delante) pasa por su hora peligrosa.
+- Sin viento ni corrientes en el vídeo (se descartaron para no tapar las
+  olas). Test: `test/reels-datos.test.js` («temporal de costa»); ensayo en
+  las PR (`temporal-costa`).
+
+### «El miércoles es día de lubina»: después del temporal (2026-12-20)
+
+Variante del formato `temporal` para la zona `costa-norte-lubina` (mismo
+encuadre y máscaras que `costa-norte`, copiadas; `soloAMano`): se pide con
+`zona=costa-norte-lubina formato=temporal`. Config en `formatos-zonas.json`
+`temporal.costa-norte-lubina` (`modo: "lubina"`).
+
+- Datos: ola y periodo de pico (VTPK) de IBI y la turbidez MEDIDA por
+  satélite (SPM del L3 de la pluma, últimos `spm.dias` días, último dato sin
+  nubes de cada celda) en la vista del golfo (`temporal/descargar.py`,
+  `analizar.py` `lubina()`). Sin nivel del mar.
+- Guion (`guionLubina` de `formatos/temporal.mjs`, puro): solo si venía de un
+  temporal (ola a la vista ≥ `olaTemporal` al publicar) y el satélite ve ≥ la
+  mitad del golfo. Día bueno = el primero tras publicar en que ≥ 60 % de las
+  ciudades tienen el amanecer o el atardecer (±1 h de la salida/puesta del
+  sol, `sol()`) con la ola a ≤ 5 km **por debajo de** `calma` (3 m, con el
+  decimal que se enseña) y más baja que 6 h antes. El gancho y el cierre
+  dicen ese día («el miércoles es día de lubina», «¿Sales el miércoles?
+  Luego dinos si hemos acertado»). Si la imagen del satélite es de antes del
+  pico del temporal, el vídeo y el texto lo dicen. El texto avisa del mar de
+  fondo del día siguiente (`retorno()`: periodo de pico típico y ola máxima).
+- **v2 (2026-12-20, Mikel tras ver la v1: «no dice nada», «no da tiempo a ver
+  los datos», «de agua turbia, haría zoom en alguno», «no sé si el mensaje
+  queda claro»)**: UN mensaje y tiempo para leer (≥ 0,3 s por palabra; lo
+  comprueba el test). Vídeo (`temporal/lubina.py`, 22,8 s): 0-2 s vídeo propio
+  de Plentzia (`clip` en la config, `temporal/clips/`, sin sello, «Vídeo:
+  Plentzia, 20 dic») con la frase ENTERA desde el fotograma 0 «Después de la
+  tormenta, el miércoles es día de lubina» (Mikel: «ese mensaje de una, para
+  que enganche»; sigue en la banda hasta los 3 s y no se repite) → 3-7 s «La
+  mar baja y el agua sale turbia: / la lubina entra a comer» mientras la
+  cámara se acerca a UNA boca de río → hasta 13,2 s la boca quieta, «DATOS
+  REALES», con «AGUA TURBIA», «agua limpia», «Río X, en pueblo» y «Ahí busca
+  la lubina» → tarjetas de una en una (2,6 + 2,5 + 2,5 s, letra grande,
+  «PREVISIÓN OFICIAL», mapa quieto en una hora: solo se mueven las estelas):
+  «Gijón / 1,7 m mar adentro / al atardecer · 17:49»; en la banda,
+  «MIÉRCOLES 23 / ¡Es el momento, aprovéchalo!» (Mikel, 2026-12-20) → cierre
+  de 2 s. Portada 1000 ms (gancho sobre el vídeo). «Agua turbia», nunca
+  «agua tomada» (Mikel: «tomada» confunde).
+- **v4 (2026-12-20, lo que le dijo a Mikel un amigo pescador)**: 25 s. Tras
+  el gancho, la costa norte ENTERA (de Galicia a Euskadi) con la turbidez de
+  UNA imagen del satélite (`costa_turbia`: el día con más bocas turbias
+  ≥ `spm.umbral` o algo turbias ≥ `spm.umbralAlgo`; caja `spm.caja` de toda
+  la costa) y cada boca (oro turbia, ámbar algo turbia, blanco limpia, gris
+  nubes; fuera de la imagen, azul oscuro) → la cámara baja a una boca del
+  MISMO día (`zoomRio.preferir`: el río del spot del índice) → cartel «Ni
+  limpia ni chocolate: algo turbia es el agua de la lubina» con el índice de
+  pesca de Costaviva en un spot real, agua limpia → algo turbia, por especie
+  (lubina y sargo ⬆, dorada = —sin regla de turbidez— y caballa ⬇; v5, Mikel: «no pongas calamar y sepia», «pon dorada en vez de jurel»; «Muy turbia: …» dice las que bajan, `textoMuyTurbia`), sin sello
+  y con «no es una garantía de captura» → «MIÉRCOLES 23 / ¡Es el momento,
+  aprovéchalo!» con dos pueblos en una tarjeta → cierre. El índice sale de
+  `temporal/indice-turbidez.mjs` (la misma cuenta que la ficha del spot:
+  /prevision y /meteo de costaviva.org, `serieHorariaSpot`,
+  `contextoIndiceSpot`, `calcularVentana`; solo cambia `contexto.turbidez`)
+  y se apunta a mano en `indiceTurbidez` de la config (con `calculado`); el
+  guion no sale si no es del día bueno o si la lubina no sube. La turbidez de
+  la app (cámaras, por percentil) y la del satélite (g/m³) no son la misma
+  escala: el cartel usa las categorías de la app. Música `musica: "pesca"`
+  (musica.py, `generar_pesca`: 124-128 bpm, mayor, bombo en cada tiempo).
+- Boca del río (`zoom_rio` de `temporal/analizar.py`, config `zoomRio`): la
+  de la pluma más clara en UNA imagen del satélite (más celdas ≥ umbral a
+  ≤ 10 km, con ≥ 60 % del mar del encuadre sin nubes), con su fecha; nunca
+  mezcla días. Si es de antes del pico del temporal, lo dice («Satélite · 19
+  dic, antes del pico del temporal»). Nubes en gris (no parecen tierra).
+  Tarjetas: `tarjetas` de la config (grupos; de cada uno, el primero con
+  ventana buena; como mucho 3). Sin boca de río o sin vídeo, no hay reel.
+- **Rótulo de compartir** (2026-12-20, Mikel: visionado medio ~12 s, casi
+  nadie ve el cierre; compartidos 0,3-0,4 %): `compartir: {texto, desde,
+  hasta}` en el guion (genérico) → `video.dibujar_compartir` (pastilla pequeña
+  con un móvil dibujado, bajo los sellos; `sellos.alfa_compartir`). Aquí,
+  «Mándaselo a quien pesca contigo» de 3,8 a 6,4 s (v2); el cierre queda solo
+  para la llamada al alta.
+- Test: `test/reels-datos.test.js` («lubina»); ensayo en las PR
+  (`temporal-lubina`). Borrador: lunes 21/12 19:00 (Issue #1005, rehecho en v2).
+
+### «La ola de la previsión no es la que rompe en tu orilla»: mar de fondo (2026-12-20)
+
+Variante `modo: "fondo"` del formato `temporal`, zona `costa-norte-fondo`
+(`soloAMano`; máscaras copiadas de `costa-norte`): `zona=costa-norte-fondo
+formato=temporal`. Config en `formatos-zonas.json` `temporal.costa-norte-fondo`.
+
+- **Vídeos propios** (`observacion.clips`, en `temporal/clips/`): de Mikel,
+  autorizados el 20/12 (Plentzia para el gancho y Armintza, Lemoiz, para
+  «En Armintza rompían…», en pleno temporal; `inicio` y `recorte` por clip).
+  Se comitean recortados y **sin metadatos** (`ffmpeg -map_metadata -1`, sin audio, sin
+  GPS; el test lo comprueba) y sin personas a la vista. Es una
+  **observación, no una medida**: no lleva sello, solo «Vídeo: lugar,
+  fecha»; lo que rompía va como estimación a ojo (`estimacion`).
+- La cifra del modelo de ese momento (IBI, la ola más alta a ≤ kmOla km de
+  `observacion.punto` (a ≤ `observacion.km` km) a `observacion.hora` UTC; si los datos ya no llegan a
+  esa hora, `observacion.modelo` apuntado de /prevision) va en un panel bajo
+  el vídeo con su «PREVISIÓN OFICIAL»: `selloTramos` admite `y` (px) para
+  poner un sello fuera de su esquina (`sellos()` de `textos.mjs` →
+  `video.dibujar_sellos`).
+- Guion (`guionFondo`, puro): solo si el día de publicación (7-21 h) hay mar
+  de fondo de periodo largo (periodo de pico ≥ `periodoLargo` con ola ≥
+  `olaMin` en al menos la mitad de las ciudades; `marDeFondo`). Vídeo
+  (`temporal/fondo.py`, 21 s): gancho «Mar adentro: X m / En Plentzia,
+  esto:» sobre su vídeo → «En Armintza rompían unos 2–3 m» → fundido al mapa desde
+  el mediodía de la víspera → el periodo de pico grande y la ola y el
+  periodo por ciudad → «Con periodo largo llegan series mucho más grandes /
+  Ni rocas ni espigones expuestos» → cierre de 2 s con `CIERRE_CTA` y
+  «mira los avisos de AEMET». Compartir de 5 a 7,5 s.
+- Test: `test/reels-datos.test.js` («mar de fondo») y
+  `test/reels_datos_test.py`; ensayo en las PR (`temporal-fondo`). Primer
+  borrador: jueves 24/12 09:00.
+
+## «Vacía el mar»: relieve 3D público y compartible (2026-12-12, PROTOTIPO, PR #836)
+
+Una página por zona e idioma (Mikel, 2026-12-12): `/vacia-el-mar/costa-vasca`
+(es) y `/en/drain-the-sea/hauraki-gulf` (en). Bloque 3D del relieve real con
+un deslizador «Nivel del mar» de 0 al fondo (cuadrático), «▶ Vaciar», giro y
+zoom con el dedo (zoom hacia el dedo, doble toque para ir a un punto, «Ver
+todo»), etiquetas que salen al quedar al aire (solo pueblos y rasgos del
+fondo, nada de puntos de pesca), compartir (`?m=<metros>`), créditos y aviso
+«no sirve para navegar». Para prensa local y foros. Contador y llamada al
+alta desde el 2026-12-18 (sección «Embudo de los reels de “Vacía el mar”»).
+
+- **Páginas GENERADAS**: `functions/_lib/vacia-el-mar.js` (`PAGINAS_VACIA`:
+  textos, créditos, OG; `htmlVaciaElMar`) → `node scripts/vacia-el-mar/generar-paginas.mjs`
+  escribe `vacia-el-mar/<zona>.html` y `en/drain-the-sea/<zona>.html` (el test
+  falla si están desfasadas). El sitemap sale de `PAGINAS_VACIA`.
+  `/vacia-el-mar` y `/vacia-el-mar?zona=<id>&m=` (prototipo) → 301 a la página
+  (`functions/vacia-el-mar/index.js`). Lista blanca: `/vacia-el-mar` y el
+  prefijo `/vacia-el-mar/`; las inglesas entran por `/en/`.
+- **Zonas = datos**: `assets/vacia-el-mar/zonas/<id>.json` (+ `.bin` y fotos).
+  La página dice su zona en `<main data-zona>` (lista cerrada `ZONAS` de
+  `assets/js/vacia-el-mar-calculo.js`) y sus textos de botones en
+  `<script type="application/json" id="textos">`. Zona nueva = entrada en
+  `ZONAS` de `scripts/vacia-el-mar/preparar.mjs` + id en `ZONAS` del cálculo +
+  página en `PAGINAS_VACIA`.
+- **Datos** (`preparar.mjs`, desde la carpeta de trabajo del reel
+  `scripts/marketing/reel-fondo/preparar_datos.py`): vista general (vasco
+  300 m, Hauraki 150 m), teselas de 100 m al acercarse (vasco) y teselas de
+  25 m donde hay fuente fina:
+  - cabecera del cañón de Capbreton: SHOM, DTM 1/64' (2018) vía EMODnet
+    Bathymetry HRSM (`540_DTM_1-64_Canyon`), CC BY 4.0;
+  - Bermeo–Getaria (−2,93…−2,07, 43,30…43,58): isóbatas cada 5 m (−5 a
+    −295) de la «Batimetría de la Plataforma Continental» del MAPA, CC BY 4.0,
+    pedidas solo para esa caja por OGC API Features
+    (`wmts.mapama.gob.es/sig-api/ogc/features/v1`, colección
+    `pesca:ccmm_batimetria_plataforma`; la descarga entera de 871 MB lleva
+    reCAPTCHA y no hace falta) y pasadas a rejilla de 25 m con
+    `scripts/vacia-el-mar/mapa_plataforma.py` (Delaunay lineal; scipy).
+  Todo en Uint16; la malla gruesa se descarta bajo la fina, faldones contra
+  rendijas, lectura bicúbica, isóbatas cada 10 m de cerca.
+- **Fotos de la tierra** (`scripts/vacia-el-mar/fotos.py`, después de
+  `preparar.mjs`): se bajan UNA vez y van como webp propios (2048 px la
+  general, 512 px por tesela con tierra); la página no pide nada a terceros.
+  España PNOA (© IGN, CC BY 4.0, WMS `www.ign.es/wms-inspire/pnoa-ma`),
+  Francia IGN BD ORTHO (Licence Ouverte 2.0, WMS `data.geopf.fr/wms-r`),
+  Nueva Zelanda LINZ Basemaps aerial (CC BY 4.0). **Nunca** EOX s2cloudless
+  (no comercial). En el shader, foto solo en tierra (altura > 0), retocada
+  (menos saturación, punto ocre) y un hilo de arena en la orilla.
+  **Fotos finas** (~1,6 m/px, webp RGBA de 1,6 km a 1024 px: con 2048 px el
+  iPhone iba justo de memoria): solo la franja de tierra a menos de 1,5 km
+  del mar y los pueblos de Bakio a Hondarribia (PNOA); transparentes fuera.
+  Se cargan con la cámara a menos de 7 km, las 8 más cercanas
+  (`LOD_FINAS`), hasta 6 por malla (un sampler por hueco). Si crecen mucho
+  (más costa), mejor un bucket R2 que el repo. En tierra la cámara no se
+  acerca más de lo que da la foto del sitio (`distanciaMinimaFoto`, 1,5 px
+  de pantalla por px de foto) y fuera de la franja avisa «acércate a la costa».
+- **Mandos de mapa** (Mikel: «se gira cuando quiero ir en alguna dirección»):
+  MapControls (vendor, misma versión). Un dedo mueve el mapa sobre el suelo,
+  dos pellizcan, giran (giro de los dedos) e inclinan (los dos en vertical;
+  gestos propios en captura antes que los de MapControls). Ratón: izquierdo
+  mueve, derecho o Ctrl gira. Brújula (▲N) para volver a norte arriba.
+- Cada URL de datos lleva `?v=<huella>` de la zona (`<main data-version>`,
+  generar-paginas.mjs): sin ella, un iPhone siguió un día con el JSON viejo.
+- **Pantalla completa** (botón ⛶): API de pantalla completa donde existe y,
+  en el iPhone, «pseudo» con la clase `.pantalla-completa` en `<html>`
+  (escena fija a 100dvh, mandos flotando abajo con safe-area); se sale con el
+  botón, Esc o atrás. `?debug=1`: recuadro de diagnóstico encima de la escena.
+- Vista inicial calculada con las esquinas del bloque y el aspecto real del
+  lienzo (55° en vertical, 48° en horizontal); se recalcula al girar mientras
+  nadie haya movido la cámara. Nunca se guarda la cámara entre visitas.
+- three.js 0.170.0 **alojado aquí** (`assets/vendor/three-0.170.0/`, MIT, con
+  `LICENSE.txt`). Solo se importa con WebGL 2; sin él, mensaje e imagen OG.
+  Se dibuja solo cuando algo cambia; densidad de píxeles con tope 2 que baja
+  sola. `prefers-reduced-motion`: sin vuelos y «Vaciar» por paradas.
+- OG: `scripts/vacia-el-mar/captura-og.mjs`. Caché: `/assets/vendor/*` un año,
+  `/assets/vacia-el-mar/*` un día (versión en los nombres).
+- Tests: `test/vacia-el-mar.test.js` (en tests.yml) y las dos páginas en
+  `SIN_LOGIN` de las pruebas del navegador. Medida `vacia-el-mar`.
+
+## Lecciones de los reels (2026-12-12, decididas con Mikel)
+
+Caso real: «¿Por qué el pescado cambia de sitio en invierno?» (SST de Copernicus
+animada día a día) hizo ~1.700 reproducciones el primer día, 16,8 % de omisión,
+11 s de media y 4 seguidores, frente a ~110-134 de los anteriores (55-63 % de
+omisión). Los reels de stock del robot antiguo se quedaron en 5.
+
+- Datos reales que se mueven desde el primer fotograma; nada de stock ni IA.
+- Pregunta grande arriba en el primer segundo; cifras y fechas reales.
+- 15-20 s; un sitio con nombre que la gente reconozca.
+- Cierre en pantalla con «Mándaselo a quien pesca contigo» (EN «Send this to
+  your fishing buddy») + costaviva.org: los compartidos son lo que más empuja.
+- En el texto, una pregunta concreta para comentar sobre el tema del reel
+  (p. ej. «¿Hasta qué profundidad has pescado tú?»). Mikel no quiere la de
+  «¿A cuántos grados sales a pescar?».
+- No se puede cambiar el vídeo de un reel publicado sin perder el contador:
+  los cambios van en el texto o en reels nuevos.
+- Nada se publica sin el «sí» de Mikel (PUBLICACION_AUTOMATICA=false).
+- Público real del reel de temperatura (12/12): 99,9 % no seguidores, 95 %
+  España, 94 % hombres, 54 % de 45 a 64 años (85 % con más de 35). Letras
+  grandes y ritmo tranquilo; compartir pensando en WhatsApp; cuidar también
+  Facebook, donde está mucho de ese público.
+- **Movimiento y cifra en los 3 primeros segundos** (curva de retención del
+  «Vacía el mar» vasco, 13/12, aplicado con el sí de Mikel): con 3 s de mar
+  quieto al principio se fue la mitad en los 5 primeros segundos; luego la
+  retención quedó casi plana (40-50 %) hasta el cierre, donde cayó. Desde
+  el primer fotograma algo se mueve (el mar ya baja, la cámara ya va) y la
+  cifra real más llamativa sale con la pregunta (`cifraGancho` o la
+  respuesta debajo de la pregunta en `reels-datos/video.py`; el gancho de
+  `guiones.mjs` en «Vacía el mar»). Reels de 22-25 s con el centro apretado
+  y cierre de 2 s como mucho.
+- **Gancho entero desde el fotograma 0, primer fotograma con fondo y
+  portada elegida** (17/12, Cantabria v4: el fotograma 0, que Instagram usó
+  de portada, era mar azul, un poco de costa y «0 m», sin texto porque el
+  gancho entraba con fundido; 8 espectadores y 8 s de media en 30 min, Mikel
+  lo borró). En «Vacía el mar» (`montar-reel.mjs` + `rotulosMontados`,
+  `recorteDe` y `portadaMs` de `guiones.mjs`): se recorta 1 s del principio
+  de la grabación (`RECORTE_INICIO`, `recorteInicio` por zona) para que el
+  primer fotograma ya enseñe el fondo con el contador bajando; la pregunta y
+  la cifra salen sin fundido y enteras de 0 a 3 s como mínimo; y la portada
+  es un fotograma con el fondo vacío y las etiquetas (`portadaMs` del PIEZA →
+  `thumb_offset` de Instagram en `publicar-pieza.mjs`; `portadaUrl` →
+  `cover_url`). Lo comprueba `test/vacia-el-mar.test.js`. En cualquier reel:
+  nunca un primer fotograma vacío ni sin texto, y siempre portada elegida.
+
+### Ahora las aplica y las aprende el robot (2026-12-17, Mikel: «Que el robot aprenda»)
+
+Las lecciones de arriba ya no se aplican a mano: el robot de reels de datos
+las **comprueba** en cada borrador y **aprende** de los resultados reales
+cuándo publicar. Sin IA ni APIs de pago.
+
+- **Métricas comparables** (`metricas.mjs`): se mide desde las 24 h (antes
+  48 h) y se guardan dos medidas a edad fija, `hitos.h24` (24-48 h) y
+  `hitos.h72` (72-120 h). Cada reel de `reels-metricas.json` lleva su franja
+  (`publicacion`: día y hora LOCAL de su mercado y banda madrugada/mañana/
+  mediodía/tarde/noche), `cuenta`, `duracionS` (la del registro, que el robot
+  apunta al montar; si no, ffprobe del MP4 o la típica del formato) y
+  `derivadas` (compartidos y guardados por alcance en %, retención = visionado
+  medio / duración). Clave por `postId`: la misma campaña puede tener dos
+  publicaciones (Cantabria v1 y v5). Un reel que ya no existe en Instagram
+  (error 100 de la Graph API) queda `borrado: true`; solo se marca en reels
+  de la cuenta de España o ya medidos (con el token de España no se ven los
+  de otra cuenta). Cantabria v1 (17/12 08:40, `18134022748862364`) está
+  apuntado a mano como borrado.
+- **Lo aprendido** (`franjas.mjs` → `datos-robots/marketing/reels-aprendizaje.json`,
+  lo escribe `metricas.mjs` en cada pasada del robot): puntuación de cada reel
+  contra la mediana de su mercado con el alcance a 72 h (log2, entre −3 y +3),
+  la retención y ½ de la tasa de compartidos; borrado antes de 72 h = −3.
+  Medias bayesianas con K = 3 reels «fantasma» en la media global, por franja
+  (`mercado|día|banda`), por formato y por formato × finde/entre semana ×
+  banda. Los borradores descartados (Issue «not planned») siguen contando −3
+  en su formato (`aprendizaje.mjs`) pero no en ninguna franja: no llegaron a
+  publicarse.
+- **Día y hora** (`elegirFranja`): desde el primer día posible (antelación,
+  `cadaDias`, Issues abiertos del mercado), la mejor de los 7 días siguientes
+  × mañana 09:00 / mediodía 12:00 / tarde 18:30 (NZ 19:30) / noche 21:00, con
+  valor = a priori + franja aprendida + formato en esa banda − 0,15 por día de
+  espera. A priori: «vacía» el fin de semana a las 12:00 (el vasco, domingo
+  13/12 12:01 —no sábado—, fue el mejor con mucho; Cantabria un jueves por la
+  mañana, el peor); el resto, la tarde. Los disparadores, el primer día libre
+  (antes del pico), a la mejor hora. Secuencia común (`diaComun`): el día lo
+  elige el mercado guía (España) libre en los tres; cada mercado su mejor hora
+  ese día. **Una fecha (y hora) pedida a mano manda** (inputs `fecha`/`hora`
+  del workflow o `--fecha`/`--hora`). Las reglas de siempre no cambian (nunca
+  dos «vacía» seguidas, 7 días entre «vacía» por mercado, una cuenta por
+  país). El Issue lo dice arriba: «🕒 Hora elegida: domingo 12:00 — mejor
+  franja aprendida para vacía el mar (franja n=…)». No cambia nada ya
+  programado.
+- **Revisión** (`revision.mjs`, en cada borrador, con ffmpeg sobre el MP4):
+  (1) gancho visible en el fotograma 0 (letras claras sobre la banda oscura
+  de arriba); (2) el primer fotograma no es un mar de un solo color; (3) cierre
+  ≤ 2 s (cola quieta; `video.py` pasa de 2,5 a 2 s, reels de 16,5 s); (4)
+  portada elegida (los de `video.py`, a 1,5 s); (5) en «vacía», nunca más de
+  3 s seguidos de fotogramas casi de un solo color (≥ 95 % de una familia de
+  color y luminancia lisa): la cámara metida en el cañón por debajo de los
+  bordes, todo azul (Cantabria v5 perdía a la gente ahí; mejor la cámara por
+  encima, viendo costa y cañón). Umbrales comprobados con los MP4 reales del
+  14-29/12. Si falla: no hay Issue, la ejecución queda en rojo con el motivo y
+  la combinación formato|zona entra en `reels-revision-fallida.json`, que la
+  saca del elector 60 días (salvo a mano; se quita la línea al arreglar el
+  guion). En un ensayo, solo avisa (y lo pone en `issue.md`).
+- **Informe diario, los lunes**: una línea con la mejor y la peor franja y el
+  mejor y el peor formato, con números (`lineaSemanal`).
+- Tests: `test/reels-franjas.test.js`.
+
+## «Vacía el mar» en más zonas y prioridad del robot de reels (2026-12-13, Mikel)
+
+Caso real: el reel «Vacía el mar» de la costa vasca (13/12 12:00) hizo 2.864
+reproducciones en 4 h 40, 15 s de visionado medio, 15 guardados, 26 visitas
+al perfil, 7 clics al enlace de la bio y las 2 primeras altas orgánicas desde
+Instagram; el del mapa de temperatura, ~2.300 en total y 0 clics. Mikel: que
+sea lo primero del robot, pero «lo de vaciar, no todas seguidas».
+
+- **Zonas nuevas** (PR #870; 1,6-3,2 MB cada una, la vasca pesa 33: sin
+  batimetría fina; foto fina solo alrededor del puerto del reel, `FINAS` de
+  `fotos.py` con `caja`): `/vacia-el-mar/asturias` (cañón de Avilés −3.279 m y
+  llanura abisal −4.723 m en sus etiquetas; foto fina en Cudillero),
+  `/vacia-el-mar/tenerife` (la isla entera, del canal de Gran Canaria −2.681 m
+  al Teide; Los Cristianos), `/vacia-el-mar/rias-baixas` (talud −2.229 m;
+  puerto de Vigo), todas EMODnet + PNOA, y `/en/drain-the-sea/cook-strait`
+  (GEBCO suavizado con `suavizar_mar_km`, sin terrazas; LINZ: satélite de
+  10 m, rurales de Wellington y Marlborough y la urbana de 7,5 cm solo para
+  las fotos de cerca, `max_res_m` en `CAPAS_FOTO_ZONA` de `linz_nz.py`; puerto
+  de Wellington). Regiones de datos en `scripts/marketing/reel-fondo/regiones/`.
+  `/en/drain-the-sea/kaikoura` (14/12, Mikel tras las 16.400 reproducciones
+  del vasco: «exactamente el mismo, todo lo espectacular que puedas, en zonas
+  con cañones»): GEBCO suavizado (300 m); el fondo pasa de −1.000 m a menos
+  de 5 km de la costa (4,7 km en la rejilla) y el cañón de −2.200 m. La
+  orilla de GEBCO + Copernicus a 150 m salía en escalones de cerca: rejilla
+  fina de 25 m con el LiDAR de LINZ alrededor del pueblo y la península
+  (`scripts/vacia-el-mar/costa_fina_nz.py`, `finos` tipo rejilla). Foto solo
+  de la rural de Canterbury 2025 (la urbana de 5 cm daba otro color y salían
+  cuadros). Reel con `rumboEje` (vuelo bajo por el eje, del fondo a la
+  cabecera, como el vasco) y `ganchoEtiqueta` (la cifra del gancho sale de la
+  cabecera, no del fondo). Cook Strait pasa al mismo vuelo (antes lo veía de
+  lejos a 36 km). Storyboard de Mikel (14/12): Kaikōura usa el patrón
+  «ciudad-cañón» (bajo sobre el pueblo, alto hasta el final del cañón, entra
+  por el fondo, lo recorre hasta la cabecera, sube al cielo y gira ~180°).
+  Mirando mar adentro con el mar ya lleno sale todo azul: el final mira mar
+  adentro desde detrás del pueblo (`rumboFinal: -165`, `dFinal: 40`,
+  `elevFinal: 26`), con el pueblo y la península en primer plano.
+, Mikel a un seguidor: «¡Cantabria va en la
+  siguiente!»): talud a −3.317 m a menos de 40 km de la costa (sin nombre de
+  cañón: los datos no dicen cuál es); el reel llega a Santander con el mar a
+  −10 m, que en la rejilla de EMODnet deja la bahía casi sin agua; foto fina
+  en la bahía y Puerto Chico. La página centra siempre el bloque (en vertical
+  recorta los lados); el reel corrige el primer encuadre con `inicio`.
+  Zona nueva = región + entrada en `ZONAS` de `preparar.mjs` + `FUENTES`/`FINAS`
+  de `fotos.py` + id en `ZONAS` del cálculo + página en `PAGINAS_VACIA` (con
+  `fecha` para el sitemap) + OG (`SOLO=<zona> captura-og.mjs`) + navegador.
+- **Guion común** (`scripts/vacia-el-mar/guiones.mjs`, `ZONAS_REEL`): la
+  receta del vasco corregida con su curva de retención (22 s: el mar baja
+  desde el primer fotograma, 0-7 s, con la pregunta y la cifra del rasgo
+  en los 3 primeros; rasgo 7-12 s; puerto con el mar a `nivelPuerto`
+  12-18 s; el mar vuelve 18-21 s; cierre de 2 s), norte
+  arriba siempre, contador «NIVEL DEL MAR» abajo. Las cifras de los rótulos
+  salen de los datos: la profundidad de la etiqueta del rasgo redondeada hacia
+  abajo («más de 3.200 m») y la cota del guion en el puerto; lo comprueba
+  `test/vacia-el-mar.test.js`. De cerca, el fondo de −3.000 a −4.800 m es un
+  azul casi liso: el rasgo se recorre de lejos (`dEje` ~30 km).
+- **Montaje** (`scripts/vacia-el-mar/montar-reel.mjs`): rótulos (Playwright,
+  Fraunces/Atkinson), cierre de 2 s «Ahora tú · Vacía el mar en 3D ·
+  costaviva.org/<página>» + «Mándaselo a quien pesca contigo», música propia
+  (`reels-datos/musica.py`) y hoja de contactos.
+- **Formato `vacia` del robot** (`formatos/vacia.mjs`): sin descargas; graba
+  en Actions con el Chrome del runner y WebGL por SwiftShader (comprobado en
+  la PR #871: ~0,65 fotogramas/s, unos 25 min los 870; `timeout-minutes: 75`).
+  Solo zonas con `revisado: true` en `ZONAS_REEL` (alguien ha mirado los
+  fotogramas): hoy Asturias, Tenerife y Cook Strait; Rías Baixas tiene guion
+  pero falta afinarlo (en el ensayo el puerto de Vigo quedaba bajo el rótulo). Pie con enlace a la página de la zona
+  y UTM. Zonas del robot con `vacia` en `zonas.json`; las ya publicadas a mano
+  (vasco, Hauraki) están en `HECHAS` y cada zona sale una sola vez.
+  **Prioridad con cadencia**: `prior` 1,5 en `aprendizaje.mjs` (la
+  puntuación del formato se encoge hacia él, no hacia 0) y, con
+  `calendario.mjs`, `cuota { max: 1, ventana: 3 }` + `cadaDias: 7` +
+  `unaVezPorZona`: nunca dos `vacia` seguidos en un mercado, como mucho 1 de
+  cada 3 y uno por semana; a mano no cuenta. Las campañas
+  `reel-vacia-el-mar`/`reel-drain-hauraki` se clasifican como `vacia`, así
+  que sus métricas de Instagram lo mantienen
+  arriba (o lo bajan) como a los demás. La fecha propuesta de un formato con `cadaDias`
+  respeta esos días desde su última pieza en el mercado aunque se pida a mano
+  (`robot.mjs`, `hueco`). Ensayo de las PR a 6 fotogramas/s
+  (`VACIA_FPS`).
+
+## Embudo de Nueva Zelanda y Portugal (2026-12-13, Mikel: «mejorar al máximo lo de NZ para que de allí también nos lleguen altas. Como de Portugal»)
+
+Datos del 13/12 (GSC + `visitas_publicas` + `auth.users`): en las dos últimas
+semanas NZ hizo 23 clics de Google (3.700 impresiones, posición ~18) y
+Portugal 19 (860, posición ~12); en 30 días las páginas /en/ recibieron ~70
+visitas de buscadores y solo 2 clics en «Start free» (`paso_cta` con campaña
+`en_spots`). Altas: **una** en inglés (8/11) y **ninguna** en portugués. Fugas
+encontradas y arregladas (PR «Embudo NZ y Portugal»):
+
+- **/empieza solo estaba en español**, y ahí llevan los reels de NZ
+  (`20261206-reel-acierto-nz-b-calamar`: 11 visitas de Facebook) y el robot de
+  reels. Ahora va en es/en/pt con el i18n de la app (claves `empieza.*`, en
+  `PAGINAS_I18N` del test) y, en inglés desde NZ (zona horaria o
+  `utm_campaign=bio-nz`), con los precios en NZD (`empieza.letra_nz`). Pasa el
+  idioma al alta (`/login?alta=1&lang=xx`). Sin la cinta de Black Friday.
+- **`?lang=en|pt|es`** en cualquier página con i18n (`deUrl()` de
+  `assets/js/i18n.js`): elegido a mano > `?lang=` > perfil > región >
+  navegador. No se guarda.
+- **Bios de Instagram por país**: `/nz` (functions/nz.js) → `/empieza?lang=en`
+  con `utm_campaign=bio-nz`; `/pt` (functions/pt/index.js) →
+  `/empieza?lang=pt` con `bio-pt` (antes, 301 a los pesqueiros de Portugal).
+  Como `/ig` (bio de España).
+- **Emails en su idioma**: el alta (email y Google) guarda
+  `user_metadata.idioma`; antes solo `condiciones_alta_idioma`, y los emails
+  de bienvenida y de la prueba (que leen `idioma`) salían en español al alta
+  de NZ. El portugués de esos emails falta: las funciones SQL de
+  `avisar-fin-prueba` solo distinguen `en`/`es` (propuesta aparte, con SQL).
+- **Portugal abre el mapa en Portugal** (`vistaInicial` de index.html; antes
+  Bizkaia). Las vistas guardadas «Portugal» y «Canarias» del selector ahora
+  encuadran su zona al arrancar (antes solo NZ).
+- **Portada del login**: en inglés y portugués, las mareas y pesqueiros
+  enlazan a /en/ y /pt/; desde NZ, las regiones de NZ; en portugués, Portugal
+  la primera.
+- Las visitas a /pt/ **no se cuentan** (`paginaContada` solo conoce /en/):
+  necesita SQL (`pt_spots`, `pt_mareas`, `pt_especies` en
+  `contar_visita_publica`), en PR aparte pendiente del sí de Mikel.
+
+### «Esvazie o mar» na Nazaré y mercado `pt` del robot de reels (2026-12-13)
+
+- **Página** `/pt/esvazia-o-mar/nazare` (primera de «Vacía el mar» en
+  portugués; `TEXTOS_PT` en `functions/_lib/vacia-el-mar.js`): EMODnet +
+  Copernicus DEM, de Peniche a São Martinho y mar adentro hasta la boca del
+  cañón (caja −10,25/−8,95 × 39,36/39,78; ×3 en vertical). Cifras de los
+  datos: cabeza del cañón a −272 m a 3,4 km de la costa (−200 m a 1,6 km),
+  «Canhão da Nazaré» a −4.172 m (rótulo «mais de 4.100 m»). Región de datos:
+  `scripts/marketing/reel-fondo/regiones/canhao-nazare.json` (`nazare.json`
+  es la del reel antiguo «¿Qué hay bajo…?», no tocarla).
+- **Fotos de Portugal**: `dgt-pt-2018` de `fotos.py` = Ortofotos 2018 de la
+  DGT (CC BY 4.0, dados.gov.pt), WMS solo en EPSG:3857/3763 y PNG, pedido
+  como teselas WebMercator y con nivel ≥ 12 (por debajo sale blanco). Las de
+  2021 (`dgt-pt`) solo cubren el norte (hasta ~39,58° N) y la costura en la
+  Nazaré se veía: no mezclarlas. El servidor corta conexiones (curl 35):
+  repetir `fotos.py` hasta 0 fallos (la caché salta lo ya bajado).
+- **Reel**: guion `nazare` de `guiones.mjs` con **`rumboEje`** (Mikel: «como el
+  vuelo de Capbreton»): el mar se vacía desde el primer fotograma, la cámara
+  vuela a lo largo del eje del cañón del fondo hacia la costa mirando hacia
+  donde va, vuelve a norte arriba al llegar y acaba en la Nazaré con el mar a
+  −30 m (el cañón sigue con agua junto a la playa); rótulos en portugués
+  (`rotulos()` admite `pt`). El resto de zonas siguen siempre norte arriba.
+- **Mercado `pt`** del robot (`--mercado pt`, solo a mano: no hay cron hasta
+  que exista la cuenta de Instagram de Portugal): zona `pt-nazare` con
+  `formatos: ["vacia"]` (solo formatos con textos en portugués), hora 18:30
+  de Lisboa, campañas con `-pt-` (`aprendizaje.mjs` las separa). Las piezas
+  del robot son siempre `soloManual`. Las zonas `portugal-norte`, `lisboa` y
+  `algarve` siguen en el mercado `es` (en español) hasta que sst/temporal
+  tengan textos en portugués.
+- Las páginas en inglés de «Drain the sea» llevan a `/empieza?lang=en` (antes
+  a /en/spots, sin alta).
+
+### Una cuenta de Instagram por país y la misma secuencia en los tres (2026-12-13, Mikel)
+
+- **Los reels de NZ y Portugal NO salen de la cuenta de España**
+  (@costavivaapp). `scripts/marketing/cuentas.mjs`: cada pieza lleva `cuenta`
+  (`es`/`nz`/`pt`; en las antiguas se deduce del mercado o de «-nz-»/«-pt-»
+  en la campaña) y se publica SOLO con las credenciales de esa cuenta:
+  `META_PAGE_ACCESS_TOKEN_NZ` (secret), `META_IG_BUSINESS_ACCOUNT_ID_NZ` y
+  `META_PAGE_ID_NZ` (variables; NZ = @costaviva.nz, Página «Costaviva New
+  Zealand», id 1421740947699164); igual con `_PT`. Sin ellas,
+  `publicar-pieza.mjs` sale con código 5 («pendiente de la cuenta…») y la
+  publicación automática avisa en el Issue y espera. Para activar NZ o
+  Portugal: crear esas variables y el secret (los workflows ya los pasan).
+  `publicar-borrador-instagram.mjs` ya no crea borradores de NZ en la cuenta
+  de España.
+- **Misma secuencia** (`secuencia.mjs`, test `test/reels-secuencia.test.js`):
+  las 3 pasadas semanales del robot de reels de datos (job `plan` de
+  `reels-datos-robot.yml`, o «todos» a mano) eligen un formato con el
+  aprendizaje de España y preparan su pieza en España, NZ y Portugal, cada
+  una con su zona, idioma y cuenta, el mismo día a la hora fuerte local
+  (18:30 Madrid y Lisboa, 19:30 Auckland). Cada mercado con sus reglas
+  (cuota, cadaDias, unaVezPorZona, nunca dos seguidos); sin zona posible, se
+  salta. Los borradores se graban uno detrás de otro (`max-parallel: 1`: el
+  mismo registro). El vigía diario de disparadores sigue siendo por mercado.
+
+### Patrón de reel «ciudad-cañón» (2026-12-13, storyboard de Mikel para la Nazaré)
+
+Mikel: «Debiera empezar sobrevolando la ciudad y mientras el agua desaparece…»
+y, corregido, «al revés, entra al cañón por el final». `guionCiudadCanon` de
+`scripts/vacia-el-mar/guiones.mjs` (zona con `patron: "ciudad-cañon"`, o
+`grabar-reel.mjs <zona> x.mp4 --patron ciudad-cañon`), tiempos en
+`TIEMPOS_CC`: 0-4 s bajo sobre el pueblo (`puerto`, con foto fina) y el mar ya
+baja; 4-7,5 s mar adentro por encima del cañón vacío hasta su final; 7,5-9 s
+baja y entra por el final girando hacia la costa; 9-15,5 s recorre el `eje`
+(se da de la cabecera al fondo; se vuela al revés) entre las paredes;
+15,5-18,5 s sale por la pared de la cabecera y sube al cielo; 18,5-21,5 s gira
+y el mar vuelve a 0 m; cierre de 2 s. El encuadre final se ajusta con
+`kFinal`, `dFinal`, `elevFinal` y `rumboFinal` (mirando solo mar adentro el
+final es todo azul: en la Nazaré, `rumboFinal: -15` con la costa a la
+derecha). Rótulos propios (`rotulos()`), test en `test/vacia-el-mar.test.js`.
+Para otros cañones junto a un pueblo (Kaikōura, Setúbal…): mismo patrón.
+
+**Variante «trepar la pared final»** (2026-12-14, Mikel tras ver la v2 de la
+Nazaré y Kaikōura: «más lento por el cañón», «subir la pared final como
+quien la escala», «salir al cielo viendo lo cerca que está la cabeza del
+faro»). Solo en las zonas con `trepar` (hoy `nazare`, `kaikoura` y `setubal`): `tiempos` propios (22,5 s + 2 de cierre); alto mirando el cañón
+vacío (`altoHasta`); entra en `entrada` y no por el fondo (menos cañón y más
+despacio: ~4 km/s de pico, antes más de 30); el punto mirado va por el fondo
+(`zEje`, metros por vértice, sacados de los datos: el test lo comprueba; la
+página acepta la altura del punto mirado en `vista` solo con `?grabar=1`),
+`dEjeFin`/`elevEjeFin` acercan la cámara al llegar; `trepar.ruta` ([x, y, z])
+sube del pie de la pared a la orilla con la cámara baja (`d`, `elev`) mirando
+pendiente arriba; sale al cielo retrocediendo hasta `centroFinal` con la
+cabecera y la costa juntas, y el mar vuelve. `farol` = etiqueta solo del reel
+(grabar-reel.mjs la añade al JSON de la zona en la grabación; la página
+pública no cambia) desde `desde` s, más su rótulo (cifra sacada de los datos
+y comprobada en el test): «Farol da Nazaré» (el canhão pasa de −150 m a
+0,93 km) y «Kaikōura Peninsula» (más de 1.000 m a menos de 5 km de la
+orilla). Kaikōura: su eje empieza en el pie de la pared (x −22); su fondo de
+GEBCO suavizado, con la luz de la página, salía azul plano por dentro del
+cañón (también a 40 km). Desde el 17/12 lleva `luzCanon` (luz baja del norte,
+de lado al vuelo) y `realceCanon` (relieve ×4 de la sombra fijo) desde que
+entra hasta que sube al cielo, con `dEje` 20 → 14: paredes y borde de la
+plataforma legibles. Son ganchos solo de la grabación
+(`__vaciaElMar.luz`/`realce` con `?grabar=1`); la página no cambia.
+
+### Patrón «costa-cañón»: Cantabria v2 (2026-12-17, Mikel)
+
+Mikel rechazó la v1 de Cantabria (8-14 s de azul oscuro liso, sin vuelo por
+un cañón): «haz como el otro [el vasco]. Vete al cañón a un punto más al
+norte y vuelve por él para salir en Santander. La visual aérea del principio
+debe mostrar la costa y el cañón en su totalidad y pon algunos letreros con
+la profundidad y algún punto». `guionCostaCanon` de `guiones.mjs` (zona con
+`patron: "costa-cañon"`, tiempos en `TIEMPOS_COSTA`). La v3 (más alto, subida
+en vertical) le pareció «igual que el otro». **v4** (mismo día, Mikel: «cuando
+va por el cañón, más lento y que se vean los bordes superiores para tener
+perspectiva, menos recorrido de cañón (similar al de costa vasca) y de ahí
+subir para llegar a Santander, darse la vuelta, y ver el llenado, en
+velocidad normal y completo, de principio a fin»): 0-3,5 s aérea de toda la
+costa y los cañones, norte arriba (`aerea`: [x, y, d, elev]), el mar vacío
+en 3,5 s; 3,5-6 baja al tramo; 6-13 recorre solo 22 km del cañón (el surco
+encajado que serpentea por la llanura de −3.500 m; en el talud no se ve un
+cañón sino un campo de cárcavas) a ~3 km/s, mirando hacia la costa a 11 km
+y 16° con el punto mirado 150 m por encima del fondo (`sobreFondo`): el
+surco delante con sus dos bordes y el talud al fondo; carteles de
+profundidad («−3.520 m»…, «fondo del cañón», a la decena, de los datos) y,
+solo en la grabación, luz rasante (`luzCanon`), relieve realzado
+(`realceCanon`) y rampa más clara (`colorCanon`; `luz()`, `realce()` y
+`color()` de `window.__vaciaElMar` con `?grabar=1`); 13-17,5 sube (`cielo`)
+y vuela a Santander mirando al sur; 17,5-19,5 se da la vuelta (mira al
+norte, al fondo vacío); 19,5-24,5 vuelve el mar entero, de −4.191 m a 0
+(`fondo·(1−k)²`: más tiempo en lo somero), separándose hasta
+`finalLlenado`. 25 s + 2 de cierre.
+
+- **Zona `cantabria` v2** (`version: 2` en `ZONAS` de `preparar.mjs`: los
+  ficheros pasan a `cantabria-v2*`): toda la costa, de San Vicente de la
+  Barquera a Castro Urdiales, y mar adentro hasta 44,22° N, con teselas de
+  100 m también en lo hondo (`corte_detalle: -4300`; con la rejilla de 300 m
+  el cañón era un azul liso). 4,8 MB.
+- **Nombres de los cañones**: gacetero de Marine Regions (nombres de GEBCO/
+  SCUFN): «Santander Canyon» (MRGID 4714, 44,0 N −3,633) y «Torrelavega
+  Canyon» (MRGID 4717, 44,283 N −4,0); el eje sale de EMODnet (camino más
+  hondo). Cifras de las etiquetas (EMODnet): cañón de Santander −3.602 m,
+  cabecera −706 m a 24,9 km de Santander, cañón de Torrelavega −4.124 m.
+
+### Kaikōura v4: costa-cañón (2026-12-18, Mikel: «Kaikōura, sigue la estética del de costa vasca que funcionó bien»)
+
+La v3 (ciudad-cañón, PR #925) no pasaba la revisión: 9,5 s seguidos de azul
+de un solo color dentro del cañón (#941). Mikel: «un recorrido corto y lento
+por el cañón, viendo bien sus paredes, pero sin cometer el error de
+Cantabria». La zona `kaikoura` pasa al patrón «costa-cañón» (Cantabria v4)
+con tiempos propios (21,5 s; montado 22,5 s con el cierre):
+
+- 0-3,5 s aérea con norte arriba: costa, península y el cañón entero hasta la
+  llanura de −2.200 m; el mar vacío en 3,5 s.
+- 5,5-10 s: solo los últimos 12,6 km del cañón (−1.440 m a la cabecera,
+  −1.210 m), ALTO (`dEje` 22 km, 26°, punto mirado 150 m sobre el fondo),
+  mirando a la costa: las dos paredes, la plataforma y la costa siempre en el
+  encuadre; luz rasante del este y rampa más clara (`colorCanon` 0,55).
+- 10-12,5 s sube la pared de la cabecera (`cielo` en la plataforma) y vuela
+  a Kaikōura (12,5-14); 14-16 se da la vuelta hacia mar adentro
+  (`rumboPuerto: -150`) separándose a 16 km (`dGiro`, opción nueva de
+  `guionCostaCanon`: sin ella, como Cantabria) para que el cañón se vea desde
+  el principio del llenado; 16-21 vuelve el mar entero con el pueblo, la
+  península y la costa en primer plano (mirando solo mar adentro con el mar
+  lleno sale todo azul).
+- `marcas` (grabar-reel.mjs): etiquetas solo del reel con `sub` y
+  `desde`/`hasta`, como `farol`: «−1,420 m / −1,300 m / −1,210 m · canyon
+  floor», de los datos a la decena (el test lo comprueba).
+- El rótulo «Nos damos la vuelta…» ya sale en el idioma de la zona («We turn
+  around…», «Damos a volta…»).
+- Vídeo `assets/marketing/reels/datos/2026-12-19-vacia-nz-kaikoura.mp4`
+  (borrador aparte, cuenta `nz`, `soloManual`); el de la v3 (#894) sigue en
+  su ruta.
+
+### Asturias v2: dos cañones (2026-12-20, Mikel: «Cuando se vacía el mar, tiene que ir por un cañón y volver por el otro, siempre desde una altura superior al cañón para que no se vea todo azul»)
+
+La v1 (guion tipo) tenía ~6 s de un solo color con la cámara metida en el
+cañón, no se veía volver el mar y llevaba el cierre viejo. La zona `asturias`
+pasa al patrón «costa-cañón» con dos opciones nuevas de `guionCostaCanon`
+(sin ellas, Cantabria y Kaikōura no cambian):
+
+- `vuelta` (`en`, `texto`, `sub`, `d`, `elev`, `ancho`): `eje` es un solo
+  vuelo en U, cañón abajo hasta la junta y el otro cañón arriba. En la junta
+  la cámara sube y sale el rótulo de la vuelta en `tiempos.volver`, que
+  calcula `tiemposCostaCanon` (el momento en que el vuelo pasa por la junta).
+- `rumbosEje` ([[k, rumbo], …]): la cámara gira alrededor del punto mirado.
+  Mirar adelante bajando mar adentro es todo fondo abisal azul, y mirar a la
+  costa desde el norte saca la cámara del bloque (se ven el borde y el
+  vacío). Por eso va siempre del lado de la costa, mirando al norte-noroeste,
+  alta (`dEje` 44 km, 58°), con la plataforma, las paredes y los dos cañones
+  en el encuadre. El test comprueba que la cámara queda dentro del bloque.
+- Los dos cañones, de la rejilla (lo más hondo de cada franja de 1 km):
+  - el de **Avilés** baja de −1.100 m frente a Cudillero hacia el noroeste y
+    luego al norte. Es el del gacetero de Marine Regions (MRGID 36126),
+    junto a su eje;
+  - el **de al lado**, al este, nace en un collado a −500 m y baja al norte.
+  - Se juntan a −4.552 m (x −23, y 30,3).
+  - La literatura (Gómez-Ballesteros et al. 2014) cita El Corbiro y La
+    Gaviera al este del de Avilés, pero no se pueden ubicar aquí con
+    seguridad: el segundo va sin nombre.
+- `ocultar` (grabar-reel.mjs): etiquetas de la página que no salen en el
+  reel. «Cañón de Avilés» de la página cae lejos del eje del gacetero; en el
+  reel va como marca, en su sitio. `salida.sub: null`: el rótulo de salida
+  sin etiqueta de los datos.
+- 23,6 s de grabación, 24,6 s montados con el cierre nuevo. Al llenarse,
+  la cámara se separa hasta ver los dos cañones: el agua sube por ellos y
+  luego por la plataforma. Vídeo
+  `assets/marketing/reels/datos/2026-12-20-vacia-asturias.mp4` (Issue #877).
+
+### «Esvazie o mar» em Sesimbra: o canhão de Setúbal (2026-12-14)
+
+- **Página** `/pt/esvazia-o-mar/sesimbra` (zona `setubal`): EMODnet +
+  Copernicus DEM + DGT 2018, do Cabo Espichel a Tróia e mar adentro até ao
+  fim do canhão (caja −10,05/−8,72 × 37,98/38,58; ×3 en vertical; 7 MB).
+  Cifras de los datos: «Canhão de Setúbal» a −4.272 m (rótulo «mais de
+  4.200 m»), cabeza del cañón a −349 m a ~10 km de la costa de Tróia; el eje
+  pasa a ~17 km al sur de Sesimbra (−980 m). Región:
+  `regiones/canhao-setubal.json`. Sesimbra y no Cascais: Cascais está sobre
+  el cañón de Lisboa, no el de Setúbal.
+- **Reel** (`setubal` en `ZONAS_REEL`, patrón ciudad-cañón): la cabecera está a
+  25 km de Sesimbra y la plataforma de delante es lisa, así que el guion tiene
+  tres opciones nuevas de `guionCiudadCanon` (sin ellas, igual que antes):
+  `haciaInicio`/`rumboInicio`/`dSalida` (0-4 s mirando al sur, al cañón
+  que aparece delante de la villa, subiendo más deprisa) y `centroFinal` (el
+  punto mirado al final, fuera del eje: la bahía, la Arrábida, Setúbal y
+  Tróia llenándose, `rumboFinal: -10`).
+- **Reel v3** (14/12, Mikel: lo mismo que en la Nazaré): `trepar` también
+  aquí. Entra en el eje a −1.000 m (x 25: 17 km de cañón en 6 s), trepa la
+  pared de la cabeza hacia el este (de −346 m a la plataforma a −50 m en
+  ~5 km; la pared no llega a la orilla: el test lo admite con
+  `orilla: false`) y sale al cielo mirando a tierra desde el mar
+  (`centroFinal [46,5, 2,6]`, `rumboFinal: -78`) con la cabeza y la costa en
+  el encuadre. Etiqueta y rótulo del reel: «Praia do Carvalhal» (Grândola,
+  38,3056 N −8,7805 O), la tierra más cercana a la cabeza según los datos
+  (Sesimbra a 24 km, Cabo Espichel a 30, la punta de Tróia a 21): «Em frente
+  à Praia do Carvalhal · mais de 300 m a menos de 10 km» (−300 m a 9,3 km;
+  el test lo comprueba).
+- Robot: zona `pt-setubal` (mercado `pt`, solo `vacia`, máscara en
+  `mascaras/`). Borrador del 29/12 en Issue aparte (`soloManual`, cuenta `pt`).
+
+## Egress de Supabase: nada lee el bucket sin copia (2026-12-14, aviso de restricción para el 21 dic)
+
+Ciclo 3 dic - 3 ene, a los 11 días: 8,77 GB de "cached egress" (límite 5 GB
+del plan gratis) y 3,81 GB de egress. Si sigue por encima, Supabase restringe
+el proyecto (la API contesta 402 y la app se rompe). Medido en los
+edge_logs de 24 h (`query_logs` del MCP de Supabase, solo lectura):
+
+- **Functions de Cloudflare, ~65 %** (~1,3 GB/día sin comprimir): la Cache
+  API es **por centro de datos**; ~55 centros (buscadores desde ORD, IAD,
+  ATL, SEA...) volvían a bajar ENTERO cada fichero cuando caducaba su copia:
+  `mar/celdas/*` (cada 6 h), `prevision/es.json` (0,56 MB cada 10-15 min),
+  `atmosfera/pasado/<región>/<día>` (que ya no cambia, cada 15 min),
+  `prevision/nz.json`. El `cf.cacheTtl` del fetch no sirve (supabase.co es
+  otra zona de Cloudflare: su caché, que Supabase cobra).
+- **Robots de Actions, ~27 %**: `prevision-precalculada.yml` (cada 30 min)
+  bajaba en cada pasada `mar/spots.json` (3,4 MB), `mar/nz/spots.json`
+  (1,7 MB), `atmosfera/todos.json` y `nz.json`.
+- Sesiones de Claude en la nube (AWS/GCP, UA `node`), ~7 %; navegador directo
+  al bucket, ~1,5 %.
+
+Arreglo (sin coste, sin SQL):
+
+- `leerConCache` en `functions/_lib/instantaneas.js`: la copia se guarda
+  7 días (`RETENER_S`) con su ETag y su hora; pasada la frescura de siempre
+  (`ttlEdge`) se pregunta con `If-None-Match` y, si no cambió, Supabase
+  contesta **304 sin cuerpo** (0 bytes). Si Supabase falla o da 402, se sirve
+  la copia (la edad máxima la siguen vigilando `comprobarEdad` y
+  `MAX_EDAD_PRECALCULADA_MIN`). La usan `leerInstantanea` y
+  `leerPrevisionPrecalculada`.
+- **Segundo nivel global, Workers KV (`env.FUENTES_KV`, opcional)**: aun con
+  304, cada centro tiene que bajar UNA vez cada versión nueva (~1.600 pares
+  centro-celda al día solo en `mar/celdas/*`, ~450 MB/día). Con el binding, el
+  primer centro que baja una versión la deja en KV y los demás la leen de ahí
+  (gratis); solo se escribe en KV con un 200 (versión nueva, ~500/día como
+  mucho, límite gratis 1.000). Sin el binding todo funciona igual. **Pendiente
+  de Mikel**: Cloudflare → Storage & Databases → KV → crear `costaviva-fuentes`;
+  Pages → costaviva → Settings → Bindings → KV namespace, nombre
+  `FUENTES_KV`, en Production (y Preview); "Retry deployment".
+- Pasados de MET de antes de ayer (`atmosfera/pasado/<r>/<día>-*`): frescura
+  7 días (ya no cambian).
+- `/fg/<ruta>` (`functions/fg/[[ruta]].js`): el navegador pide los ficheros
+  del bucket a la propia web, que los sirve con `leerConCache`. En el código
+  del navegador la URL del bucket solo está en `assets/js/fuentes-url.js`
+  (`URL_FG`: `/fg/` en el navegador, el bucket en Node).
+- Robots: `scripts/fuentes/cache-disco.mjs` (con `CV_CACHE_INSTANTANEAS`)
+  guarda la copia en disco y revalida SIEMPRE (304); `actions/cache` la pasa
+  de una pasada a otra en `prevision-precalculada.yml`. Otro robot que lea
+  mucho del bucket: importa ese módulo y añade el mismo paso de caché.
+- `test/egress-supabase.test.js` falla si el navegador vuelve a leer el
+  bucket directamente o una Function lo lee sin `leerConCache`.
+
+Sesiones de Claude: si ejecutas a mano scripts que leen instantáneas, pon
+`CV_CACHE_INSTANTANEAS=/tmp/cv-cache` para no bajar lo mismo cada vez.
+
+**Segundo paso (2026-12-17): celdas por punto y ficheros comprimidos.**
+Medido 24 h tras el despliegue anterior (16-17 dic, sin KV): ~1,2 GB/día,
+ya no por revalidar sino por versiones nuevas en ~55 centros:
+`mar/celdas/*` 554 MB (1.691 pares centro-caja; 0,28 MB por lectura para
+servir UNA celda a /meteo/marine de un punto, sobre todo buscadores en las
+páginas de spots), `prevision/es.json` 231 MB y `prevision/nz.json` 71 MB
+(cambian cada 30 min: el 304 no ayuda), robots de Actions ~160 MB
+(`mar/spots.json`, `mar/nz/spots.json`, `atmosfera/todos.json`, `nz.json`).
+Supabase cuenta el tamaño del objeto (los `content_length` del log son sin
+comprimir aunque el fetch pida br), así que:
+
+- `descargar-ibi.py` escribe además, por caja, `mar/celdas-i/<k>.json`
+  (solo coordenadas, sin fecha: igual cada día, 304) y una celda por fichero
+  `mar/punto/<lat>_<lon>.json` (nombre como lo escribe JS: `44`, no `44.0`,
+  `num_js`). `celdaCercana` lee índice(s) + UNA celda (~6 KB comprimida)
+  en vez de 1-4 cajas; sin índice o sin la celda, la caja como antes.
+- `PREFIJOS_GZ` (`functions/_lib/instantaneas.js`): `subir-storage.mjs`
+  (`subidas-gz.mjs`) sube también `<ruta>.gz` (gzip -9, application/gzip;
+  `mar/punto/` SOLO en .gz) y `leerConCache(url, { gz: true })` lee el .gz,
+  lo descomprime una vez (DecompressionStream, nativo) y guarda el texto en
+  la copia y en KV; si el .gz no existe, el normal. `/fg/` sigue leyendo el
+  normal. prevision/es.json: 564 KB -> 36 KB.
+- Esperado sin KV: celdas ~30 MB/día (pares centro-celda x ~6 KB),
+  previsiones ~25 MB, robots ~20 MB, resto ~60 MB: ~0,15 GB/día
+  (~4,5 GB/mes, bajo los 5 GB). Con `FUENTES_KV`: ~0,05 GB/día.
+- Un fichero grande nuevo que lean las Functions o los robots: añádelo a
+  `PREFIJOS_GZ` (y súbelo con `subir-storage.mjs`). Lo vigila
+  `test/egress-supabase.test.js`.
+
+## Editar el JSON PIEZA de un Issue desde una sesión de Claude (2026-12-17)
+
+Al guardar el cuerpo de un Issue desde una sesión en la nube (`gh api -X PATCH`),
+si el JSON de `<!-- PIEZA … -->` va **compacto** (`"clave":"valor"`), en el
+Issue aparece un "`` " colado al principio de `publicUrl` y tras la primera
+palabra de `captionInstagram` (pasó en #873, #905 y #889). Con separadores
+con espacio (`json.dumps(p, ensure_ascii=False)`, es decir `"clave": "valor"`)
+se guarda limpio. Después de editar, vuelve a leer el Issue y comprueba que
+el JSON PIEZA no tiene ningún `` ` ``. Los robots de Actions no están afectados.
+
+## Ola que rompe: modelo físico para cualquier punto de la costa (2027-01-01, etapa 1)
+
+Mikel: «el objetivo único es que el algoritmo fuera capaz de acertar, solamente
+con boyas, modelos, corrientes, etc., la ola que hay en cada punto de la costa.
+Las cámaras deberían ser un double check… y todo sin intervención humana».
+Primera etapa de tres (2: bucle autónomo de discrepancias y cierre
+bidireccional costa↔boyas; 3: validador con avisos como indicios, «Estoy
+aquí» y previsión por plazo).
+
+- **Modelo** (`functions/_lib/ola-rompiente.js`, puro, sin IA): exposición
+  del punto (36 rumbos, `exposicion-costa-datos.js`) × reparto direccional del
+  oleaje y refracción → Komar-Gaughan (rotura desde aguas profundas, el periodo
+  cuenta) → saturación por el fondo `Hsat·tanh(K·Hb/Hsat)`, `Hsat = 0,78·(hb +
+  marea)`. Parámetros por tramo (cámara) `K`, `hb`, `sigma`, `fiabilidad` y
+  `usar`; los puntos sin cámara usan los globales y su propia exposición.
+- **Exposición** (`scripts/oleaje-reglas/exposicion.mjs`, GEBCO_2026 por
+  OPeNDAP, público y sin clave): para cada spot y cámara, rayos cada 10° hasta
+  25 km; «abertura» = cuánto mar hay antes de tocar tierra. Se regenera a mano
+  al añadir spots (~3 min). Resolución ~460 m: un espigón o un cabo pequeño
+  (Urgull en la Zurriola) no se ven; lo corrige el `K`/`hb` del tramo.
+- **Robot** `aprender-ola-rompiente.yml` (domingo 04:17 UTC y a mano; sin IA;
+  ~6 min de Actions a la semana, gratis en repo público; respeta
+  `AUTOMATION_PAUSED` y se salta Dependabot): `scripts/oleaje-reglas/aprender.mjs`
+  junta espuma.jsonl + etiquetas de Claude + de Supabase (Mikel ×5, «Ola real
+  que veo» ×3; sin la clave no reescribe nada), ajusta por rejilla con pérdida
+  robusta |log| y atracción al global, mide fuera de muestra (validación
+  cruzada por días; «sin su cámara» = el tramo no aprende de su cámara) y
+  escribe `datos-robots/oleaje-reglas/BENCHMARK.md`,
+  `historial-benchmark.jsonl` y `functions/_lib/ola-rompiente-datos.js`.
+  Guarda de seguridad (no de valor): si el error fuera de muestra de hoy es
+  > 10 % peor que el de la última pasada que subió parámetros
+  (`historial-benchmark.jsonl`), se quedan los vigentes. Pérdida con bandas:
+  una etiqueta «más de 3 m» no castiga lo que pasa de 3 m (su centro, 3,5 m,
+  no es un techo) y «menos de 0,5 m» lo que queda por debajo.
+- **/prevision**: física en los spots SIN cámara (`orillaEstimada: true`,
+  antes enseñaban el mar abierto como si rompiera eso; desde la etapa 2
+  también bahías y puertos) y en los de cámara cuyo tramo gana en el
+  benchmark (`usar: "fisico"`).
+  Bloque: `fuenteOrilla: "fisica"`, `orillaBanda` (log-normal, se abre
+  0,004/h con el plazo) y `fiabilidad` (% de aciertos ±0,5 m fuera de
+  muestra por tamaño de mar). La app dice «🏖 orilla estimada» y
+  «fiabilidad N %». Las lecturas de cámara en vivo siguen mandando (etapa 2
+  las convierte en el contraste).
+- **Benchmark** (verdad = etiquetas): MAE 0,29 m frente a 1,19 m del modelo
+  tal cual (lo que enseñan las apps) y 1,54 m de la boya; «sin su cámara»
+  0,46 m. Tabla completa en BENCHMARK.md.
+- **Cuadro de mando** (los escribe el robot cada domingo, desde el primer día
+  con datos): `fiabilidad-diaria.json` (% de estimaciones con error ≤ 0,5 m
+  ese día, nuestra fuera de muestra y la tradicional = Hs del modelo; ventana
+  de 7 días con < 5 puntos; objetivo 90 %) y `tamano-diario.json` (variables
+  de `VARIABLES_MODELO`, fuentes vivas ese día, puntos cubiertos,
+  observaciones acumuladas, parámetros aprendidos y `reglas_fijas`, que se
+  detectan en el código con `scripts/oleaje-reglas/tamano.mjs` REGLAS_FIJAS:
+  al quitar una regla, baja sola; objetivo 0; y señales de aprendizaje:
+  `correcciones_aplicadas`/`_descartadas` (pasadas del robot que subieron o
+  no parámetros), `error_medio_m` y `acierto_temporal_pct` (±0,5 m con ≥ 3 m
+  fuera), fuera de muestra; `discrepancias_*` y `cierre_pct` quedan en null
+  hasta la etapa 2). La fiabilidad de un tramo en
+  la app necesita ≥ 10 puntos de ese tamaño de mar; si no, la del global.
+- **Marco del algoritmo** (`functions/_lib/algoritmo/modulos.js`): el dueño
+  del algoritmo lleva olas, viento, corrientes, marea, temperatura, turbidez
+  e índice de pesca. Cada variable es un módulo con el mismo contrato
+  (`variables`, `predecir` = pata A de fuera a la costa, `invertir` = pata B
+  de la costa a fuera, `verdad`, `benchmark`, `aprendizaje`) sobre un estado
+  compartido por punto y hora (`estadoPunto`: mar, marea, viento, corriente,
+  agua, río). `RESIDUOS_CRUZADOS` lista los contrastes entre variables que se
+  medirán al enchufar cada módulo. Hoy solo está `ola_rompiente`; su
+  `invertir` (bisección) es la base del cierre bidireccional de la etapa 2.
+- **Comité de módulos** (`resolverDesacuerdo` en el mismo fichero): si un
+  residuo cruzado pasa de la incertidumbre, los módulos implicados proponen
+  hipótesis (qué entrada, parámetro o fuente falla) y se prueban fuera de
+  muestra. Acuerdo = la que no empeora a ninguno y mejora la suma; se aplica
+  como campeón/aspirante. Sin acuerdo, el caso va a
+  `datos-robots/algoritmo/desacuerdos.json` (`{fecha, modulos, tema, nivel:
+  "módulos"|"vicepresidente"|"comité", acuerdo, estado}`) con el nivel
+  siguiente. Con un solo módulo aún no hay casos (fichero `[]`).
+- Test: `test/ola-rompiente.test.js`.
+
+## Ola que rompe, etapa 2: cierre bidireccional y bucle autónomo (2027-01-01)
+
+Mikel: «ambas dos patas (costa y boyas) deben atacarse mutuamente… una
+propiedad conmutativa»; «no quiero reglas sino secuencias lógicas»; «la visión
+de la ola debe ser un double check»; «quita todas las reglas fijas».
+
+- **Cierre** (`scripts/oleaje-reglas/cierre.mjs`, sin IA): por cada
+  observación de la orilla, pata A (la física predice la orilla) y pata B
+  (`MODULO_OLA.invertir`: qué Hs de fuera haría falta para ver lo visto).
+  Cierra si A→B→A vuelve a lo medido fuera (boya y modelo) y B→A→B a lo visto,
+  dentro de su incertidumbre (`SIGMA_OBS`, `SIGMA_FUERA`, sigma del tramo;
+  la de B se divide por la elasticidad orilla/fuera). Si no cierra, se
+  comparan hipótesis por inconsistencia total (suma de z²) + coste previo
+  (`PREVIO`): modelo de fuera, boya, observación (barata para una cámara,
+  cara para una etiqueta de Mikel), parámetro del tramo en ese sector (solo si
+  el error se repite con el mismo signo ≥ 70 % en ≥ 8 casos) o el fondo.
+  «Explicada» si gana con margen; si no, «abierta». Traza en palabras
+  (`traza`) en `datos-robots/oleaje-reglas/razonamiento.jsonl` (14 días; solo
+  números y cámaras) y en RESUMEN.md.
+- **Corrección autónoma**: factor por tramo y sector de dirección
+  (`correccionesSector`), encogido hacia 1 con n/(n+10), acotado 0,6–1,6 y
+  aceptado solo si mejora en las dos mitades de días (pares/impares). Va en
+  `tramos[c].sectores` de `ola-rompiente-datos.js` (multiplica K). Con las
+  correcciones se vuelve a decidir `usar` (física o coeficiente) y la
+  fiabilidad de cada tramo.
+- **Comité**: cámaras cuyas lecturas no cierran y apuntan a la imagen (≥ 50 %
+  de ≥ 8) → `resolverDesacuerdo` entre «vision» y «ola_rompiente»; sin
+  hipótesis que se pueda probar aquí, escala a «vicepresidente» en
+  `datos-robots/algoritmo/desacuerdos.json`.
+- **Cámara = contraste**: en los bloques con física, la lectura de la cámara
+  ya NO sustituye a la orilla (`oleaje-camaras.js`): queda en
+  `contrasteCamara {visto, previsto, dentroDeBanda, pocoSegura}` y entra en
+  el cierre. Los cocientes 0,25–3 y 0,6–1,6 solo actúan en el camino del
+  coeficiente.
+- **Reglas fijas quitadas del camino de la física**: abrigo escrito a mano
+  (bahías y puertos van con la exposición de GEBCO: Pasaia, Hondarribia,
+  Getaria…), cocientes de cámara (contraste), techos y guardas del
+  coeficiente de costa (solo los recorre un tramo con `usar: "coef"`).
+  `reglas_fijas` de tamano-diario.json cuenta las que siguen en el código Y
+  en el camino de algún spot (`reglasFijasVigentes`, `camino: "coef"`); el
+  estrechado del rango a 0,3 m es presentación (el centro no cambia; la
+  incertidumbre va en `orillaBanda`) y no cuenta. Cámaras sin tramo (pocas
+  etiquetas) usan la física global.
+- `fiabilidad-diaria.json`: ventana de 7 días si el día tiene < 20 puntos.
+- Meteoalarm (aviso costero Severe el 1/1 en Gipuzkoa, Bizkaia y Cantabria)
+  entrará en la etapa 3 como indicio, nunca como regla.
+
+## Ola que rompe, etapa 3: indicios, previsión por plazo y «Estoy aquí» (2027-01-01)
+
+- **Indicios** (`functions/_lib/indicios-costa.js`, puro): avisos costeros
+  oficiales de Meteoalarm (EUMETNET con AEMET e IPMA; Atom público sin clave,
+  atribución obligatoria `ATRIBUCION_METEOALARM`). `aviso-temporal.yml` los
+  deja cada 3 h en fuentes-gratuitas `avisos/costeros.json`
+  (`scripts/oleaje-reglas/indicios.mjs`, paso con `continue-on-error`).
+  `/prevision` pone `indicioAviso {zona, nivel, z, sospecha}` en cada bloque:
+  verosimilitud log-normal de nuestro mar de fuera con ese nivel de aviso
+  (`PRIOR_AVISO`, punto de partida que se re-estimará con el histórico). Un
+  indicio **nunca cambia la ola**: si no cuadra (|z| > 2), baja la fiabilidad
+  y lo marca para el cierre. El 1/1 hubo aviso costero Severe en Gipuzkoa,
+  Bizkaia y Cantabria: con 4,3–4,7 m fuera cuadra (no es sospecha).
+- **Vecinos**: los bloques con física ya no se recortan por la regla de
+  vecinos (su coherencia sale de la exposición y del cierre); sí sirven de
+  vecino. `recorte_vecinos` cuenta como regla fija del camino del coeficiente.
+- **Previsión por plazo**: el archivo diario de `pronosticos/` guarda desde el
+  1/1 también `hs`, `periodo` y `dir` previstos; `puntuarPrevision`
+  (modelo.mjs) cruza cada etiqueta con lo que se dijo a +6/+24/+48/+72 h:
+  modelo tal cual, coeficiente de antes y física. Tabla en BENCHMARK.md y en
+  `historial-benchmark.jsonl` (`prevision`); se llena sola con los días.
+- **«📍 Estoy aquí»** (`assets/js/estoy-aqui.js`, botón en «¿Salgo?», también
+  `/?aqui`): GPS (o lo escrito: spots, pueblos de costa y, si no,
+  `/geocodificar?q=`) → el punto de costa más cercano de /prevision, su ficha
+  y una línea que explica cuánto mar llega a la orilla, si es estimación y si
+  hay aviso. La posición se redondea a ~100 m y no sale del móvil ni se
+  guarda. Plan: el de la ficha del spot (plan.js); ola y marea, para todos.
+
+## Módulo del viento: benchmark contra las boyas (2027-01-01, CAD)
+
+- **Módulo** `functions/_lib/algoritmo/viento.js` (puro, en `MODULOS` de
+  `modulos.js`): viento a ras de mar = `max(0, a + b·v_MET)·f(sector)`;
+  recta por boya encogida hacia la global n/(n+300), factor por sector de 45°
+  encogido hacia 1 n/(n+60), acotado 0,6-1,6; sin boya, la global. `invertir`
+  = qué viento del modelo haría falta para lo medido.
+- **Verdad**: anemómetros de las boyas de Puertos del Estado (marca 1) con la
+  misma lectura de `comparar-boyas.mjs` (`observaciones`, ahora exportada).
+  Uso interno: en el repo solo errores agregados y parámetros
+  (`test/viento-modulo.test.js` lo comprueba).
+- **Robot**: paso «Módulo del viento (domingos)» del job `comparativa` de
+  `fuentes-gratuitas.yml` (o a mano con `parte=comparativa`;
+  `continue-on-error`). `scripts/viento/benchmark.mjs` usa los pronósticos
+  de MET archivados (`datos-robots/fuentes/pronosticos/`) y escribe en
+  `datos-robots/viento/`: `BENCHMARK.md`, `fiabilidad-diaria.json` (mismo
+  formato que la ola; acierto = error ≤ 2 m/s; cada día predicho con lo
+  aprendido hasta D−2), `historial-benchmark.jsonl` y `parametros.json`
+  (campeón; el aspirante se entrena sin los últimos 7 días y solo entra si no
+  es peor en ellos; `anterior` = vuelta atrás).
+- Primera pasada (1/1, 16 boyas, 35 días fuera de muestra): **80 % frente a
+  59 %** de MET Norway tal cual (MAE 1,27 frente a 1,98 m/s); ajuste de
+  altura por ley logarítmica 69 %; sin su boya 73 %. La app aún no lo usa.
+- Inventario de módulos: `datos-robots/algoritmo/MODULOS.md`; diseño de la
+  capa de integración: `datos-robots/algoritmo/INTEGRACION.md`.
+
+## Ola que rompe: acierto a ±0,3 m, ruido de la verdad y «lo que ves en Windy» (2027-01-01)
+
+- **±0,3 m** (Mikel: «0,3 es suficiente») al lado de ±0,5 m en todo:
+  `metricas` (`ok03`), tablas de BENCHMARK.md (cada celda: error · sesgo ·
+  % ≤ 0,5 m · % ≤ 0,3 m), previsión por plazo, `fiabilidad-diaria.json`
+  (`fiabilidad_03`, `fiabilidad_tradicional_03`, misma ventana de 7 días) y
+  RESUMEN.md. `MARGEN_ESTRICTO_M` en modelo.mjs.
+- **Ruido de la verdad** (`ruidoVerdad`): pares de medidas de la misma cámara
+  con ≤ 1 h entre ellas (cámara-cámara separadas ≥ 10 min, cámara-etiqueta,
+  etiquetas de origen distinto). Una lectura que repite exactamente la
+  anterior no cuenta (Riverton repetía la cifra horas). Tabla en BENCHMARK.md:
+  ningún modelo puede coincidir con la verdad más que ella consigo misma.
+- **Modelos de Windy/Windguru como indicio**: `modelos-externos.yml` (diario,
+  sin IA ni clave) guarda la Hs de NOAA WaveWatch III («GFS Wave») por el
+  ERDDAP de PacIOOS en la celda de mar de cada cámara y su previsión a 72 h
+  (`scripts/modelos-externos/ww3.mjs` → `datos-robots/modelos-externos/`).
+  Columna «Lo que ves en Windy/Windguru» en BENCHMARK.md y su previsión por
+  plazo. Nunca entra en la física. Open-Meteo, nunca; ECMWF WAM y DWD
+  EWAM/GWAM (CC BY 4.0) pendientes de un lector de GRIB2. Licencias:
+  `datos-robots/fuentes/LICENCIAS.md` (registro: fuente nueva = fila nueva).
+
+## Encuadres que no se reconocen con temporal (2027-01-01, Mikel: «he visto las olas de Donostia en nuestras cámaras y la app dice 4,5 metros. No creo que es así»)
+
+Mikel, mirando la cámara: «rompe entre 1 y 2» (4,3-4,4 m fuera, boya Pasaia
+II 4,05-4,39 m del 311°). /prevision daba 4,34 m en la orilla de Donostia.
+
+**Por qué el robot no lo veía (causa raíz, todas las cámaras):**
+- La huella del encuadre (`huella()` en `espuma.mjs`) es la mitad INFERIOR
+  del fotograma, que en casi todas las cámaras es MAR. Con temporal el mar se
+  vuelve blanco y la huella deja de parecerse a la referencia (dibujada con mar
+  tranquilo y sol): justo con mar grande salía `otro_encuadre`. Además las
+  sombras del sol en la referencia (Mutriku) la hacían fallar con nublado.
+- Las rondas de la Diputación cambiaron: Donostia pasa por ~8 planos cada
+  ~5 min (la referencia `playa` ya no existe; `principal` sale con otro zoom);
+  el dique de Mutriku llega ahora a x≈0,72 (el ROI antiguo caería en su muro);
+  Orio repite el monte con varios zooms; Sopela alterna un plano cerrado. El
+  robot miraba 6 segmentos (~2 min): a Donostia no le daba la vuelta.
+- Donostia: `otro_encuadre` en 305 de 324 lecturas desde el 10/12 (85 % desde
+  octubre); sus 18 «ok» eran del plano `principal` entre las 12 y las 14 UTC
+  con sol (el de la referencia). Sin lectura, el coeficiente de costa de mar
+  grande (5 etiquetas, 0,179) queda «fuera de calibración» (N_MIN 10) y, sin
+  techo (`CAMARAS_SIN_TECHO`), se enseñaba el mar abierto.
+- Con el plano bien reconocido la espuma tampoco servía: el umbral de espuma es
+  RELATIVO al recorte (mediana o cuartil bajo + margen) y con la zona entera
+  blanca contaba 0,001-0,04, o sea «ola pequeña».
+
+**Qué se cambió (sin IA):**
+- `zonaHuella` por encuadre (`espuma.mjs`, `huellaEncuadre`): la huella solo
+  mira lo que no cambia con el mar (monte, edificios, dique, horizonte), en una
+  rejilla de 64×36, con su propio umbral `similitudMinima`; `elegirEncuadre`
+  elige el que más supera su umbral (con el mismo umbral para todos es la regla
+  de antes). Sin `zonaHuella`, la huella de siempre: las demás cámaras igual.
+  La zona nunca puede pisar el ROI (test).
+- Encuadres nuevos, con referencia del 1/1/2027 11:40-12:06 UTC:
+  `donostia/kiosko` (hacia Ulia con el acristalado; 0,99 entre sus
+  fotogramas, 0,70 el siguiente plano; umbral 0,95), `mutriku/paseo` (0,93),
+  `orio/monte` (0,97: solo el zoom de la referencia), `sopelana/cerrado`
+  (0,9). Calibración propia por encuadre: empiezan con las muestras automáticas
+  y las etiquetas.
+- Donostia mira hasta 16 segmentos (`intentos`, ~5,5 min) y para en cuanto
+  mide un plano (`bastaUnEncuadre`); `espuma-camaras.yml` pasa a 15 min de
+  tiempo máximo (con luz tardaba ~2 min).
+- Estado `saturada` (`medirEspuma(..., { guardaSaturada })`, solo cámaras de
+  España con encuadre fijo; nunca la zona dinámica ni Bakio, que tiene la imagen
+  velada y su referencia ya saldría saturada): ≥ 85 % del recorte claro y sin
+  color, con textura (desviación ≥ 0,06, no es niebla) y menos de un 20 % de
+  espuma contada. No da altura (el spot sigue con el coeficiente de costa) y no
+  calibra la escala de espuma.
+- Las etiquetas de Claude de fotogramas `saturada` cuentan para el
+  **coeficiente de costa** (`etiquetasClaudeSoloCoefCosta` en
+  `calibracion.mjs`, las usa `escribirCalibracion`): la banda que se ve en la
+  orilla vale aunque la espuma no. Es la etiqueta de mar grande que le faltaba
+  a la guarda de calibración. Primeras: Donostia `kiosko` del 1/1, banda 1-2
+  (lo que vio Mikel), en `etiquetas-claude.jsonl`.
+- No se puso techo a Donostia (Mikel: «no creo que la solución sea poner un
+  tope sino medirlo bien»): se mide y se etiqueta.
+- Vigía `vigia-encuadre-camaras.yml` (diario 16:41 UTC, sin IA ni secretos,
+  `scripts/oleaje-camaras/vigia-encuadre.mjs`): cámara con más de un 80 %
+  `otro_encuadre`/`dudosa` en 48 h (mínimo 12 lecturas), o sin ninguna lectura
+  mientras las demás sí tienen → Issue «Cámaras de oleaje sin encuadre» (email a
+  Mikel), comentario diario, se cierra solo. El primer día habría avisado de
+  Donostia, Mutriku, Getaria (stream con 404 desde el 28/12), Mundaka (la foto
+  de KOSTASystem está parada desde el 25/10: `imagen_vieja`) y Napier.
+- Tests: `test/oleaje-camaras-encuadre.test.js` (con fotogramas reales del
+  temporal en `test/fixtures/oleaje-camaras/*.rgb.gz`, RGB 320×180 en gzip
+  porque CI no tiene ffmpeg).
+
+**Sin arreglar (mirado el 1/1):** Zumaia barre sin repetir plano (la
+referencia `a` ya no sale; con temporal todo el plano es espuma); Deba
+cambia entre planos que la huella apenas separa (53 % «ok»); Berria (zona
+dinámica) falla cuando el zoom no deja orilla; Castro sale `dudosa` con
+nublado porque el agua gris de la bahía es clara y uniforme como una niebla
+(regla de `FRACCION_BRILLANTE_DUDOSA`); Getaria y Mundaka, caídas. Para añadir
+un plano: fotogramas de la ronda cada ~20 s durante ~5 min, elegir uno
+repetible, referencia + `zonaHuella` sin mar + `similitudMinima` por encima
+del siguiente plano.
+
+## Guarda de calibración de la orilla (2026-12-19, temporal del 19/12)
+
+/prevision daba en Donostia «0,5–0,6 m en la orilla» con 3–3,5 m y 13 s
+fuera: el coeficiente de mar grande de Zurriola salía de 5 etiquetas y la
+cámara estaba en otro encuadre. Regla (`coefCostaDe` en
+`functions/_lib/coef-costa.js`, igual para todas las cámaras y vecinas):
+el tamaño de mar de ahora necesita `N_MIN_CALIBRACION` (10) etiquetas en esa
+cámara; el sub-bin de periodo solo se usa con 10 o más (si no, el del
+tamaño); y si el modelo trae `hsMax` por tamaño (lo guarda
+`aprenderCoefCosta` desde hoy), el mar no puede pasar de hsMax × 1,2. Si no
+se cumple, `fiable: false`: /prevision usa el camino de los spots sin cámara
+(mar abierto o abrigo estático, también para la mar de fondo) y marca el
+bloque `orillaFiable: false, motivoOrilla: "fuera_de_calibracion"`; no se le
+aplica la corrección por cámara ni el recorte por vecinos; la tabla del
+navegador (`tablaOrillaSpot`) deja `null` en esos huecos. El panel y la
+tarjeta de /empieza enseñan el mar abierto y «Con este mar, la orilla puede
+ser mucho mayor: no tenemos datos fiables». Nunca bajar el mínimo para
+«recuperar» una orilla pequeña: se arregla etiquetando fotos de mar grande.
+Desde el 2026-12-23, con techo (sección siguiente).
+
+## Índice de mar 0-100 y techo de la orilla (2026-12-23, Mikel: «Si. 80 o más»)
+
+Comparado con el temporal del 20/12 y días normales (Bakio 7,5 m y 57 km/h
+daba «agitado 76», casi como un día de 2 m): nuevo índice, más alto = MEJOR.
+
+- **Fórmula, una sola copia**: `assets/js/indice-mar.js` (script clásico,
+  `window.IndiceMar`; los módulos lo importan por efecto, como
+  nivel-indice.js). La usan `index.html` (mapa y ficha), `assets/js/tabla.js`,
+  `assets/js/hoy-zona.js` y `functions/_lib/mar-bueno.js`. Test:
+  `test/indice-mar.test.js`. `nota = 100 × fOla × fViento`: fOla = 1 hasta
+  0,5 m de ola efectiva y 0 a 4 m (lineal); ola efectiva = ola × √(T/10) con
+  T > 10 s, T = periodo de pico de la mar de fondo si esa mar de fondo es al
+  menos la mitad de la ola (si no, el de la ola). fViento = 1 hasta 10 km/h y
+  0 a 50 km/h; el viento contra la ola cuenta hasta ×1,2 ((1 − cos Δ)/2).
+  Ola de la orilla solo con `orillaFiable`; si no, la de mar abierto.
+- **Niveles** (`nivel-indice.js`, `CORTES_MAR` [20, 50, 80]): 80-100
+  perfecta (verde), 50-79 con ojo (amarillo), 20-49 mala (coral), 0-19 no
+  salgas (violeta, `--nota-nosalgas`, nivel `nosalgas`). Leyenda del mapa
+  con 4 filas; la tabla, escala `semaforo4` (4 colores, `--nosalgas-fondo`).
+- **Aviso de mar bueno**: 2 bloques de día seguidos con índice ≥ 80
+  (`UMBRAL_INDICE_MAR`, elección de Mikel).
+- **Techo de la orilla** (`techoOrillaSpot`/`tablaOrillaSpot().techo` en
+  `coef-costa.js`): fuera de calibración, la orilla no pasa de mar abierto ×
+  el coeficiente de mar MEDIANO de la cámara (sin partir por periodo). El
+  bloque sigue `orillaFiable: false` y lleva `orillaTecho: true, coefTecho`;
+  la ficha dice «~2,7 m en la orilla (estimación, fuera de calibración) · mar
+  abierto 7,3–7,6 m». El índice usa el mar abierto, y la regla de vecinos y
+  la corrección por cámara no lo tocan (se saltan `orillaFiable: false`).
+  **Donostia (y Pasaia, con su cámara) se quedan como estaban**:
+  `CAMARAS_SIN_TECHO`.
+  2027-01-01: tampoco se le pone techo con el temporal del 1/1 (4,34 m en la
+  orilla; Mikel: «no creo que la solución sea poner un tope sino medirlo
+  bien»): se arregló el reconocimiento de encuadres y se etiqueta el mar grande
+  (sección «Encuadres que no se reconocen con temporal»).
+- Casos de regresión (tests): Bakio 20/12 índice 0 y orilla ~2,7 m;
+  Plentzia ~2,5; Castro ~1,1; Donostia sin cambios; Sopelana 0,6 m y 7 km/h
+  → más de 90; A Coruña 17/12 (2,2 m, 28 km/h contra la ola) → ~18.
+- Nunca Open-Meteo: los datos son los de /prevision (Copernicus + MET Norway).
+
+## Música con ACE-Step: una pista propia por reel (2026-12-23; estilo B desde el 2026-12-24)
+
+**B suave (2026-12-24, Mikel sobre la B en la lubina y el agua turbia: «muy
+estridente»)**: ánimo `suave` de `ace.py` con caption propio («gentle
+cinematic instrumental, warm soft strings and piano, light acoustic guitar,
+subtle soft percussion… no brass, no cymbals, no synthesizer, 90 bpm») y
+−18 LUFS con pico −2 dBFS (`VOLUMEN`). Con `musica-reel.yml` (ánimo
+`suave`) se sacan 3 pistas por reel (id con sufijo -s1/-s2/-s3, otra semilla)
+y se elige la de menos agudos por encima de 4 kHz y sin saltos de volumen;
+se pone en el MP4 con `-c:v copy` (vídeo igual). Así van #1058 (lubina,
+-s3), #1074 (agua turbia, -s3) y #1070 (Rías Baixas, -s1).
+
+Cada reel con música lleva su **propia** pista instrumental, generada en local
+con **ACE-Step 1.5** (github.com/ACE-Step/ACE-Step-1.5, licencia **MIT**; la
+ficha del modelo en Hugging Face dice que lo generado se puede usar
+comercialmente; en la UE lo generado por una máquina no tiene autor, así que
+no hay derechos de nadie). Corre en la CPU del runner: sin API de pago.
+
+- **Dónde:** `scripts/marketing/musica-ace/` (`ace.py` caption, semilla,
+  registro y posproceso; `ejecutar_ace.py` corre dentro del entorno de
+  ACE-Step; `aviso.mjs` el aviso del texto). Lo llama `musica.guardar(...,
+  reel=, animo=, cierre=)` de `reels-datos/musica.py`: video.py (todos los
+  formatos de datos), `vacia-el-mar/montar-reel.mjs`, `montarVideo` de
+  `reel-comun.mjs` (reel del acierto) y `reel-especie-es/sargo.py` /
+  `reel-especie-nz/kahawai.py`. Los reels ya publicados no se tocan.
+- **Caption: estilo suave** (Mikel, 2026-12-24: la pista 1 sonaba «metálica,
+  artificial» y la B, cinematográfica con metales, «muy estridente»):
+  «gentle cinematic instrumental, warm soft strings and piano, light acoustic
+  guitar, subtle soft percussion, calm and evocative, mellow, no brass, no
+  cymbals, no synthesizer, 90 bpm, major key» + «no vocals», con un retoque
+  suave por ánimo: `base` (90 bpm), `vacia` («slowly evolving, sense of
+  wonder», 90), `temporal` («a little more movement, steady soft pulse»,
+  100). **Nunca** nombres de artistas, canciones ni «al estilo de» nadie;
+  siempre instrumental. A mano se puede probar otro caption (`ACE_CAPTION`,
+  `ACE_BPM`; inputs `caption`, `bpm` e `intentos` de musica-reel.yml).
+- **Un reel ya montado, en Actions:** `.github/workflows/musica-reel.yml` (a
+  mano: reel, segundos, ánimo, cierre) deja la pista como artefacto; luego
+  se remezcla con `montar-reel-pesca.mjs … --musica pista.wav` sin regrabar.
+  En la sesión de Claude ACE-Step se queda sin memoria (~14,5 GB en el VAE).
+- **Una pista distinta por reel:** semilla = hash(id del reel + intento);
+  `datos-robots/marketing/musica-usada.json` (reel, semilla, caption, ánimo,
+  duración, fecha; sin datos personales) impide repetir semilla + caption: un
+  reel que se vuelve a montar saca otra pista. Los ensayos apuntan aparte.
+- **Sonido:** recorte a la duración del reel, −18 LUFS con pico a −2 dBFS (desde el 24/12, «muy estridente»; antes −16 y −1)
+  (la sintetizada queda entre −15 y −19 LUFS) y fundido bajo la tarjeta de
+  cierre.
+- **El modelo de lenguaje (5Hz LM) siempre apagado** (`thinking` y CoT en
+  false; ni se descarga): en CPU se va a 15 GB y revienta. Solo DiT turbo,
+  VAE y Qwen3-Embedding (~6 GB). `ACESTEP_VAE_DECODE_CHUNK_SIZE=32` (si no,
+  el VAE también revienta). ~70 s por pista de 20 s en 4 CPU.
+- **Respaldo:** sin `ACE_STEP_DIR`, con `MUSICA_ACE=0` o si ACE-Step falla,
+  sale la sintetizada de musica.py de siempre y se avisa (`::warning::`).
+- **Aviso en el texto:** solo si la pista salió de ACE-Step, línea final
+  discreta «Música generada con IA (ACE-Step)» (en: «Music generated with AI
+  (ACE-Step)»; pt: «Música gerada com IA (ACE-Step)»), dejando 240
+  caracteres de margen para lo que se añade al publicar (≤ 2.200 UTF-16).
+- **Actions:** `.github/actions/ace-step` (commit de ACE-Step y revisión de
+  Hugging Face fijos, torch 2.10.0 CPU, modelos en `actions/cache`) en el
+  `borrador` de `reels-datos-robot.yml`, en un solo ensayo de PR (`sst-es`)
+  y en `robot-reel-instagram.yml` solo para el acierto. Nunca falla el job:
+  si no se instala, la sintetizada. ~4-5 min de instalación (1-2 más sin
+  caché) + ~1,5 min por pista.
+- **En local:** clon de ACE-Step con `.venv` (torch CPU, requirements sin
+  torch/triton/flash-attn, `uv pip install --no-deps -e .`) y
+  `ACE_STEP_DIR=<clon> python3 scripts/marketing/reels-datos/musica.py
+  m.wav 20 0 --reel prueba --animo temporal`.
+- Pruebas: `test/musica_ace_test.py` y `test/musica-ace.test.js` (sin modelo).
+
+## «¿Me la puedo quedar?» tras la foto (2027-01-03, Mikel: «Sí, hazlo»)
+
+Tras «Identificar con una foto» (Premium, la misma y única llamada de IA de
+`functions/identificar-captura.js`), el formulario de captura de
+`diario.html` enseña la tarjeta `#meLoQuedo`: especie + talla (la de la foto
+con su `margen_cm`, o la que escriba el usuario) + talla mínima de la zona
+(`especies.json → talla_minima` con `tallasParaRegion`, Euskadi incluido) +
+veda del mes de la salida (`vedaActiva`). Lógica pura en
+`assets/js/me-lo-quedo.js` (`normaDe`, `decidir`, `finVeda`, `margenFoto`);
+test `test/me-lo-quedo.test.js` y `test/navegador/me-lo-quedo.test.mjs`.
+
+- Estados: `quedar` ✅, `devolver` ↩️, `comprobar` (el límite cae dentro de
+  talla ± margen de la foto: «compruébalo con la regla», nunca ✅), `veda` ⛔
+  (con «hasta el DD/MM» o sin fecha si es todo el año), `sin_minima` y
+  `sin_talla`. Sin margen de la foto se supone un 10 % (mínimo 2 cm).
+- Nunca se inventa un límite: sin cifra para la zona (Nueva Zelanda, especies
+  sin dato) dice «Sin talla mínima registrada». Siempre con «Orientativo:
+  revisa la normativa de tu zona» y el enlace a la norma.
+- Con la tarjeta visible no se repite el aviso rojo de talla mínima.

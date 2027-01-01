@@ -15,6 +15,7 @@
 //     se pierde al terminar la Function.
 //
 // _lib no es una ruta (lista blanca de functions/_lib/rutas-publicas.js).
+import { fetchConTiempo } from "./fetch-con-tiempo.js";
 
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 
@@ -31,7 +32,7 @@ function pareceTablaAusente(status, texto) {
 
 async function escribir(env, fila) {
   try {
-    const resp = await fetch(`${SUPABASE_URL}/rest/v1/uso_claude`, {
+    const resp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/uso_claude`, {
       method: "POST",
       headers: {
         apikey: env.SUPABASE_SERVICE_ROLE_KEY,

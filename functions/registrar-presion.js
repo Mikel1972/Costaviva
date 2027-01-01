@@ -3,7 +3,7 @@
 //   1) una lectura real de presión atmosférica por spot (Fase 4 del plan
 //      de mejoras) — para que la tendencia de presión se pueda calcular
 //      contra historia real, no solo comparando dentro del mismo
-//      forecast de Open-Meteo (calcularPresion() en prevision.js).
+//      forecast (calcularPresion() en prevision.js).
 //   2) el coeficiente de marea real por spot (coeficientePorSpot() en
 //      prevision.js) — MOVIDO AQUÍ el 2026-09-13 tras dos intentos
 //      fallidos de calcularlo dentro de /prevision en cada petición: la
@@ -37,6 +37,7 @@ import { secretoValido } from "./_lib/secreto.js";
 import { SPOTS, SPOTS_ES, coeficientePorSpot, pedirPorZona } from "./prevision.js";
 import { zonaDeSpot } from "../assets/js/regiones.js";
 import { pedirDatosMeteo } from "./_lib/fuentes.js";
+import { fetchConTiempo, TIEMPO } from "./_lib/fetch-con-tiempo.js";
 
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 // Escrituras con SUPABASE_SERVICE_ROLE_KEY (secreto de Cloudflare Pages, el
@@ -93,7 +94,7 @@ export async function onRequestPost(context) {
       `latitude=${lats}&longitude=${lons}&current=pressure_msl&timezone=Europe%2FMadrid`,
       { env: context.env }
     );
-    // Con más de una localización, Open-Meteo devuelve un array (uno por
+    // Con más de una localización la respuesta es un array (uno por
     // coordenada, mismo orden que se pidió) en vez de un único objeto —
     // mismo criterio que previsionTodosSpots() en prevision.js.
     const lista = Array.isArray(datos) ? datos : [datos];
@@ -102,9 +103,9 @@ export async function onRequestPost(context) {
       valor_hpa: lista[i]?.current?.pressure_msl,
     })).filter((f) => Number.isFinite(f.valor_hpa));
 
-    if (!filas.length) throw new Error("Open-Meteo no devolvió ninguna presión válida");
+    if (!filas.length) throw new Error("la fuente no devolvió ninguna presión válida");
 
-    const insertResp = await fetch(`${SUPABASE_URL}/rest/v1/presion_historico`, {
+    const insertResp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/presion_historico`, {
       method: "POST",
       headers: {
         apikey: serviceRoleKey,
@@ -113,7 +114,7 @@ export async function onRequestPost(context) {
         Prefer: "return=minimal",
       },
       body: JSON.stringify(filas),
-    });
+    }, TIEMPO.lote);
     if (!insertResp.ok) throw new Error(`Supabase insert HTTP ${insertResp.status}: ${await insertResp.text()}`);
     resultado.presion = { ok: true, filas: filas.length };
   } catch (e) {
@@ -128,8 +129,8 @@ export async function onRequestPost(context) {
       });
     }
     // Sin los spots de NZ (fase 2 de NZ): allí el coeficiente sale de LINZ
-    // (mareas-linz.js), así que pedir 24 días de Open-Meteo sería gastar
-    // cuota para nada. Con NZ apagada, SPOTS_ES y SPOTS son lo mismo.
+    // (mareas-linz.js), así que pedir 24 días de mar sería trabajo para
+    // nada. Con NZ apagada, SPOTS_ES y SPOTS son lo mismo.
     const spotsLote = SPOTS_ES.filter((_, i) => i % NUM_LOTES_COEFICIENTES === numLote);
 
     try {
@@ -157,7 +158,7 @@ export async function onRequestPost(context) {
 
       if (!filas.length) throw new Error("no se pudo calcular ningún coeficiente de este lote");
 
-      const upsertResp = await fetch(`${SUPABASE_URL}/rest/v1/coeficiente_marea_actual?on_conflict=spot_slug`, {
+      const upsertResp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/coeficiente_marea_actual?on_conflict=spot_slug`, {
         method: "POST",
         headers: {
           apikey: serviceRoleKey,
@@ -166,7 +167,7 @@ export async function onRequestPost(context) {
           Prefer: "resolution=merge-duplicates,return=minimal",
         },
         body: JSON.stringify(filas.map((f) => ({ ...f, actualizado_en: new Date().toISOString() }))),
-      });
+      }, TIEMPO.lote);
       if (!upsertResp.ok) throw new Error(`Supabase upsert HTTP ${upsertResp.status}: ${await upsertResp.text()}`);
       resultado.coeficientes = { ok: true, lote: numLote, filas: filas.length };
     } catch (e) {

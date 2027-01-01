@@ -31,6 +31,7 @@ import {
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export { RUTA_HISTORICO } from "./rutas.mjs";
 import { RUTA_HISTORICO } from "./rutas.mjs";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 // Primer día que se reconstruye (Stripe en live desde el 2026-09-15).
 export const DESDE_INICIAL = "2026-09-15";
 const MAX_DIAS_POR_PASADA = 60;
@@ -211,7 +212,7 @@ async function supabaseTodo(tabla, select, filtro = "") {
   const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const filas = [];
   for (let desde = 0; ; desde += 1000) {
-    const r = await fetch(`${url}/rest/v1/${tabla}?select=${select}${filtro}`, { headers: { apikey: key, Authorization: `Bearer ${key}`, Range: `${desde}-${desde + 999}` } });
+    const r = await fetchConTiempo(`${url}/rest/v1/${tabla}?select=${select}${filtro}`, { headers: { apikey: key, Authorization: `Bearer ${key}`, Range: `${desde}-${desde + 999}` } }, TIEMPO.lote);
     if (!r.ok) throw new Error(`${tabla}: HTTP ${r.status} ${(await r.text()).slice(0, 160)}`);
     const p = await r.json();
     filas.push(...p);
@@ -222,7 +223,7 @@ async function usuariosConfirmados() {
   const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const ids = new Set();
   for (let page = 1; page < 50; page++) {
-    const r = await fetch(`${url}/auth/v1/admin/users?page=${page}&per_page=1000`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+    const r = await fetchConTiempo(`${url}/auth/v1/admin/users?page=${page}&per_page=1000`, { headers: { apikey: key, Authorization: `Bearer ${key}` } }, TIEMPO.lote);
     if (!r.ok) throw new Error(`auth admin users: HTTP ${r.status}`);
     const j = await r.json();
     const us = j.users ?? [];
@@ -238,7 +239,7 @@ async function stripeLista(ruta, params = "") {
   const out = [];
   let tras = null;
   for (let i = 0; i < 100; i++) {
-    const r = await fetch(`https://api.stripe.com/v1/${ruta}?limit=100${params}${tras ? `&starting_after=${tras}` : ""}`, { headers: { Authorization: `Bearer ${key}` } });
+    const r = await fetchConTiempo(`https://api.stripe.com/v1/${ruta}?limit=100${params}${tras ? `&starting_after=${tras}` : ""}`, { headers: { Authorization: `Bearer ${key}` } }, TIEMPO.lote);
     if (!r.ok) throw new Error(`Stripe ${ruta}: HTTP ${r.status} ${(await r.text()).slice(0, 160)}`);
     const j = await r.json();
     out.push(...j.data);

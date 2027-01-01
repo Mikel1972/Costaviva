@@ -50,7 +50,7 @@ export async function foto(raiz, { zona = undefined, soloHora = false } = {}) {
   const EJE = await import(`${raiz}/functions/_lib/eje-horario.js`);
   const OC = await import(`${raiz}/functions/_lib/oleaje-camaras.js`);
   const IH = await import(`${raiz}/functions/_lib/seo/indice-hoy.js`);
-  const OM = await import(`${raiz}/functions/_lib/open-meteo.js`);
+  const OM = await import(`${raiz}/functions/_lib/proxy-meteo.js`);
   const json = (p) => JSON.parse(readFileSync(new URL(p, `file://${raiz}/`), "utf8"));
   const DATOS = json("assets/datos/especies.json");
   const out = {};
@@ -110,7 +110,10 @@ export async function foto(raiz, { zona = undefined, soloHora = false } = {}) {
         const r = respuesta(zonaDe(s));
         const p = P.procesarSpot(s, r.marino, r.viento, {}, {}, "openmeteo");
         out.prevision[`${slug}@${t}`] = {
-          bloques: p.bloques.map((b) => [b.hora, b.horaISO]), marea: p.marea, presion: p.presion,
+          // hoyManana (2026-12-02, solo para /mareas/<spot>) es posterior al
+          // fixture y sale de los mismos eventos que proximas: se compara
+          // aparte, en test/marea-referencia.test.js.
+          bloques: p.bloques.map((b) => [b.hora, b.horaISO]), marea: p.marea && (({ hoyManana, ...resto }) => resto)(p.marea), presion: p.presion,
         };
       }
     }

@@ -7,9 +7,12 @@ import { especiesDePais } from "../regiones-activas.js";
 import { urlsEn } from "./paginas-en.js";
 import { IB } from "./paginas-ib.js";
 import { NZ } from "./paginas-nz.js";
+import { PAGINAS_VACIA } from "../vacia-el-mar.js";
+import { RUTAS_LEGALES } from "../enlaces-legales.js";
 
 // Fecha de la última revisión de la portada, privacidad y las páginas de
-// mareas (su contenido de datos cambia cada hora, la plantilla no).
+// mareas (su contenido de datos cambia cada hora, la plantilla no). En
+// producción las de mareas salen con la fecha de hoy (sitemapConFechaDelDia).
 export const FECHA_PAGINAS_FIJAS = "2026-10-08";
 // Última revisión de la plantilla de /spots/<spot> (tabla única de especies,
 // spots cercanos con distancia) y de /mareas/region/<región> (tabla de
@@ -23,6 +26,10 @@ export const FECHA_EN = "2026-10-11";
 export const FECHA_PT = "2026-10-11";
 // Espejo de idiomas: Nueva Zelanda en español y portugués, privacidad traducida.
 export const FECHA_ESPEJO = "2026-11-20";
+// Última revisión de privacidad, términos y cookies (es, en y pt).
+export const FECHA_LEGALES = "2026-12-17";
+// «Vacía el mar» (página escrita a mano, vacia-el-mar.html).
+export const FECHA_VACIA_EL_MAR = "2026-12-12";
 
 export function urlsSitemap({ spots, especies, tipoFondo, profundidad, formacion = null, formacionEn = null, formacionPt = null }) {
   const fEsp = fechaDatos(especies?.version) || FECHA_PAGINAS_FIJAS;
@@ -47,10 +54,12 @@ export function urlsSitemap({ spots, especies, tipoFondo, profundidad, formacion
     ...(formacion ? [u("/aprende", formacion.version, "weekly", "0.8"), ...formacion.fichas.map((f) => u(`/aprende/${f.id}`, formacion.version, "monthly", "0.6"))] : []),
     // Formación en inglés y portugués (2026-11-20, mismos id que en español).
     ...[["/en", formacionEn], ["/pt", formacionPt]].flatMap(([p, fo]) => (fo ? [u(`${p}/aprende`, fo.version, "weekly", "0.7"), ...fo.fichas.map((f) => u(`${p}/aprende/${f.id}`, fo.version, "monthly", "0.5"))] : [])),
-    u("/privacidad", FECHA_PAGINAS_FIJAS, "yearly", "0.2"),
-    // Privacidad traducida (2026-11-20, espejo de idiomas).
-    u("/en/privacidad", FECHA_ESPEJO, "yearly", "0.2"),
-    u("/pt/privacidad", FECHA_ESPEJO, "yearly", "0.2"),
+    // «Vacía el mar» (2026-12-12): relieve 3D, una página por zona e idioma.
+    ...PAGINAS_VACIA.map((p) => u(p.ruta, p.fecha || FECHA_VACIA_EL_MAR, "monthly", "0.6")),
+    // Privacidad, términos y cookies en los tres idiomas (2026-12-17,
+    // enlaces-legales.js; la privacidad traducida vivía en /en/privacidad y
+    // /pt/privacidad desde el 2026-11-20, hoy con 301).
+    ...["privacidad", "terminos", "cookies"].flatMap((k) => ["es", "en", "pt"].map((i) => u(RUTAS_LEGALES[i][k], FECHA_LEGALES, "yearly", "0.2"))),
     ...urlsEn({ spots, especies, fecha: fechaDatos(especies?.version, FECHA_EN) || FECHA_EN }),
     // España y Portugal en portugués e inglés (2026-11-20, espejo de idiomas).
     ...IB.pt.urls({ spots, especies: especiesDePais(especies.especies, "es"), fecha: fechaDatos(fSpot, FECHA_PT), fechaEspecies: fechaDatos(fEsp, FECHA_PT) }),
@@ -73,4 +82,40 @@ ${urls.map((x) => `  <url>
   </url>`).join("\n")}
 </urlset>
 `;
+}
+
+// lastmod del día (2026-12-02): las páginas de cada spot (mareas, condiciones
+// e índice de hoy) y las de mareas por región y /mareas cambian de contenido
+// cada día de verdad, pero sitemap.xml es estático y decía 2026-10-08. El
+// middleware (functions/_middleware.js) sirve /sitemap.xml con su lastmod
+// cambiado a la fecha de hoy (UTC) solo en esas páginas; el resto (portada,
+// especies, Aprende, índices, licencia...) sigue con la fecha de sus datos.
+// Sin commits diarios: el fichero del repo no cambia (--check sigue igual).
+export const RE_CONTENIDO_DIARIO = [
+  // /spots/<spot>, /mareas/<spot>, /en/tides/<spot>, /pt/spots/<spot>...
+  /^\/(?:(?:en|pt)\/)?(?:spots|mareas|tides)\/(?!region\/|fishing-licence$)[a-z0-9-]+$/,
+  // Mareas por región (tabla de pleamar, bajamar, ola y viento de hoy).
+  /^\/(?:(?:en|pt)\/)?(?:mareas|tides)\/region\/[a-z0-9-]+$/,
+  // /mareas (próximas mareas de cada spot, de /prevision).
+  /^\/mareas$/,
+];
+
+export function contenidoDiario(ruta) {
+  return RE_CONTENIDO_DIARIO.some((re) => re.test(ruta));
+}
+
+export function fechaUTC(d = new Date()) {
+  return d.toISOString().slice(0, 10);
+}
+
+export function sitemapConFechaDelDia(xml, fecha = fechaUTC()) {
+  return String(xml).replace(/(<loc>([^<]+)<\/loc>\s*<lastmod>)([^<]*)(<\/lastmod>)/g, (todo, antes, loc, lastmod, despues) => {
+    let ruta;
+    try {
+      ruta = new URL(loc.replace(/&amp;/g, "&")).pathname;
+    } catch {
+      return todo;
+    }
+    return contenidoDiario(ruta) && lastmod < fecha ? `${antes}${fecha}${despues}` : todo;
+  });
 }

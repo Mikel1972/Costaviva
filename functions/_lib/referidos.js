@@ -10,6 +10,7 @@
 //     para que un reintento del webhook no regale dos meses.
 
 import { uuidValido } from "./invitaciones.js";
+import { fetchConTiempo } from "./fetch-con-tiempo.js";
 
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 
@@ -40,7 +41,7 @@ export function compartenTarjeta(huellasA, huellasB) {
   return huellasB.some((h) => h && a.has(h));
 }
 
-async function huellasDeCliente(stripeKey, customerId, fetchImpl = fetch) {
+async function huellasDeCliente(stripeKey, customerId, fetchImpl = fetchConTiempo) {
   if (!customerId || !/^cus_[A-Za-z0-9]+$/.test(customerId)) return [];
   const r = await fetchImpl(`https://api.stripe.com/v1/customers/${customerId}/payment_methods?type=card&limit=10`, {
     headers: { Authorization: `Bearer ${stripeKey}` },
@@ -53,7 +54,7 @@ async function huellasDeCliente(stripeKey, customerId, fetchImpl = fetch) {
   return (d.data || []).map((pm) => pm.card?.fingerprint).filter(Boolean);
 }
 
-async function rpc(serviceRoleKey, nombre, cuerpo, fetchImpl = fetch) {
+async function rpc(serviceRoleKey, nombre, cuerpo, fetchImpl = fetchConTiempo) {
   const r = await fetchImpl(`${SUPABASE_URL}/rest/v1/rpc/${nombre}`, {
     method: "POST",
     headers: { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}`, "content-type": "application/json" },
@@ -66,7 +67,7 @@ async function rpc(serviceRoleKey, nombre, cuerpo, fetchImpl = fetch) {
 // Llamado cuando la suscripción de `userId` pasa a "active" (primer cobro
 // real). Si vino invitado y está pendiente, decide y da el premio. Lanza si
 // falla algo que merezca reintento (Stripe responde 500 y reintenta).
-export async function premiarReferido({ serviceRoleKey, stripeKey, userId, customerAmigo, fetchImpl = fetch }) {
+export async function premiarReferido({ serviceRoleKey, stripeKey, userId, customerAmigo, fetchImpl = fetchConTiempo }) {
   if (!uuidValido(userId)) return { resultado: "nada" };
   const pendiente = await rpc(serviceRoleKey, "referido_pendiente_de", { p_referido: userId }, fetchImpl);
   if (!pendiente || !pendiente.id) return { resultado: "nada" };
@@ -114,7 +115,7 @@ export async function premiarReferido({ serviceRoleKey, stripeKey, userId, custo
 
 // checkout.session.completed con metadata referidos_dias: marca esos meses
 // como usados (solo si son de quien ha pagado).
-export async function marcarDiasUsados({ serviceRoleKey, userId, ids, sesionId, fetchImpl = fetch }) {
+export async function marcarDiasUsados({ serviceRoleKey, userId, ids, sesionId, fetchImpl = fetchConTiempo }) {
   if (!uuidValido(userId)) return 0;
   let n = 0;
   for (const id of idsDeMetadata(ids)) {
@@ -130,7 +131,7 @@ export async function marcarDiasUsados({ serviceRoleKey, userId, ids, sesionId, 
 // tenía pendientes quien se suscribe se abonan como saldo a favor en Stripe
 // (se descuentan de sus cobros siguientes), en la moneda de su suscripción y
 // por el importe de su mensualidad. Idempotente por sesión de checkout.
-export async function abonarMesesPendientes({ serviceRoleKey, stripeKey, userId, customer, ids, importeMes, moneda, sesionId, fetchImpl = fetch }) {
+export async function abonarMesesPendientes({ serviceRoleKey, stripeKey, userId, customer, ids, importeMes, moneda, sesionId, fetchImpl = fetchConTiempo }) {
   const lista = idsDeMetadata(ids);
   if (!uuidValido(userId) || !lista.length || !customer || !(importeMes > 0)) return 0;
   if (!stripeKey) throw new Error("referidos: falta STRIPE_SECRET_KEY para abonar los meses");

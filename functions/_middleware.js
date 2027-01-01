@@ -29,11 +29,18 @@ import { ORIGENES_IFRAME_NZ } from "../assets/js/camaras-nz.js";
 import { ORIGEN_IFRAME_WINDY } from "../assets/js/camaras-externas.js";
 import { conClaveLinz } from "./_lib/linz-basemaps.js";
 import { redireccionPortada } from "./_lib/portada-sesion.js";
+import { sitemapConFechaDelDia } from "./_lib/seo/sitemap.js";
+import { decisionUS, conNoindexUS } from "./_lib/us/oculto-us.js";
 
 export async function onRequest(context) {
   const { request, next } = context;
   const { pathname } = new URL(request.url);
   if (!esRutaPermitida(pathname)) return respuestaNoEncontrada(HTMLRewriter);
+  // EE. UU. (Florida, 2026-12-24, OCULTO): interruptor USA_ACTIVO y
+  // noindex/nofollow en todas sus rutas (_lib/us/oculto-us.js).
+  const us = decisionUS(request.url, context.env);
+  if (us.noEncontrada) return conNoindexUS(respuestaNoEncontrada(HTMLRewriter));
+  if (us.redirigir) return new Response(null, { status: 302, headers: { Location: us.redirigir, "cache-control": "no-store", "X-Robots-Tag": "noindex, nofollow" } });
   // Un solo dominio para los buscadores (2026-10-08): http -> https y el
   // alias fishnow-59u.pages.dev -> costaviva.org con 301; previews y
   // páginas privadas con X-Robots-Tag: noindex. Ver _lib/seo/indexacion.js.
@@ -44,6 +51,13 @@ export async function onRequest(context) {
   const aLogin = redireccionPortada(request);
   if (aLogin) return new Response(null, { status: 302, headers: { Location: aLogin, "cache-control": "no-store" } });
   let original = await next();
+  // sitemap.xml con el lastmod de hoy en las páginas que cambian cada día
+  // (2026-12-02, _lib/seo/sitemap.js). Si falla, el fichero tal cual.
+  if (pathname === "/sitemap.xml") {
+    try {
+      original = await sitemapDelDia(original);
+    } catch { /* el del repo */ }
+  }
   // Contador propio de visitas a páginas públicas (2026-10-09): un recuento
   // agregado por día/página/fuente, en segundo plano y sin datos de la
   // persona (ver _lib/visitas.js). Nunca retrasa ni rompe la respuesta.
@@ -64,7 +78,20 @@ export async function onRequest(context) {
     original = conClaveLinz(original, { clave: context.env?.LINZ_BASEMAPS_KEY, pathname, Rewriter: HTMLRewriter });
   } catch { /* sin clave: el mapa sigue como antes */ }
   const respuesta = aplicarCsp(original, HTMLRewriter);
+  if (us.us) return conNoindexUS(respuesta);
   return seo.noindex ? conNoindex(respuesta) : respuesta;
+}
+
+// Sin ETag ni Last-Modified: los del fichero estático no cambian de un día a
+// otro y un 304 dejaría al buscador con el lastmod de ayer.
+export async function sitemapDelDia(respuesta, fecha) {
+  if (respuesta.status !== 200) return respuesta;
+  const headers = new Headers(respuesta.headers);
+  headers.delete("etag");
+  headers.delete("last-modified");
+  headers.delete("content-length");
+  headers.set("cache-control", "public, max-age=3600");
+  return new Response(sitemapConFechaDelDia(await respuesta.text(), fecha), { status: 200, headers });
 }
 
 // 404 con enlaces útiles (2026-10-08), noindex y con la CSP de siempre.
@@ -90,8 +117,8 @@ export function conNoindex(respuesta) {
 // 1. El nonce va en TODOS los <script>, no solo en los inline. Usamos
 //    'strict-dynamic', y con él los navegadores modernos ignoran la lista de
 //    hosts y 'self': un <script src> sin nonce no cargaría. A cambio, lo que
-//    carga un script con nonce (Turnstile, los módulos de esm.sh que importa
-//    el <script type="module">, el worker de hls.js) hereda la confianza sin
+//    carga un script con nonce (Turnstile, los módulos que importa el
+//    <script type="module">, el worker de hls.js) hereda la confianza sin
 //    tener que listar cada origen.
 // 2. Fail-closed: si preparar la reescritura falla, 500 en vez de servir el
 //    HTML sin CSP. La cabecera se fija ANTES de que salga el primer byte, así
@@ -146,8 +173,8 @@ export function construirCsp(nonce) {
     // base vectorial (estilo, teselas, letras y sprites de
     // tiles.openfreemap.org, pedidos desde el worker de MapLibre),
     // RainViewer, EUMETSAT, playlists y segmentos HLS, beacon de Cloudflare.
-    // Open-Meteo YA NO (2026-10-08): el navegador pide a /meteo/<api> ('self'),
-    // que guarda la API key comercial en el servidor (functions/meteo/[api].js).
+    // Datos meteorológicos: el navegador pide a /meteo/<api> ('self',
+    // functions/meteo/[api].js), nunca a las fuentes directamente.
     `connect-src 'self' https: ${SUPABASE_URL.replace("https://", "wss://")}`,
     // hls.js y MapLibre GL (mapa base, 2026-10-08) arrancan su worker desde
     // un blob:.

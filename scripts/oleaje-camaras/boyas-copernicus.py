@@ -25,6 +25,13 @@ Copernicus cambia la ruta, el script deja la boya en null y lo dice en el log
 (nunca inventa un valor).
 
 Uso: python boyas-copernicus.py --salida boyas.json [--horas 6]
+                                 [--salida-serie serie-24h.json --serie-horas 24]
+
+--salida-serie (2026-12-13): la misma lectura con más horas en otro fichero
+(boyas/serie-24h.json), para el «real» de las salidas del diario al
+concluirlas (assets/js/real-salida.js, en el navegador). Va aparte para no
+hacer más grande copernicus.json, que /prevision lee en cada petición
+(10 ms de CPU del plan gratuito de Cloudflare).
 """
 import argparse
 import json
@@ -124,12 +131,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--salida", required=True)
     ap.add_argument("--horas", type=float, default=6)
+    ap.add_argument("--salida-serie", default=None)
+    ap.add_argument("--serie-horas", type=float, default=24)
     args = ap.parse_args()
     hoy = datetime.now(timezone.utc)
+    horas_leer = max(args.horas, args.serie_horas) if args.salida_serie else args.horas
+    limite_corto = (hoy - timedelta(hours=args.horas)).isoformat().replace("+00:00", "Z")
     dias = [hoy.strftime("%Y%m%d")]
-    if hoy.hour < args.horas + 3:  # de madrugada, la serie empieza en el fichero de ayer
+    if hoy.hour < horas_leer + 3:  # de madrugada, la serie empieza en el fichero de ayer
         dias.insert(0, (hoy - timedelta(days=1)).strftime("%Y%m%d"))
     salida = {}
+    larga = {}
     with tempfile.TemporaryDirectory() as tmp:
         for pid, nombre in BOYAS.items():
             res = {"id": pid, "nombre": nombre, "serie": []}
@@ -137,11 +149,16 @@ def main():
                 f = os.path.join(tmp, f"{pid}_{dia}.nc")
                 try:
                     descargar(f"{BASE}/{dia}/IR_TS_MO_{pid}_{dia}.nc", f)
-                    d = leer(f, args.horas)
+                    d = leer(f, horas_leer)
                     res.update(lat=d["lat"], lon=d["lon"])
                     res["serie"] += d["serie"]
                 except Exception as e:  # noqa: BLE001 — una boya que falla no tumba las demás
                     print(f"  {pid} {dia}: {e}", file=sys.stderr)
+            res["serie"].sort(key=lambda p: p["hora"])
+            if args.salida_serie:
+                larga[pid] = {k: v for k, v in res.items()}
+                corta = [p for p in res["serie"] if p["hora"] >= limite_corto]
+                res = {**res, "serie": corta}
             res["ultima"] = res["serie"][-1] if res["serie"] else None
             salida[pid] = res
             u = res["ultima"]
@@ -150,6 +167,12 @@ def main():
     salida["_atribucion"] = "Generated using E.U. Copernicus Marine Service Information; https://doi.org/10.48670/moi-00043"
     with open(args.salida, "w", encoding="utf-8") as f:
         json.dump(salida, f, ensure_ascii=False)
+    if args.salida_serie:
+        larga["generado_en"] = salida["generado_en"]
+        larga["_atribucion"] = salida["_atribucion"]
+        larga["_horas"] = args.serie_horas
+        with open(args.salida_serie, "w", encoding="utf-8") as f:
+            json.dump(larga, f, ensure_ascii=False, separators=(",", ":"))
     if not any(isinstance(v, dict) and v.get("ultima") for k, v in salida.items() if not k.startswith("_")):
         print("::warning::Ninguna boya de Copernicus con dato reciente")
 

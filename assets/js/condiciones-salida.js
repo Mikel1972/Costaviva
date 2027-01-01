@@ -13,7 +13,7 @@
 //     ahora mismo, fuera cual fuera la fecha;
 //   - la luna se pedía a /luna, que siempre calcula la de hoy;
 //   - una hora como 23:40 se redondeaba a las 00 del MISMO día.
-// Y si la fecha era demasiado antigua para Open-Meteo (o una previsión
+// Y si la fecha era demasiado antigua para la fuente (o una previsión
 // demasiado lejana), la petición fallaba y no quedaba constancia del motivo.
 //
 // Aquí: qué pedir para cada fecha (con las ventanas que admite el proxy
@@ -21,19 +21,29 @@
 // (astronomía pura). Fechas fuera de alcance: condiciones a null con un
 // estado que lo dice, nunca datos de otro día.
 //
-// Nota (2026-10-08): otra rama (fuentes gratuitas, fase 2) está añadiendo
-// histórico ERA5; cuando exista un camino "pasado" para fechas antiguas, el
-// modo "antigua" podrá pedirlo en vez de dejar null. Hoy no se toca la capa
-// de fuentes desde aquí: se usa el mismo proxy /meteo/ de siempre.
+// Fuentes (2026-12-13, el diario sin Open-Meteo; desde el 2026-12-14 toda la
+// app): el proxy /meteo/ (functions/meteo/[api].js), solo fuentes libres.
+// Atmósfera: MET Norway (previsión), lo que MET
+// preveía guardado al vuelo (últimos 8 días, pasado-met.js) y el reanálisis
+// ERA5 (días enteros ya pasados, era5.js; llega con ~6 días de retraso). Mar:
+// Copernicus Marine (IBI), de la instantánea de la app, que guarda solo
+// MAX_DIAS_PASADO_MAR días hacia atrás: más atrás no hay mar (ni marea por
+// spot) y no se pide (mar: false); la salida se guarda con lo que hay
+// («parcial») y la ficha lo dice. El histórico de Open-Meteo (~92 días) ya no
+// existe para la app.
 
 import { faseLunar } from "./ventana-actividad.js";
 import { t, I18n } from "./i18n-modulo.js";
 import { desfaseEstandarMinutos, msDeEtiqueta, ZONA_POR_DEFECTO } from "./regiones.js";
 
-// Open-Meteo Forecast/Marine sirven como mucho ~92 días hacia atrás
-// (past_days ≤ 92) y 16 hacia delante. Margen de 2 días por la zona horaria.
+// Atmósfera hacia atrás: ERA5 en el bucket (90 días como tope prudente: más
+// atrás se guarda vacío, como siempre) y 15 días hacia delante (MET Norway da
+// ~10; lo que no llega sale null). Mar: la instantánea de Copernicus guarda
+// 10 días hacia atrás (descargar-ibi.py --dias-atras 10); 9 por la zona
+// horaria y la ventana del día.
 export const MAX_DIAS_PASADO = 90;
 export const MAX_DIAS_FUTURO = 15;
+export const MAX_DIAS_PASADO_MAR = 9;
 // Atmósfera: 5 días antes (tendencias y retardos de las reglas expertas)
 // hasta el día siguiente (salidas que cruzan medianoche). Mar: ±8 días para
 // el coeficiente de marea por spot (ver diario.html). Ambas ≤ 31 días, el
@@ -53,17 +63,24 @@ export function diasEntre(a, b) {
 // modo: "hoy" | "pasado" | "futuro" (previsión) | "antigua" (sin dato por
 // fecha) | "lejana" (sin previsión todavía) | "sin_fecha" (comportamiento de
 // siempre: ahora mismo).
+// mar: false cuando la fecha es más antigua de lo que guarda la instantánea
+// de mar (no se pide; nota "sin_mar_fecha_antigua").
 export function planCondiciones(fecha, hoy) {
-  if (!fecha) return { modo: "sin_fecha", dias: 0, pedir: true };
+  if (!fecha) return { modo: "sin_fecha", dias: 0, pedir: true, mar: true };
   const dias = diasEntre(fecha, hoy); // >0: pasado
-  if (dias === 0) return { modo: "hoy", dias, pedir: true };
-  if (dias > MAX_DIAS_PASADO) return { modo: "antigua", dias, pedir: false, estado: "sin_dato_fecha_antigua" };
-  if (dias > 0) return { modo: "pasado", dias, pedir: true };
-  if (-dias > MAX_DIAS_FUTURO) return { modo: "lejana", dias, pedir: false, estado: "sin_prevision_fecha_lejana" };
-  return { modo: "futuro", dias, pedir: true };
+  if (dias === 0) return { modo: "hoy", dias, pedir: true, mar: true };
+  if (dias > MAX_DIAS_PASADO) return { modo: "antigua", dias, pedir: false, mar: false, estado: "sin_dato_fecha_antigua" };
+  if (dias > 0) return { modo: "pasado", dias, pedir: true, mar: dias <= MAX_DIAS_PASADO_MAR, ...(dias > MAX_DIAS_PASADO_MAR ? { nota: "sin_mar_fecha_antigua" } : {}) };
+  if (-dias > MAX_DIAS_FUTURO) return { modo: "lejana", dias, pedir: false, mar: false, estado: "sin_prevision_fecha_lejana" };
+  return { modo: "futuro", dias, pedir: true, mar: true };
 }
 
-// Ventanas de fechas para el proxy, recortadas a lo que sirve Open-Meteo.
+// ¿Hay mar guardado para esa fecha? (capturas, picadas y marea sueltas)
+export function marDisponible(fecha, hoy) {
+  return !fecha || !hoy || diasEntre(fecha, hoy) <= MAX_DIAS_PASADO_MAR;
+}
+
+// Ventanas de fechas para el proxy, recortadas a lo que admite (31 días).
 export function ventanasConsulta(fecha, hoy) {
   const limiteAtras = sumarDias(hoy, -MAX_DIAS_PASADO);
   const limiteDelante = sumarDias(hoy, MAX_DIAS_FUTURO);
@@ -102,6 +119,23 @@ export function indiceHoraSalida(listaHoras, fecha, hhmm, { hoy, horaActual } = 
     return { i: listaHoras.findIndex((t) => t.slice(0, 13) === horaActual.slice(0, 13)), estimada: false };
   }
   return { i: busca(fecha, 12), estimada: true };
+}
+
+// Marea en el minuto exacto (2026-12-04, Mikel en Lemoiz: picada a las 23:30
+// marcada «bajando» con la pleamar a las ~00:30). indiceHoraSalida redondea a
+// la hora más cercana, y comparar esa hora con la siguiente daba la tendencia
+// de la hora de DESPUÉS: a las 23:30 miraba 00:00→01:00, ya bajando. Aquí se
+// usa el tramo que contiene el minuto (HH:00→HH+1:00) y se interpola la altura.
+// Devuelve { i, altura, tendencia } (altura cruda de la serie) o null.
+export function mareaEnMinuto(listaHoras, serie, fecha, hhmm) {
+  if (!hhmm || !Array.isArray(listaHoras) || !Array.isArray(serie)) return null;
+  const [h, m] = String(hhmm).split(":").map(Number);
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
+  const i = listaHoras.findIndex((t) => t.startsWith(fecha) && Number(t.slice(11, 13)) === h);
+  if (i < 0) return null;
+  const a = serie[i], b = serie[i + 1];
+  if (a == null || b == null) return a == null ? null : { i, altura: a, tendencia: null };
+  return { i, altura: a + (b - a) * (m / 60), tendencia: b > a ? "subiendo" : "bajando" };
 }
 
 // Luna de una fecha cualquiera (astronomía pura, ver faseLunar): mismos

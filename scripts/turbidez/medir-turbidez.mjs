@@ -9,7 +9,7 @@
 // /webcam/<slug> para las de imagen fija, o un frame vía ffmpeg para las de
 // vídeo de Gipuzkoa), calcula saturación/tono medios del agua en HSV (se
 // salta el 35% superior del encuadre — cielo/tierra/marca de fecha), pide
-// la nubosidad real de Open-Meteo para ese spot a esta misma hora, y manda
+// la nubosidad del modelo (MET Norway) para ese spot a esta misma hora, y manda
 // todo junto a /registrar-turbidez.
 //
 // Nunca inventa un dato: un spot cuya imagen no se puede descargar o
@@ -23,6 +23,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { SPOTS } from "../../functions/prevision.js";
 import { pedirDatosMeteo } from "../../functions/_lib/fuentes.js";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const BASE_URL = "https://costaviva.org";
 const CRON_SECRET = process.env.CRON_SECRET;
@@ -107,7 +108,7 @@ async function bufferAPixeles(buffer) {
 }
 
 async function medirSpotImagen(slug) {
-  const resp = await fetch(`${BASE_URL}/webcam/${slug}`, { headers: { "User-Agent": "CostaVivaTurbidezBot/1.0" } });
+  const resp = await fetchConTiempo(`${BASE_URL}/webcam/${slug}`, { headers: { "User-Agent": "CostaVivaTurbidezBot/1.0" } }, TIEMPO.propia);
   if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
   const buffer = Buffer.from(await resp.arrayBuffer());
   const r = await bufferAPixeles(buffer);
@@ -139,8 +140,7 @@ async function nubosidadPorSpot(slugs) {
   if (!validos.length) return {};
   const lats = validos.map((s) => spotsPorSlug.get(s).lat).join(",");
   const lons = validos.map((s) => spotsPorSlug.get(s).lon).join(",");
-  // OPEN_METEO_API_KEY (secret de GitHub Actions, turbidez.yml): si está,
-  // host comercial con key; si no, el gratuito. Ver functions/_lib/open-meteo.js.
+  // Nubosidad de MET Norway (functions/_lib/fuentes.js), nunca Open-Meteo.
   const datos = await pedirDatosMeteo(
     "forecast",
     // Europe/Madrid a propósito: solo `current` (la zona no cambia el dato) y las cámaras están en la Península.
@@ -185,11 +185,11 @@ async function main() {
     process.exit(1);
   }
 
-  const resp = await fetch(`${BASE_URL}/registrar-turbidez`, {
+  const resp = await fetchConTiempo(`${BASE_URL}/registrar-turbidez`, {
     method: "POST",
     headers: { "content-type": "application/json", "X-Cron-Secret": CRON_SECRET },
     body: JSON.stringify(lecturas),
-  });
+  }, TIEMPO.propia);
   const texto = await resp.text();
   console.log(`/registrar-turbidez -> HTTP ${resp.status}: ${texto}`);
   if (!resp.ok) process.exit(1);

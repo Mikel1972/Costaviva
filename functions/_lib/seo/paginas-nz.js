@@ -20,7 +20,8 @@ import { AREAS_MPI, URL_APP_MPI, URL_REGLAS_MPI, normativaArea } from "../../../
 import { ATRIBUCION_LINZ, AVISO_LINZ } from "../nz/mareas-linz.js";
 import { ATRIBUCION_DOC, URL_DOC_RESERVAS, sinPesca } from "../nz/reservas-doc.js";
 import { slugEspecie } from "./datos.js";
-import { ATRIBUCION_LINZ_HTML, spotsNZ, especiesNZ, cercanosNZ, ZONA_NZ } from "./paginas-en.js";
+import { descripcionMareaNZ } from "./descripcion-mareas.js";
+import { ATRIBUCION_LINZ_HTML, spotsNZ, especiesNZ, cercanosNZ, cercanosMareaNZ, kmTexto, ZONA_NZ } from "./paginas-en.js";
 
 const ORG_LD = { "@type": "Organization", name: "Costaviva", url: `${DOMINIO}/`, logo: `${DOMINIO}/assets/iconos/icono-512.png` };
 const MODALIDADES = ["costa", "embarcacion", "submarina"];
@@ -35,7 +36,7 @@ const L = {
     modalidadCorta: { costa: "desde costa", embarcacion: "desde embarcación", submarina: "en pesca submarina" },
     rahui: "Los rāhui (cierres temporales que ponen los tangata whenua) pueden aplicarse en cualquier momento y no están en ningún registro: respeta los carteles y avisos locales.",
     nz: "Nueva Zelanda",
-    pie: () => `Meteorología marina: Open-Meteo (CC BY 4.0). Mareas: ${ATRIBUCION_LINZ_HTML} ${esc(AVISO_LINZ)} ${esc(ATRIBUCION_DOC)}. Datos del mapa © colaboradores de OpenStreetMap (ODbL). La normativa cambia: consulta siempre las <a href="${esc(URL_REGLAS_MPI)}" rel="noopener" target="_blank">reglas oficiales de MPI</a>.`,
+    pie: () => `Meteorología marina: MET Norway (CC BY 4.0) y Generated using E.U. Copernicus Marine Service Information. Mareas: ${ATRIBUCION_LINZ_HTML} ${esc(AVISO_LINZ)} ${esc(ATRIBUCION_DOC)}. Datos del mapa © colaboradores de OpenStreetMap (ODbL). La normativa cambia: consulta siempre las <a href="${esc(URL_REGLAS_MPI)}" rel="noopener" target="_blank">reglas oficiales de MPI</a>.`,
     normas: { titulo: "Normativa de pesca", txt: "Las tallas mínimas, los cupos diarios y las zonas cerradas cambian. Consulta las reglas oficiales antes de salir:", area: (a) => `Reglas de MPI: área ${a}`, general: "Reglas de pesca recreativa de MPI", app: "App NZ Fishing Rules (MPI, gratis)" },
     reservas: { aqui: "(en este spot)", km: (k) => `(a unos ${k} km)`, cerrada: "Zona sin pesca cerca", fondo: "Zona de protección del fondo cerca",
       cerradaTxt: "Dentro de una reserva marina o de una zona de alta protección del golfo de Hauraki no se puede pescar ni coger ningún ser vivo.",
@@ -64,11 +65,9 @@ const L = {
     },
     mareas: {
       titulo: (n) => `Mareas hoy y mañana en ${n} (Nueva Zelanda): pleamar y bajamar | Costaviva`,
-      desc: (n, r, ola, viento) => `Mareas de hoy en ${n}, Nueva Zelanda${r ? `: ${r}` : ""}${ola ? `; olas ${ola}` : ""}${viento ? `, viento ${viento}` : ""}. Predicciones de LINZ, gratis y sin cuenta.`,
-      proxPl: "próxima pleamar", proxBj: "bajamar",
       migas: "Mareas", h1: (n) => `Mareas hoy en ${n}`, ahora: "Marea ahora", ahoraEtq: "Ahora", sigPl: "Próxima pleamar", sigBj: "Próxima bajamar",
       tabla: "Pleamares y bajamares hoy y mañana", dia: "Día", tipo: "Marea", hora: "Hora (NZ)", altura: "Altura", hoyD: "Hoy", mananaD: "Mañana", sinTabla: "Ahora mismo no hay horas de marea para este spot.",
-      prev: "Olas y viento en las próximas horas", horaCol: "Hora", olas: "Olas", viento: "Viento", agua: "Agua", notaPrev: "Meteorología marina: Open-Meteo (CC BY 4.0). Previsión del modelo: en la orilla puede ser distinta.",
+      prev: "Olas y viento en las próximas horas", horaCol: "Hora", olas: "Olas", viento: "Viento", agua: "Agua", notaPrev: "Meteorología marina: MET Norway (CC BY 4.0) y Generated using E.U. Copernicus Marine Service Information. Previsión del modelo: en la orilla puede ser distinta.",
       cercanos: "Mareas en spots cercanos", todaZona: (z) => `Todas las mareas de ${z} →`, pescaEn: (n) => `Pesca en ${n}: especies, temporada y normativa →`, imagenAlt: (n) => `Mareas de ${n}`,
     },
     especie: {
@@ -93,7 +92,7 @@ const L = {
     modalidadCorta: { costa: "de terra", embarcacion: "de embarcação", submarina: "na pesca submarina" },
     rahui: "Os rāhui (encerramentos temporários decididos pelos tangata whenua) podem aplicar-se a qualquer momento e não constam de nenhum registo: respeite os avisos e a sinalização locais.",
     nz: "Nova Zelândia",
-    pie: () => `Meteorologia marinha: Open-Meteo (CC BY 4.0). Marés: ${ATRIBUCION_LINZ_HTML} ${esc(AVISO_LINZ)} ${esc(ATRIBUCION_DOC)}. Dados do mapa © contribuidores do OpenStreetMap (ODbL). As regras de pesca mudam: consulte sempre as <a href="${esc(URL_REGLAS_MPI)}" rel="noopener" target="_blank">regras oficiais do MPI</a>.`,
+    pie: () => `Meteorologia marinha: MET Norway (CC BY 4.0) e Generated using E.U. Copernicus Marine Service Information. Marés: ${ATRIBUCION_LINZ_HTML} ${esc(AVISO_LINZ)} ${esc(ATRIBUCION_DOC)}. Dados do mapa © contribuidores do OpenStreetMap (ODbL). As regras de pesca mudam: consulte sempre as <a href="${esc(URL_REGLAS_MPI)}" rel="noopener" target="_blank">regras oficiais do MPI</a>.`,
     normas: { titulo: "Regras de pesca", txt: "Os tamanhos mínimos, os limites diários e as zonas fechadas mudam. Consulte as regras oficiais antes de sair:", area: (a) => `Regras do MPI: área ${a}`, general: "Regras de pesca lúdica do MPI", app: "App NZ Fishing Rules (MPI, grátis)" },
     reservas: { aqui: "(neste pesqueiro)", km: (k) => `(a cerca de ${k} km)`, cerrada: "Zona sem pesca próxima", fondo: "Zona de proteção do fundo próxima",
       cerradaTxt: "Dentro de uma reserva marinha ou de uma zona de alta proteção do golfo de Hauraki não se pode pescar nem apanhar nenhum ser vivo.",
@@ -122,11 +121,9 @@ const L = {
     },
     mareas: {
       titulo: (n) => `Marés hoje e amanhã em ${n} (Nova Zelândia): preia-mar e baixa-mar | Costaviva`,
-      desc: (n, r, ola, viento) => `Marés de hoje em ${n}, Nova Zelândia${r ? `: ${r}` : ""}${ola ? `; ondas ${ola}` : ""}${viento ? `, vento ${viento}` : ""}. Previsões da LINZ, grátis e sem conta.`,
-      proxPl: "próxima preia-mar", proxBj: "baixa-mar",
       migas: "Marés", h1: (n) => `Marés hoje em ${n}`, ahora: "Maré agora", ahoraEtq: "Agora", sigPl: "Próxima preia-mar", sigBj: "Próxima baixa-mar",
       tabla: "Preia-mares e baixa-mares hoje e amanhã", dia: "Dia", tipo: "Maré", hora: "Hora (NZ)", altura: "Altura", hoyD: "Hoje", mananaD: "Amanhã", sinTabla: "Neste momento não há horas de maré para este pesqueiro.",
-      prev: "Ondas e vento nas próximas horas", horaCol: "Hora", olas: "Ondas", viento: "Vento", agua: "Água", notaPrev: "Meteorologia marinha: Open-Meteo (CC BY 4.0). Previsão do modelo: junto à costa pode ser diferente.",
+      prev: "Ondas e vento nas próximas horas", horaCol: "Hora", olas: "Ondas", viento: "Vento", agua: "Água", notaPrev: "Meteorologia marinha: MET Norway (CC BY 4.0) e Generated using E.U. Copernicus Marine Service Information. Previsão do modelo: junto à costa pode ser diferente.",
       cercanos: "Marés em pesqueiros próximos", todaZona: (z) => `Todas as marés de ${z} →`, pescaEn: (n) => `Pesca em ${n}: espécies, época e regras →`, imagenAlt: (n) => `Marés de ${n}`,
     },
     especie: {
@@ -335,10 +332,10 @@ ${T.cta()}
     const ruta = `/mareas/${spot.slug}`;
     const pleamar = m?.proximas?.find((e) => e.tipo === "pleamar");
     const bajamar = m?.proximas?.find((e) => e.tipo === "bajamar");
-    const b = spotPrev?.bloques?.[0];
-    const resumen = [pleamar && `${M.proxPl} ${textoEvento(pleamar)}`, bajamar && `${M.proxBj} ${textoEvento(bajamar)}`].filter(Boolean).join(", ");
     const titulo = M.titulo(spot.nombre);
-    const descripcion = M.desc(spot.nombre, resumen, b?.altura ? `${b.altura[0]}–${b.altura[1]} m` : null, b?.viento != null ? `${b.viento} km/h${b.dirViento ? ` ${b.dirViento}` : ""}` : null);
+    // Sin horas ni valores desde el 2026-12-12 (fin de mareas-nz-hoy-y-manana,
+    // descripcion-mareas.js). Título y h1 sin cambios en es/pt.
+    const descripcion = descripcionMareaNZ(spot.nombre, idioma, { pueblo: spot.pueblo });
     const migas = [{ nombre: M.migas, ruta: p(`/${T.rutaMareas}`) }, ...(zona ? [{ nombre: zona.nombre, ruta: rZonaMareas(zona.slug) }] : []), { nombre: spot.nombre, ruta: rMarea(spot.slug) }];
     const ld = [
       { "@context": "https://schema.org", "@type": "Place", name: spot.nombre, geo: { "@type": "GeoCoordinates", latitude: spot.lat, longitude: spot.lon }, url: `${DOMINIO}${rMarea(spot.slug)}` },
@@ -351,7 +348,7 @@ ${dias.map((e) => `<tr${e.pasada ? ' class="nota"' : ""}><td>${e.dia === "today"
 </tbody></table></div>`
       : `<p class="nota">${M.sinTabla}</p>`;
     const filas = (spotPrev?.bloques || []).map((x) => `<tr><td>${esc(x.hora)}</td><td>${x.altura?.[0]}–${x.altura?.[1]} m</td><td>${x.viento ?? "–"} km/h ${esc(x.dirViento ?? "")}</td><td>${x.tempAgua != null ? `${x.tempAgua} °C` : "–"}</td></tr>`).join("");
-    const cercanos = cercanosNZ(todos, spot, 6);
+    const cercanos = cercanosMareaNZ(todos, spot, 6);
     const cuerpo = `${migasHtml(migas, idioma)}
 <h1>${esc(M.h1(spot.nombre))}</h1>
 ${m ? `<section class="tarjeta hoy" aria-labelledby="t-ahora"><h2 id="t-ahora">${M.ahora}</h2>
@@ -367,7 +364,7 @@ ${filas ? `<section aria-labelledby="t-prev"><h2 id="t-prev">${M.prev}</h2>
 <p class="nota">${M.notaPrev}</p></section>` : ""}
 ${T.cta()}
 <section aria-labelledby="t-cerca"><h2 id="t-cerca">${M.cercanos}</h2>
-<ul class="chips">${cercanos.map((s) => `<li><a href="${esc(rMarea(s.slug))}">${esc(s.nombre)}</a></li>`).join("")}</ul>
+<ul class="chips">${cercanos.map((s) => `<li><a href="${esc(rMarea(s.slug))}">${esc(s.nombre)}</a> <span class="nota">${kmTexto(s.km).replace(".", ",")} km</span></li>`).join("")}</ul>
 ${zona ? `<p><a href="${esc(rZonaMareas(zona.slug))}">${esc(M.todaZona(zona.nombre))}</a></p>` : ""}</section>
 <p><a href="${esc(rSpot(spot.slug))}">${esc(M.pescaEn(spot.nombre))}</a></p>`;
     return { titulo, html: doc({ titulo, descripcion, ruta, cuerpo, ld, imagen: imagenOg("mareas"), imagenAlt: M.imagenAlt(spot.nombre) }) };

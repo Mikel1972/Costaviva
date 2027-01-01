@@ -5,15 +5,17 @@
 //
 // «Mar bueno» = en las próximas 24 h de /prevision (los 8 bloques de 3 h de
 // la previsión precalculada) hay al menos 2 bloques SEGUIDOS de día (empiezan
-// entre las 6:00 y las 18:00, hora del spot) con el índice de mar por debajo
-// de 34. Es el mismo índice de mar de la app (indiceMar() de index.html: ola
-// en el spot, viento y ángulo entre ambos; más alto = mar más movido) y el
-// mismo corte que pinta el spot en verde, «tranquilo» (nivelMar() de
-// assets/js/nivel-indice.js). 2 bloques = una ventana de al menos 6 h de luz.
+// entre las 6:00 y las 18:00, hora del spot) con el índice de mar de 80 o
+// más. Es el mismo índice de mar de la app (assets/js/indice-mar.js; 0 = no
+// salgas, 100 = perfecta) y el mismo corte que pinta el spot en verde,
+// «perfecta» (nivelMar() de assets/js/nivel-indice.js; Mikel, 23/12: «80 o
+// más»). Hasta el 2026-12-23, índice viejo (al revés) < 34. 2 bloques = una
+// ventana de al menos 6 h de luz.
 
 import { zonaDeSpot } from "../../assets/js/regiones.js";
+import "../../assets/js/indice-mar.js";
 
-export const UMBRAL_INDICE_MAR = 34; // < 34 = «tranquilo» (verde) en la app
+export const UMBRAL_INDICE_MAR = 80; // ≥ 80 = «perfecta» (verde) en la app
 export const MIN_BLOQUES_SEGUIDOS = 2; // 2 bloques de 3 h = 6 h
 export const HORA_LUZ_DESDE = 6; // bloques que empiezan de 6:00...
 export const HORA_LUZ_HASTA = 18; // ...a 18:00 (hora local del spot)
@@ -21,6 +23,8 @@ export const DIAS_ENTRE_AVISOS = 7; // como mucho 1 email por semana
 export const MAX_SPOTS_EMAIL = 3;
 export const ENLACE_APP = "https://costaviva.org/";
 export const ENLACE_CUENTA = "https://costaviva.org/suscripcion#mar-bueno";
+// «El mar de tu finde» (2026-12-24): el email del aviso lo ofrece.
+export const ENLACE_FINDE = "https://costaviva.org/suscripcion#finde";
 const DIA_MS = 24 * 60 * 60 * 1000;
 
 // Interruptor global (Cloudflare Pages): solo el texto "true" lo enciende.
@@ -36,27 +40,11 @@ export function puedeAvisar(ultimoEn, ahora = Date.now()) {
   return !Number.isFinite(t) || ahora - t >= DIAS_ENTRE_AVISOS * DIA_MS;
 }
 
-const RUMBOS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
-function gradosDesdeTexto(texto) {
-  const s = String(texto ?? "");
-  const m = s.match(/(\d+(\.\d+)?)°/);
-  if (m) return parseFloat(m[1]);
-  const i = RUMBOS.indexOf(s.trim().split(" ")[0].toUpperCase());
-  return i < 0 ? 0 : i * 22.5;
-}
-
-// Índice de mar de un bloque de /prevision: la MISMA fórmula que
-// indiceMar() de index.html (test que lo compara). null sin ola o viento.
+// Índice de mar de un bloque de /prevision: assets/js/indice-mar.js, la
+// misma fórmula que el mapa (sin copia). null sin ola o viento.
 export function indiceMarBloque(b) {
   if (!b || !Array.isArray(b.altura) || !Number.isFinite(b.altura[0]) || !Number.isFinite(b.altura[1]) || !Number.isFinite(b.viento)) return null;
-  const alturaMedia = (b.altura[0] + b.altura[1]) / 2;
-  const alturaNorm = Math.min(alturaMedia / 1.2, 1);
-  const vientoNorm = Math.min(b.viento / 30, 1);
-  const gradOla = gradosDesdeTexto(b.dirOla);
-  const gradViento = gradosDesdeTexto(b.dirViento);
-  const diffRad = (((gradOla - gradViento + 540) % 360) - 180) * (Math.PI / 180);
-  const factorOposicion = (1 - Math.cos(diffRad)) / 2;
-  return Math.round(Math.min(100, alturaNorm * 40 + vientoNorm * 35 + factorOposicion * 25));
+  return globalThis.IndiceMar.desdeBloque(b);
 }
 
 function horaLocal(horaISO) {
@@ -71,7 +59,7 @@ function esBueno(b) {
   const h = horaLocal(b?.horaISO);
   if (h === null || h < HORA_LUZ_DESDE || h > HORA_LUZ_HASTA) return false;
   const i = indiceMarBloque(b);
-  return i !== null && i < UMBRAL_INDICE_MAR;
+  return i !== null && i >= UMBRAL_INDICE_MAR;
 }
 
 // La ventana de mar bueno más larga (la primera si empatan) de un spot de
@@ -102,7 +90,8 @@ export function ventanaMarBueno(spotPrev) {
     bloques: mejor.length,
     olaMax: Math.max(...mejor.map((b) => b.altura[1])),
     vientoMax: Math.max(...mejor.map((b) => b.viento)),
-    indiceMax: Math.max(...mejor.map(indiceMarBloque)),
+    // El peor bloque de la ventana (el índice más bajo).
+    indiceMin: Math.min(...mejor.map(indiceMarBloque)),
   };
 }
 
@@ -159,6 +148,7 @@ export function emailMarBueno(spots, { idioma = "es", token, ahora = Date.now() 
       por: "Te llega este email porque activaste «Avísame por email cuando el mar esté bueno en mi spot favorito» en tu cuenta de Costaviva. Como mucho te enviamos uno por semana. Es una previsión: confirma siempre las condiciones antes de salir.",
       baja: "Para no recibir más estos avisos (un clic):",
       gracias: "¡Buena pesca!",
+      finde: "¿Quieres además «El mar de tu finde» cada jueves, por email o en el móvil? Actívalo en tu cuenta:",
     },
     en: {
       asunto: (n) => `🌊 Good sea at ${n}`,
@@ -169,6 +159,7 @@ export function emailMarBueno(spots, { idioma = "es", token, ahora = Date.now() 
       por: "You are getting this email because you turned on \"Email me when the sea is good at my favourite spot\" in your Costaviva account. We send at most one a week. It is a forecast: always check the conditions before you go out.",
       baja: "To stop these alerts (one click):",
       gracias: "Tight lines!",
+      finde: "Want \"Your weekend sea\" every Thursday too, by email or on your phone? Turn it on in your account:",
     },
     pt: {
       asunto: (n) => `🌊 Mar bom em ${n}`,
@@ -179,6 +170,7 @@ export function emailMarBueno(spots, { idioma = "es", token, ahora = Date.now() 
       por: "Recebe este email porque ativou «Avise-me por email quando o mar estiver bom no meu pesqueiro favorito» na sua conta Costaviva. Enviamos no máximo um por semana. É uma previsão: confirme sempre as condições antes de sair.",
       baja: "Para deixar de receber estes avisos (um clique):",
       gracias: "Boa pesca!",
+      finde: "Quer também «O mar do seu fim de semana» todas as quintas-feiras, por email ou no telemóvel? Ative-o na sua conta:",
     },
   }[l];
   const lineas = spots.map((s) => T.linea(
@@ -188,9 +180,27 @@ export function emailMarBueno(spots, { idioma = "es", token, ahora = Date.now() 
   const baja = enlaceBaja(token, l);
   return {
     asunto: T.asunto(spots[0].nombre),
-    cuerpo: [T.hola, "", T.intro, ...lineas, "", T.ver, ENLACE_APP, "", T.gracias, "", "—", T.por, "", T.baja, baja, ""].join("\n"),
+    cuerpo: [T.hola, "", T.intro, ...lineas, "", T.ver, ENLACE_APP, "", T.gracias, "", T.finde, ENLACE_FINDE, "", "—", T.por, "", T.baja, baja, ""].join("\n"),
     // RFC 8058: baja en un clic desde el propio cliente de correo.
     cabeceras: { "List-Unsubscribe": `<${baja}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+  };
+}
+
+// Notificación push del aviso (2026-12-24, la pinta sw.js): el primer spot.
+export function pushMarBueno(spots, { idioma = "es", ahora = Date.now() } = {}) {
+  const l = idiomaAviso(idioma);
+  const s = spots[0];
+  const T = {
+    es: { t: (n) => `🌊 Mar bueno en ${n}`, c: (d, a, b) => `${d}, de ${a} a ${b}. Mira la previsión hora a hora.` },
+    en: { t: (n) => `🌊 Good sea at ${n}`, c: (d, a, b) => `${d}, ${a} to ${b}. See the hour-by-hour forecast.` },
+    pt: { t: (n) => `🌊 Mar bom em ${n}`, c: (d, a, b) => `${d}, das ${a} às ${b}. Veja a previsão hora a hora.` },
+  }[l];
+  const d = diaTexto(s.ventana.desde, s.zona, l, ahora);
+  return {
+    titulo: T.t(s.nombre),
+    cuerpo: T.c(d.charAt(0).toUpperCase() + d.slice(1), hhmm(s.ventana.desde), hhmm(s.ventana.hasta)),
+    url: `/?spot=${encodeURIComponent(s.slug)}&utm_source=push&utm_medium=push&utm_campaign=mar_bueno`,
+    etiqueta: `mar-bueno-${s.slug}`,
   };
 }
 

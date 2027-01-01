@@ -18,6 +18,9 @@ const TIPOS = {
   mareas: { es: "mareas", en: "tides", pt: "mareas" },
   especies: { es: "especies", en: "species", pt: "especies" },
   aprende: { es: "aprende", en: "aprende", pt: "aprende" },
+  // Páginas legales (2026-12-17, functions/_lib/enlaces-legales.js).
+  privacidad: { es: "privacidad", en: "privacy", pt: "privacidade" },
+  terminos: { es: "terminos", en: "terms", pt: "termos" },
 };
 
 // "https://costaviva.org/en/tides/region/otago" -> { idioma: "en", clave: "mareas/region/otago" }

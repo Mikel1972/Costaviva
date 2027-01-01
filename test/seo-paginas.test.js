@@ -3,7 +3,7 @@
 // datos salen del repo y de test/fixtures/seo-*.json (respuestas reales de
 // /prevision y /meteo/* de Bakio del 2026-10-08). Corre en tests.yml.
 
-import { BEACON_CF } from "../functions/_lib/seo/base.js";
+import { BEACON_CF, vaciarMemoPrevision } from "../functions/_lib/seo/base.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -225,6 +225,9 @@ test("condiciones de hoy: índice de pesca con flechas a partir de los datos rea
 test("/spots/<slug> sin datos de hoy: sale igual, sin índice y con caché corta", async () => {
   const guardado = globalThis.fetch;
   globalThis.fetch = async () => new Response("caído", { status: 503 });
+  // La /prevision de las pruebas de antes sigue en la memoria del isolate
+  // (pedirConLimite, MEMO_PREVISION_MS): aquí se prueba sin ella.
+  vaciarMemoPrevision();
   try {
     const r = await html(await rutaSpot.onRequestGet(contexto("/spots/mundaka", { slug: "mundaka" })));
     assert.equal(r.status, 200);
@@ -305,9 +308,9 @@ test("404 de verdad con noindex, y redirecciones a la URL única", async () => {
   assert.equal(guion.headers.get("location"), "https://costaviva.org/especies/bonito-norte");
 });
 
-test("ríos de los spots: la copia sigue igual que RIOS de index.html", () => {
-  const indexHtml = leer("index.html");
-  const pares = [...indexHtml.matchAll(/rio: "([^"]+)", spotCosta: "([^"]+)"/g)].map((m) => [m[2], m[1]]);
+test("ríos de los spots: la copia sigue igual que assets/datos/rios.json", () => {
+  const { rios } = JSON.parse(leer("assets/datos/rios.json"));
+  const pares = rios.filter((r) => r.spotCosta).map((r) => [r.spotCosta, r.rio]);
   assert.ok(pares.length > 0);
   assert.deepEqual(Object.fromEntries(pares), Object.fromEntries(Object.entries(RIOS_SPOT).map(([k, v]) => [k, v.rio])));
 });
@@ -362,3 +365,6 @@ test("/spots/<spot>: cada especie una sola vez, cercanos con distancia y frase d
   assert.match(visible(r.texto), /El spot más cercano que sigue Costaviva es [^,]+, a [\d,]+ km\./);
   assert.doesNotMatch(visible(r.texto), /entre otras \d+ especies|unos 1 m/);
 });
+
+// Llamada propia de cada página (2026-12-02): en su propio fichero, corre aquí.
+import "./cta-gancho.test.js";

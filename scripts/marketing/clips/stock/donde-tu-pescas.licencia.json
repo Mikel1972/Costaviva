@@ -1,0 +1,54 @@
+{
+  "reel": "2027-01-05-donde-tu-pescas.mp4 (assets/marketing/reels/datos)",
+  "datos": [
+    {
+      "que": "Apertura (0-6 s) y mapa «Donde tú vayas» (21,5-24 s): campo de olas, costa, celda del modelo y puntos fijos",
+      "fuente": "Dibujo propio con numpy/PIL: campo y costa inventados (no es ningún sitio ni ningún producto), escala monocroma de la marca",
+      "licencia": "Propia"
+    },
+    {
+      "que": "Cornisa cantábrica (6-14 s): «Toda la cornisa cantábrica: 31 puntos» frente a «Costaviva: un punto por cada metro de costa · más de 1.500.000»",
+      "fuente": "31 = puntos de mar de una rejilla global de oleaje de 0,25° (la de GFS-Wave de NOAA, global 0p25; también la de los datos abiertos de ECMWF) entre 8,0°O y 1,75°O (centros de celda; la última celda cubre hasta 1,8°O) y 43,25-44,25°N, a no más de una celda (27,8 km) de la costa; tierra y costa de assets/datos/tierra/es.geojson (OSM simplificado). Con la rejilla de 0,125° (ECMWF WAM de alta resolución) salen 58. Costa: 1.585.248 m de natural=coastline de OpenStreetMap (coastlines-split-4326 de osmdata.openstreetmap.de, descargado el 2027-01-01) con el punto medio de cada tramo entre 8,0°O y 1,79°O y 43,15-44,0°N, longitud geodésica; incluye rías y estuarios hasta donde OSM pone la costa (por tramos: A Coruña 129 km, Lugo 233, Asturias 526, Cantabria 322, Euskadi 375). En pantalla se redondea a la baja: «más de 1.500.000». El mapa es la costa de OSM dibujada con estilo propio.",
+      "licencia": "OpenStreetMap, © colaboradores de OpenStreetMap (ODbL)"
+    },
+    {
+      "que": "Franja «Costa» (14-19 s)",
+      "fuente": "coverr-pescador-rocas-oleaje.mp4 (Coverr), ralentizado 1,25x, recorte 352x1920 desde x=250",
+      "licencia": "Ver coverr-pescador-rocas-oleaje.licencia.json (persona_identificable: false)"
+    },
+    {
+      "que": "Franja «Barco» (14-19 s)",
+      "fuente": "coverr-barco-en-el-mar.mp4 (Coverr, «Boat in the sea»), escalado a 3733x2100 y recorte 352x1920 que sigue al barco (posición medida a mano en 0; 1,5; 3; 4,5; 6 s)",
+      "licencia": "Ver coverr-barco-en-el-mar.licencia.json (persona_identificable: false)"
+    },
+    {
+      "que": "Franja «Buceando» (14-19 s)",
+      "fuente": "pexels-peces-roca-azul.mp4 (Pexels), ralentizado 1,2x, recorte 352x1920 desde x=380",
+      "licencia": "Ver pexels-peces-roca-azul.licencia.json"
+    },
+    {
+      "que": "Barras del acierto (24-29 s)",
+      "fuente": "datos-robots/oleaje-reglas/fiabilidad-diaria.json, fila del 2027-01-01, ventana de 7 días: fiabilidad 82 (Costaviva) y fiabilidad_tradicional 16 (modelo tal cual), n=122; acierto = error de la altura de ola en costa de ±0,5 m como mucho",
+      "licencia": "Propia"
+    },
+    {
+      "que": "Logo",
+      "fuente": "assets/iconos/icono-512.png",
+      "licencia": "Propia"
+    },
+    {
+      "que": "Letras",
+      "fuente": "Fraunces y Manrope (assets/fonts), Noto Color Emoji",
+      "licencia": "SIL OFL 1.1"
+    }
+  ],
+  "nota": "Sin nombres ni colores de ninguna otra app. Los mapas son dibujos, no imágenes de un sitio real. El barco era un dibujo hasta el 2027-01-01 por la tarde; Mikel pidió un vídeo real.",
+  "musica": {
+    "tema": "Sports Rock",
+    "autor": "Ahjay Stelino",
+    "origen": "https://assets.mixkit.co/music/78/78.mp3",
+    "tramo": "2,0-36,5 s del original, fundido de salida desde 32,8 s, -14 LUFS",
+    "licencia": "Mixkit Stock Music Free License"
+  },
+  "fecha": "2027-01-01"
+}

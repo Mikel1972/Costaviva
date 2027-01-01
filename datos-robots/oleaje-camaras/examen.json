@@ -1,103 +1,130 @@
 {
- "generado": "2026-12-01T17:37:26.669Z",
+ "generado": "2027-01-01T15:39:56.750Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 430,
-  "suspensos": 22
+  "examenes": 81,
+  "suspensos": 11
  },
  "suspensos24h": [],
  "suspendidas": [],
  "camaras": {
   "nz-riverton": {
    "spot": "nz-riverton",
-   "examenes": 17,
+   "examenes": 30,
    "suspensos": 0,
-   "errorMedio": 0.07,
+   "errorMedio": 0.02,
    "racha": 0,
    "ultimos": [
     {
-     "fecha": "2026-11-27T00:32:13.000Z",
+     "fecha": "2026-12-29T23:02:13.000Z",
      "banda": "<0.5",
      "mostrado": [
-      0.6,
-      0.7
+      0.3,
+      0.4
      ],
-     "error": 0.15
+     "error": 0
     },
     {
-     "fecha": "2026-11-29T00:02:14.000Z",
+     "fecha": "2026-12-30T22:02:14.000Z",
      "banda": "<0.5",
      "mostrado": [
-      0.5,
-      0.6
+      0.3,
+      0.4
      ],
-     "error": 0.05
+     "error": 0
     },
     {
-     "fecha": "2026-11-29T00:32:12.000Z",
+     "fecha": "2026-12-31T21:47:14.000Z",
      "banda": "<0.5",
      "mostrado": [
-      0.5,
-      0.6
+      0.3,
+      0.4
      ],
-     "error": 0.05
+     "error": 0
     },
     {
-     "fecha": "2026-11-30T00:02:13.000Z",
+     "fecha": "2026-12-31T22:32:13.000Z",
      "banda": "<0.5",
      "mostrado": [
-      0.5,
-      0.6
+      0.4,
+      0.5
      ],
-     "error": 0.05
+     "error": 0
     },
     {
-     "fecha": "2026-12-01T00:02:14.000Z",
+     "fecha": "2026-12-31T23:02:13.000Z",
      "banda": "<0.5",
      "mostrado": [
-      0.5,
-      0.7
+      0.4,
+      0.5
      ],
-     "error": 0.1
+     "error": 0
+    }
+   ]
+  },
+  "bakio": {
+   "spot": "bakio",
+   "examenes": 6,
+   "suspensos": 2,
+   "errorMedio": 0.75,
+   "racha": 0,
+   "ultimos": [
+    {
+     "fecha": "2026-12-19T13:10:02.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      4.6,
+      4.9
+     ],
+     "error": 2.75
+    },
+    {
+     "fecha": "2026-12-20T11:29:16.609+00:00",
+     "banda": ">3",
+     "mostrado": [
+      7.7,
+      8
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-20T16:07:47.108+00:00",
+     "banda": ">3",
+     "mostrado": [
+      7.5,
+      7.8
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-30T12:40:01.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      0.9,
+      1.1
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-30T13:10:03.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      0.9,
+      1.1
+     ],
+     "error": 0
     }
    ]
   },
   "nz-aramoana": {
    "spot": "nz-aramoana",
-   "examenes": 12,
+   "examenes": 15,
    "suspensos": 0,
    "errorMedio": 0,
    "racha": 0,
    "ultimos": [
     {
-     "fecha": "2026-11-27T00:40:08.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.2,
-      0.2
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-28T00:05:05.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.2,
-      0.2
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-28T00:35:05.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.2,
-      0.2
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-29T00:05:04.000Z",
+     "fecha": "2026-12-26T22:10:05.000Z",
      "banda": "<0.5",
      "mostrado": [
       0.2,
@@ -106,353 +133,38 @@
      "error": 0
     },
     {
-     "fecha": "2026-11-30T00:10:05.000Z",
+     "fecha": "2026-12-26T22:40:04.000Z",
      "banda": "<0.5",
      "mostrado": [
-      0.4,
-      0.5
+      0.2,
+      0.3
      ],
      "error": 0
-    }
-   ]
-  },
-  "hondarribia": {
-   "spot": "hondarribia",
-   "examenes": 140,
-   "suspensos": 0,
-   "errorMedio": 0.01,
-   "racha": 0,
-   "ultimos": [
+    },
     {
-     "fecha": "2026-11-26T21:02:31.014393+00:00",
+     "fecha": "2026-12-27T22:10:05.000Z",
      "banda": "<0.5",
      "mostrado": [
-      0.3,
-      0.4
+      0.2,
+      0.2
      ],
      "error": 0
     },
     {
-     "fecha": "2026-11-26T21:02:32.460986+00:00",
+     "fecha": "2026-12-28T22:10:04.000Z",
      "banda": "<0.5",
      "mostrado": [
-      0.3,
-      0.4
+      0.2,
+      0.2
      ],
      "error": 0
     },
     {
-     "fecha": "2026-11-26T21:02:33.39917+00:00",
+     "fecha": "2026-12-28T22:35:05.000Z",
      "banda": "<0.5",
      "mostrado": [
-      0.3,
-      0.4
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-26T21:02:34.474318+00:00",
-     "banda": "<0.5",
-     "mostrado": [
-      0.3,
-      0.4
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-26T21:02:35.666643+00:00",
-     "banda": "<0.5",
-     "mostrado": [
-      0.3,
-      0.4
-     ],
-     "error": 0
-    }
-   ]
-  },
-  "zarautz": {
-   "spot": "zarautz",
-   "examenes": 107,
-   "suspensos": 10,
-   "errorMedio": 0.05,
-   "racha": 0,
-   "ultimos": [
-    {
-     "fecha": "2026-11-26T21:01:22.167055+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.5,
-      0.7
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-26T21:01:25.24804+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.5,
-      0.7
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-26T21:01:27.84441+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.5,
-      0.7
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-26T21:01:30.601119+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.5,
-      0.7
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-26T21:01:33.422495+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.5,
-      0.7
-     ],
-     "error": 0
-    }
-   ]
-  },
-  "sopelana": {
-   "spot": "sopelana",
-   "examenes": 33,
-   "suspensos": 8,
-   "errorMedio": 0.12,
-   "racha": 0,
-   "ultimos": [
-    {
-     "fecha": "2026-11-26T20:56:11.971225+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.9,
-      1.1
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-26T20:56:21.219376+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.9,
-      1.1
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-26T20:56:33.243479+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.9,
-      1.1
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-26T20:56:42.189035+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.9,
-      1.1
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-26T20:56:48.815141+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.9,
-      1.1
-     ],
-     "error": 0
-    }
-   ]
-  },
-  "deba": {
-   "spot": "deba",
-   "examenes": 57,
-   "suspensos": 0,
-   "errorMedio": 0.03,
-   "racha": 0,
-   "ultimos": [
-    {
-     "fecha": "2026-11-26T20:57:19.961543+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-26T20:57:25.628333+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-26T20:57:30.939379+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-26T20:57:36.717525+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-26T20:57:42.955141+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0
-    }
-   ]
-  },
-  "orio": {
-   "spot": "orio",
-   "examenes": 1,
-   "suspensos": 0,
-   "errorMedio": 0.05,
-   "racha": 0,
-   "ultimos": [
-    {
-     "fecha": "2026-11-21T10:03:57.550443+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.4,
-      0.5
-     ],
-     "error": 0.05
-    }
-   ]
-  },
-  "zumaia": {
-   "spot": "zumaia",
-   "examenes": 17,
-   "suspensos": 0,
-   "errorMedio": 0.02,
-   "racha": 0,
-   "ultimos": [
-    {
-     "fecha": "2026-11-21T10:07:48.122764+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.6,
-      0.7
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-21T10:08:00.495724+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.6,
-      0.7
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-21T10:08:20.717903+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.6,
-      0.7
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-26T20:52:20.356912+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.6,
-      0.7
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-26T20:52:50.909148+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.6,
-      0.7
-     ],
-     "error": 0
-    }
-   ]
-  },
-  "bakio": {
-   "spot": "bakio",
-   "examenes": 17,
-   "suspensos": 2,
-   "errorMedio": 0.24,
-   "racha": 0,
-   "ultimos": [
-    {
-     "fecha": "2026-11-26T20:54:36.752279+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.7,
-      0.9
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-26T20:54:49.969197+00:00",
-     "banda": "<0.5",
-     "mostrado": [
-      0.7,
-      0.9
-     ],
-     "error": 0.3
-    },
-    {
-     "fecha": "2026-11-26T20:55:00.291746+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.7,
-      0.9
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-26T20:55:21.603954+00:00",
-     "banda": "<0.5",
-     "mostrado": [
-      0.7,
-      0.9
-     ],
-     "error": 0.3
-    },
-    {
-     "fecha": "2026-11-30T22:11:41.463+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.8,
-      1
+      0.2,
+      0.2
      ],
      "error": 0
     }
@@ -461,162 +173,162 @@
   "castrourdiales": {
    "spot": "castrourdiales",
    "examenes": 20,
-   "suspensos": 2,
-   "errorMedio": 0.09,
+   "suspensos": 6,
+   "errorMedio": 1.13,
    "racha": 0,
    "ultimos": [
     {
-     "fecha": "2026-11-26T20:54:34.041318+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-26T20:54:47.128947+00:00",
-     "banda": "<0.5",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0.05
-    },
-    {
-     "fecha": "2026-11-26T20:54:57.604722+00:00",
-     "banda": "<0.5",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0.05
-    },
-    {
-     "fecha": "2026-11-26T20:55:06.94701+00:00",
-     "banda": "<0.5",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0.05
-    },
-    {
-     "fecha": "2026-11-26T20:55:18.772714+00:00",
-     "banda": "<0.5",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0.05
-    }
-   ]
-  },
-  "donostia": {
-   "spot": "donostia",
-   "examenes": 3,
-   "suspensos": 0,
-   "errorMedio": 0.03,
-   "racha": 0,
-   "ultimos": [
-    {
-     "fecha": "2026-11-21T10:04:10.523636+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.4,
-      0.5
-     ],
-     "error": 0.05
-    },
-    {
-     "fecha": "2026-11-21T10:04:36.384949+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.4,
-      0.5
-     ],
-     "error": 0.05
-    },
-    {
-     "fecha": "2026-11-26T20:53:14.451719+00:00",
+     "fecha": "2026-12-29T13:00:48.000Z",
      "banda": "<0.5",
      "mostrado": [
       0.4,
       0.4
      ],
      "error": 0
+    },
+    {
+     "fecha": "2026-12-29T13:35:56.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.4,
+      0.4
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-30T13:00:40.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.3
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-30T13:33:47.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.3
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-30T14:05:54.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.3
+     ],
+     "error": 0
     }
    ]
   },
-  "getaria": {
-   "spot": "getaria",
-   "examenes": 4,
+  "zarautz": {
+   "spot": "zarautz",
+   "examenes": 3,
    "suspensos": 0,
-   "errorMedio": 0.05,
+   "errorMedio": 0,
    "racha": 0,
    "ultimos": [
     {
-     "fecha": "2026-11-26T20:52:18.256093+00:00",
-     "banda": "<0.5",
+     "fecha": "2026-12-20T14:09:34.931Z",
+     "banda": "1-2",
      "mostrado": [
-      0.5,
-      0.6
+      0.9,
+      1.2
      ],
-     "error": 0.05
+     "error": 0
     },
     {
-     "fecha": "2026-11-26T20:52:48.6945+00:00",
-     "banda": "<0.5",
+     "fecha": "2026-12-26T13:36:48.520Z",
+     "banda": "0.5-1",
      "mostrado": [
       0.5,
       0.6
      ],
-     "error": 0.05
+     "error": 0
     },
     {
-     "fecha": "2026-11-26T20:53:13.248643+00:00",
-     "banda": "<0.5",
+     "fecha": "2026-12-30T14:08:38.643Z",
+     "banda": "0.5-1",
      "mostrado": [
-      0.5,
-      0.6
+      0.6,
+      0.8
      ],
-     "error": 0.05
-    },
-    {
-     "fecha": "2026-11-26T20:53:28.976261+00:00",
-     "banda": "<0.5",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0.05
+     "error": 0
     }
    ]
   },
-  "mutriku": {
-   "spot": "mutriku",
-   "examenes": 2,
-   "suspensos": 0,
-   "errorMedio": 0.05,
+  "sopelana": {
+   "spot": "sopelana",
+   "examenes": 6,
+   "suspensos": 3,
+   "errorMedio": 0.33,
    "racha": 0,
    "ultimos": [
     {
-     "fecha": "2026-11-26T20:52:30.843961+00:00",
-     "banda": "<0.5",
+     "fecha": "2026-12-21T13:04:26.000Z",
+     "banda": "2-3",
      "mostrado": [
-      0.5,
-      0.6
+      3.3,
+      3.6
      ],
-     "error": 0.05
+     "error": 0.45
     },
     {
-     "fecha": "2026-11-26T20:52:54.701834+00:00",
+     "fecha": "2026-12-21T14:04:08.000Z",
+     "banda": "2-3",
+     "mostrado": [
+      3.3,
+      3.6
+     ],
+     "error": 0.45
+    },
+    {
+     "fecha": "2026-12-27T12:04:11.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      0.8,
+      1
+     ],
+     "error": 0.1
+    },
+    {
+     "fecha": "2026-12-29T12:04:15.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      1,
+      1.3
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-29T13:04:12.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      1,
+      1.3
+     ],
+     "error": 0
+    }
+   ]
+  },
+  "hondarribia": {
+   "spot": "hondarribia",
+   "examenes": 1,
+   "suspensos": 0,
+   "errorMedio": 0,
+   "racha": 0,
+   "ultimos": [
+    {
+     "fecha": "2026-12-21T13:37:39.402Z",
      "banda": "<0.5",
      "mostrado": [
-      0.5,
-      0.6
+      0.4,
+      0.5
      ],
-     "error": 0.05
+     "error": 0
     }
    ]
   }

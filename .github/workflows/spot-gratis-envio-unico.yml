@@ -1,0 +1,56 @@
+name: Spot gratis — envío único a las cuentas en gratis
+
+# Envío ÚNICO de la oferta «quédate un spot gratis para siempre» a las cuentas
+# que ya estaban en el plan gratuito antes de que existiera (2026-12-24,
+# Mikel: «sí, uno solo»). SOLO a mano: nunca un cron, nunca al hacer push.
+# Sin IA ni API de pago: llama a /spot-gratis-envio-unico (Resend con el
+# remitente de siempre, avisos@costaviva.org).
+#
+#   1. Lánzalo primero con modo «contar»: dice cuántas cuentas lo recibirían
+#      (solo el número, nunca emails).
+#   2. Luego con modo «enviar» y escribiendo «enviar» en la confirmación.
+# Repetirlo no envía dos veces: cada cuenta queda marcada tras confirmar
+# Resend. Con SPOT_GRATIS_ACTIVO apagado en Cloudflare responde «apagado».
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "contar (no envía) o enviar"
+        required: true
+        default: "contar"
+        type: choice
+        options: [contar, enviar]
+      confirmacion:
+        description: 'Para enviar: escribe "enviar"'
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spot-gratis-envio-unico
+  cancel-in-progress: false
+
+jobs:
+  envio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Llamar a /spot-gratis-envio-unico
+        env:
+          MODO: ${{ github.event.inputs.modo }}
+          CONFIRMACION: ${{ github.event.inputs.confirmacion }}
+          SECRETO: ${{ secrets.PRESION_CRON_SECRET }}
+        run: |
+          if [ "$MODO" = "enviar" ] && [ "$CONFIRMACION" != "enviar" ]; then
+            echo "::error::Para enviar hay que escribir exactamente 'enviar' en la confirmación. No se ha enviado nada."
+            exit 1
+          fi
+          if [ "$MODO" != "enviar" ]; then MODO=contar; fi
+          code=$(curl -sS -o /tmp/resp.json -w "%{http_code}" -X POST \
+            -H "X-Cron-Secret: $SECRETO" --max-time 120 \
+            "https://costaviva.org/spot-gratis-envio-unico?modo=$MODO")
+          echo "HTTP $code"; cat /tmp/resp.json; echo
+          { echo "### Spot gratis, envío único ($MODO): HTTP $code"; echo '```'; cat /tmp/resp.json; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          [ "$code" = "200" ]

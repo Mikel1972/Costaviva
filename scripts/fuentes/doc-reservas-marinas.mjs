@@ -31,6 +31,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SERVICIO = "https://services1.arcgis.com/3JjYDyG3oajxU6HO/arcgis/rest/services/DOC_Marine_Reserves/FeatureServer/0";
@@ -101,7 +102,7 @@ async function main() {
   const i = process.argv.indexOf("--salida");
   const salida = i >= 0 ? process.argv[i + 1] : join(RAIZ, "datos", "nz");
   const pedir = async (url) => {
-    const r = await fetch(url, { headers: { "User-Agent": "Costaviva/1.0 reservas DOC (sin IA)" } });
+    const r = await fetchConTiempo(url, { headers: { "User-Agent": "Costaviva/1.0 reservas DOC (sin IA)" } }, TIEMPO.descarga);
     if (!r.ok) throw new Error(`DOC HTTP ${r.status}`);
     return r.json();
   };

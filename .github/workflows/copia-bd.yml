@@ -58,6 +58,9 @@ concurrency:
 
 jobs:
   copia:
+    # Las PR de Dependabot no reciben los secrets de Actions: sin
+    # SUPABASE_DB_URL esto acabaría en rojo. Se salta (2026-12-01).
+    if: github.event_name != 'pull_request' || github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

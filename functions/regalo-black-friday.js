@@ -14,6 +14,7 @@ import { requireSesion, SUPABASE_URL } from "./_lib/admin.js";
 import { enviarEmail } from "./_lib/email.js";
 import { generarCodigo, normalizarEmail, emailInvitacion, estadoInvitacion } from "./_lib/invitaciones.js";
 import { puedeRegalar, invitacionRegalo, MARCA_BF, REGALO_HASTA } from "./_lib/black-friday.js";
+import { fetchConTiempo, TIEMPO } from "./_lib/fetch-con-tiempo.js";
 
 const QUIEN = "Un compañero de pesca";
 
@@ -24,7 +25,7 @@ function rest(env) {
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   const cab = { apikey: key, Authorization: `Bearer ${key}`, "content-type": "application/json" };
   return async (ruta, { method = "GET", body, prefer } = {}) => {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/${ruta}`, { method, headers: prefer ? { ...cab, Prefer: prefer } : cab, body: body === undefined ? undefined : JSON.stringify(body) });
+    const r = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/${ruta}`, { method, headers: prefer ? { ...cab, Prefer: prefer } : cab, body: body === undefined ? undefined : JSON.stringify(body) }, TIEMPO.lote);
     const t = await r.text();
     if (!r.ok) { const e = new Error(`Supabase ${method} ${ruta.split("?")[0]} HTTP ${r.status}: ${t}`); e.status = r.status; e.cuerpo = t; throw e; }
     return t ? JSON.parse(t) : null;
@@ -90,7 +91,7 @@ export async function onRequestPost({ request, env }) {
     const e = emailInvitacion(inv, { quienInvita: QUIEN });
     const minus = (t) => t.replace(/porque Un compañero/g, "porque un compañero");
     const [asunto, texto, html] = [e.asunto, minus(e.texto), minus(e.html)];
-    const envio = await enviarEmail(env, { to: email, subject: `🎁 ${asunto.replace(/\(gratis\)$/, "(1 año gratis)")}`, text: texto, html });
+    const envio = await enviarEmail(env, { to: email, subject: `🎁 ${asunto.replace(/\(gratis\)$/, "(1 año gratis)")}`, text: texto, html, campana: "regalo-black-friday" });
     // Solo se marca enviado tras el 2xx de Resend (comun emails.md E8).
     if (envio.ok) await c.db(`invitaciones?id=eq.${inv.id}`, { method: "PATCH", body: { email_enviado_en: new Date().toISOString() } });
     return json({ ok: true, email, email_enviado: envio.ok }, 201);

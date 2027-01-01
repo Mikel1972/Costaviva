@@ -7,8 +7,8 @@
 //
 // Qué hace cada semana:
 //   1. Banco de pruebas: rehace el índice de cada salida terminada del diario
-//      (con la serie de condiciones de su fecha si hay OPEN_METEO_API_KEY; si
-//      no, con los términos que guardó el diario) y lo compara con lo que
+//      (con la serie de condiciones de su fecha de las fuentes libres si es
+//      reciente; si no, con los términos que guardó el diario) y lo compara con lo que
 //      pasó: Brier, log-loss, AUC, calibración por tramos, acierto de especie
 //      y lo que aporta cada factor o regla (ablación).
 //   2. Ajuste de pesos con encogimiento hacia el criterio experto y barreras
@@ -26,7 +26,7 @@
 //      efecto por modalidad × especie, sin signo supuesto; solo se propone
 //      lo que supera las barreras.
 //   5c. Sesgo del modelo de temperatura del agua por zona (sesgo-temp-agua.mjs):
-//      sonda del diario − Open-Meteo / IBI / boya; solo se propone corregirlo
+//      sonda del diario − serie de la salida / IBI / boya; solo se propone corregirlo
 //      con muestra suficiente y 5 personas o más.
 //   6. Escribe solo AGREGADOS (repo público, k ≥ 5 usuarios, privacidad.mjs)
 //      y el resumen para personas (aprendizaje/RESUMEN.md).
@@ -59,6 +59,7 @@ import { indiceSpot } from "../../assets/js/ventana-actividad.js";
 import { muestrasTempAgua, evaluarSesgo, publicarSesgo, propuestasSesgo } from "./sesgo-temp-agua.mjs";
 import { muestrasCondiciones, sesgoCondiciones, publicarCondiciones, candidatosCorreccion } from "./sesgo-condiciones.mjs";
 import { agruparMomentos } from "./momentos.mjs";
+import { catalogoEspecies, buscarEspecie } from "../../assets/js/especies-captura.js";
 import { muestrasTallaFoto, gruposTallaFoto, calibracionTallaFoto, CONFIG_TALLA_FOTO, muestrasPesoFoto, gruposPesoFoto, calibracionPesoFoto, confusionesEspecie } from "../../assets/js/talla-foto.js";
 import { evaluarSombra, publicarSombra, VARIABLES_SOMBRA, RADIO_KM, decodificarHistorico, rasgosCaso, contextosFrentesCasos } from "./frentes-sombra.mjs";
 
@@ -288,7 +289,9 @@ export function ejecutar(p) {
   const gruposTalla = gruposTallaFoto(muestrasTalla);
   const gruposTallaPub = gruposTalla.filter((g) => g.personas >= CONFIG_TALLA_FOTO.min_personas);
   const gruposPeso = gruposPesoFoto(muestrasPeso);
-  const confusionesFoto = confusionesEspecie(capturasDiario);
+  // Nombres llevados a su especie de la lista («Pandora» = «Breca»).
+  const catalogoFoto = catalogoEspecies(datos);
+  const confusionesFoto = confusionesEspecie(capturasDiario, undefined, { canon: (n) => buscarEspecie(catalogoFoto, n)?.nombre || null });
 
   // 4. Vigilancia
   const fr = frescura([...fuentesRepo, ...fuentesTablas], ahora);
@@ -561,7 +564,7 @@ export function ejecutar(p) {
       reglas_bloqueadas_para_auto: [...bloqueadas],
     },
   };
-  const resumenMd = escribirResumen({ sesgoTemp, muestrasSonda: muestrasSonda.length, sombraFrentes, avisoFrentes, senales, enEspera, semana, hoy, totales, fuentes, backtest, aplicar, reversiones, motivoNoAplicar, seguros, propuestas, deriva, avisosDeriva, evalRetadores, etiquetar, decisiones, silenciadas, config, avisoSeries, errores });
+  const resumenMd = escribirResumen({ sesgoTemp, muestrasSonda: muestrasSonda.length, sombraFrentes, avisoFrentes, senales, enEspera, semana, hoy, totales, fuentes, backtest, aplicar, reversiones, motivoNoAplicar, seguros, propuestas, deriva, avisosDeriva, evalRetadores, etiquetar, decisiones, silenciadas, config, avisoSeries, errores, matriz: p.matrizAnonima ?? null });
 
   const ficheros = {
     [RUTAS.backtest]: JSON.stringify(backtest, null, 1) + "\n",
@@ -574,7 +577,7 @@ export function ejecutar(p) {
     }, null, 1) + "\n",
     [RUTAS.sesgoTempAgua]: JSON.stringify({
       generado_en: new Date(ahora).toISOString(), semana,
-      nota: "Sesgo del modelo de temperatura del agua: media de (sonda − modelo) en °C por zona y modelo (Open-Meteo de la serie de la salida, capa IBI de Copernicus, boya). Solo grupos de 5 personas distintas o más; los del dueño solo, en admin. Barreras: aprendizaje/config.json → sesgo_temp_agua. Código: scripts/aprendizaje/sesgo-temp-agua.mjs.",
+      nota: "Sesgo del modelo de temperatura del agua: media de (sonda − modelo) en °C por zona y modelo (serie de la salida —Copernicus; Open-Meteo en las salidas antiguas—, capa IBI de Copernicus, boya). Solo grupos de 5 personas distintas o más; los del dueño solo, en admin. Barreras: aprendizaje/config.json → sesgo_temp_agua. Código: scripts/aprendizaje/sesgo-temp-agua.mjs.",
       medidas: muestrasSonda.length, grupos: publicarSesgo(sesgoTemp, config.sesgo_temp_agua || {}),
     }, null, 1) + "\n",
     [RUTAS.sesgoCondiciones]: JSON.stringify({
@@ -680,7 +683,7 @@ export function escribirResumen(r) {
   }
   if (r.sesgoTemp) {
     L.push("## Temperatura del agua: sonda frente al modelo", "");
-    L.push("Quien mide el agua con su sonda la apunta en el diario. Se compara con lo que decía el modelo a esa hora y en ese punto (Open-Meteo, la capa IBI de Copernicus y la boya si se usó), por zona. No cambia nada solo.");
+    L.push("Quien mide el agua con su sonda la apunta en el diario. Se compara con lo que decía el modelo a esa hora y en ese punto (la serie de la salida, la capa IBI de Copernicus y la boya si se usó), por zona. No cambia nada solo.");
     L.push(`- Medidas con sonda: ${r.muestrasSonda}.`);
     const sup = r.sesgoTemp.filter((g) => g.supera);
     if (sup.length) for (const g of sup) L.push(`- Supera todas las barreras: ${g.modelo} en ${g.zona}, sonda − modelo ${fmt(g.media)} °C (${g.n} medidas, ${g.personas} personas): va como pregunta.`);
@@ -698,6 +701,20 @@ export function escribirResumen(r) {
   if (!conTasa.length) L.push("Aún no hay decisiones. El orden de las propuestas usa impacto × (aceptadas + 1) / (decididas + 2) por tipo, como el resumen de comun.");
   for (const [tipo, v] of conTasa) L.push(`- ${tipo}: ${v.si} sí y ${v.no} no (peso para ordenar: ${fmt(v.tasa)}).`);
   if (r.silenciadas.length) L.push(`- No se vuelven a proponer (las rechazaste y la evidencia no se ha duplicado): ${r.silenciadas.join(", ")}.`);
+  L.push("");
+
+  // Matriz de momentos (2026-12-04): el análisis sin IA de la exportación
+  // anónima (scripts/aprendizaje/matriz-exportar.mjs), para que se vea aquí.
+  L.push("## Matriz de momentos", "");
+  const mz = r.matriz;
+  if (!mz?.analisis_sin_ia?.length) L.push(`Todavía sin análisis (${mz?.totales?.momentos ?? 0} momentos en la última exportación). La matriz la rellena matriz-momentos.yml cada noche y la exporta (anónima) los domingos.`);
+  else {
+    L.push(`Última exportación ${mz.generado}: ${mz.totales.momentos} momentos, ${mz.totales.publicados} publicados (anónimos). Hipótesis en aprendizaje/hipotesis-matriz.json (rutina rutinas/matriz-semanal.md).`);
+    for (const g of mz.analisis_sin_ia.filter((x) => !x.oculto && x.estacion === "todo el año").slice(0, 8)) {
+      const ola = g.variables?.ola;
+      L.push(`- ${g.especie}: ${g.n_con_captura} con captura, ${g.n_esfuerzo_sin_captura} buscándola sin captura, ${g.n_sin_saber_que_se_buscaba} sin saber qué se buscaba (fuera de la comparación)${ola ? `; ola mediana ${fmt(ola.con_captura.mediana)} m con captura${ola.esfuerzo_sin_captura ? ` frente a ${fmt(ola.esfuerzo_sin_captura.mediana)} sin` : ""}${ola.todas_las_horas ? ` y ${fmt(ola.todas_las_horas.mediana)} en todas las horas` : ""}` : ""}.`);
+    }
+  }
   L.push("");
 
   L.push("## Ideas para más adelante", "");
@@ -748,7 +765,7 @@ async function main() {
   const datos = leer(RUTAS.especies);
   const extras = { tipoFondo: leer(RUTAS.tipoFondo), profundidad: leer(RUTAS.profundidad) };
   const { leerHistoricoFrentes, leerDiario, leerComunidad, ultimaFila, seriesDeCasos, seriesVigia, leerJSONL, ultimoCommit, leerObservaciones } = await import("./datos.mjs");
-  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY, apiKey = (process.env.OPEN_METEO_API_KEY || "").trim();
+  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const config = leer(RUTAS.config, {});
   const cache = process.env.APRENDIZAJE_CACHE || join(process.env.RUNNER_TEMP || tmpdir(), "aprendizaje-cache");
 
@@ -780,7 +797,7 @@ async function main() {
   let cacheSeries = {};
   try { cacheSeries = JSON.parse(readFileSync(rutaCache, "utf8")); } catch { /* sin caché */ }
   const faltan = casosBase.filter((c) => !cacheSeries[c.ref]);
-  const { series: nuevas, aviso: avisoSeries } = await seriesDeCasos(faltan, { apiKey, hoy, maxLlamadas: config.series?.max_llamadas_open_meteo ?? 120 });
+  const { series: nuevas, aviso: avisoSeries } = await seriesDeCasos(faltan, { hoy, maxLlamadas: config.series?.max_llamadas ?? 120 });
   for (const [k, v] of nuevas) cacheSeries[k] = v;
   writeFileSync(rutaCache, JSON.stringify(cacheSeries));
   const series = new Map(Object.entries(cacheSeries));
@@ -810,7 +827,7 @@ async function main() {
     }
   }
   let vigia = null;
-  try { vigia = await seriesVigia({ apiKey }); } catch (e) { errores.push(`spots vigía: ${e.message}`); }
+  try { vigia = await seriesVigia(); } catch (e) { errores.push(`spots vigía: ${e.message}`); }
   const comunidad = url && key ? await leerComunidad({ url, key }) : { filas: [], error: "sin Supabase" };
 
   // Frentes de la fecha de cada salida (bucket público, sin clave).
@@ -831,6 +848,7 @@ async function main() {
   const r = ejecutar({
     datos, textoEspecies: readFileSync(join(RAIZ, RUTAS.especies), "utf8"), casosBase, descartes, series, avisoSeries, extras,
     config, decisiones: leer(RUTAS.decisiones, []), propuestasExistentes: leer(RUTAS.propuestas, []),
+    matrizAnonima: leer("aprendizaje/matriz-anonima.json", null),
     retadores: leerRetadores(join(RAIZ, RUTAS.retadores)), historial: leerJSONL(join(RAIZ, RUTAS.historial)),
     espuma: leerJSONL(join(RAIZ, RUTAS.espuma)), calibracionCamaras: leer(RUTAS.calibracionCamaras, null),
     fuentesRepo, fuentesTablas, vigia, observaciones: leerObservaciones(RAIZ), comunidad, hoy, pausado, errores,

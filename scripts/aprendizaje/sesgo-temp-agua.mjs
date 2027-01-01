@@ -25,7 +25,7 @@ import { regionPorCoordenadas } from "../../assets/js/ventana-actividad.js";
 import { propuesta } from "./propuestas.mjs";
 
 export const CONFIG_SESGO = { min_muestras: 30, min_personas: 5, min_sesgo_c: 0.3, z_min: 3, fraccion_prueba: 0.3 };
-const NOMBRE_MODELO = { open_meteo: "Open-Meteo", ibi: "Copernicus IBI (capa 🌡)", boya: "las boyas" };
+const NOMBRE_MODELO = { serie: "la serie de la salida (Copernicus)", open_meteo: "Open-Meteo (salidas antiguas)", ibi: "Copernicus IBI (capa 🌡)", boya: "las boyas" };
 
 const zonaDe = (lat, lon) => (Number.isFinite(lat) && Number.isFinite(lon) ? regionPorCoordenadas(lat, lon) : null);
 

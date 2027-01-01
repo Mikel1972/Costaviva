@@ -1,6 +1,6 @@
 // scripts/seo/generar-estilos.mjs
-// Escribe functions/_lib/seo/estilos.js: assets/css/costaviva.css (sin sus
-// @font-face) + assets/css/publico.css en una cadena, sin comentarios, para
+// Escribe functions/_lib/seo/estilos.js: assets/css/tokens.css (colores) +
+// assets/css/costaviva.css (sin sus @font-face) + assets/css/publico.css en una cadena, sin comentarios, para
 // meterla en línea en el <head> de las páginas públicas (/spots, /especies, 404).
 // Motivo (2026-10-08, PageSpeed de /spots/bakio en móvil: 87): las dos hojas
 // y la de Google Fonts bloqueaban el pintado ~1,8 s. En línea no hay ninguna
@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const RUTA_ESTILOS = "functions/_lib/seo/estilos.js";
-export const HOJAS = ["assets/css/costaviva.css", "assets/css/publico.css"];
+export const HOJAS = ["assets/css/tokens.css", "assets/css/costaviva.css", "assets/css/publico.css"];
 
 // Minificado prudente: quita comentarios y espacios sobrantes, sin tocar
 // selectores (no se quitan espacios alrededor de ":" ni de combinadores).
@@ -38,8 +38,8 @@ export function minificarCss(css) {
 export const sinFontFace = (css) => css.replace(/@font-face\s*\{[^}]*\}/g, "");
 
 export function cssEnLinea(leer = (r) => readFileSync(join(RAIZ, r), "utf8")) {
-  const [app, publico] = HOJAS.map(leer);
-  return minificarCss(sinFontFace(app)) + minificarCss(publico);
+  const [tokens, app, publico] = HOJAS.map(leer);
+  return minificarCss(tokens) + minificarCss(sinFontFace(app)) + minificarCss(publico);
 }
 
 export function moduloEstilos(css = cssEnLinea()) {

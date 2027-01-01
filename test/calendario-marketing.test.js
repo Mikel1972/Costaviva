@@ -373,8 +373,14 @@ test("reel de peces: rota spots y clips, y solo usa vídeos de peces con licenci
   for (const c of clips) assert.ok(!/pescador|cana|carrete/.test(c), `${c} no es de peces`);
   assert.deepEqual(siguienteDe(["a", "b", "c"], "b"), ["c", "a", "b"]);
   assert.deepEqual(siguienteDe(["a", "b", "c"], undefined), ["a", "b", "c"]);
-  assert.deepEqual(textoCaudal({ caudal: 10.82, umbralBajo: 438, umbralAlto: 885 }), { val: "10,8 m³/s", sub: "caudal bajo" });
-  assert.equal(textoCaudal({ caudal: 900, umbralBajo: 438, umbralAlto: 885 }).sub, "crecido");
+  // Los umbrales del SAIH son niveles de aviso/alarma (caudal-nivel.js): por
+  // debajo, sin normal histórico del río, no se dice «bajo».
+  assert.deepEqual(textoCaudal({ caudal: 10.82, umbralBajo: 438, umbralAlto: 885 }), { val: "10,8 m³/s", sub: "caudal actual" });
+  // Frente al diciembre normal del Pas (Anuario de Aforos, ~6,5 m³/s).
+  assert.equal(textoCaudal({ caudal: 7, umbralBajo: 251, umbralAlto: 374 }, "pas", "2026-12-20").sub, "caudal normal");
+  assert.equal(textoCaudal({ caudal: 25, umbralBajo: 251, umbralAlto: 374 }, "pas", "2026-12-20").sub, "crecido");
+  assert.equal(textoCaudal({ caudal: 900, umbralBajo: 438, umbralAlto: 885 }).sub, "crecido", "alarma oficial sin normal: sin grado");
+  assert.equal(textoCaudal({ caudal: 132, umbralBajo: 251, umbralAlto: 374 }, "pas", "2026-12-23").sub, "riada");
   assert.equal(textoCaudal(null), null);
   const texto = readFileSync(new URL("../scripts/marketing/plantillas/reel-peces.html", import.meta.url), "utf8");
   assert.ok(!/primera app/i.test(texto), "nada de 'la primera app' (Ley General de Publicidad)");

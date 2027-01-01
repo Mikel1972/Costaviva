@@ -1,0 +1,21 @@
+{
+  "id": "rias-baixas",
+  "caja": { "oeste": -9.75, "este": -8.6, "sur": 41.95, "norte": 42.65 },
+  "mar": "emodnet",
+  "tierra": "copernicus",
+  "paso_m": 100,
+  "creditos": [
+    "Batimetría: EMODnet Bathymetry Consortium (DTM 2024), CC BY 4.0",
+    "Tierra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus 2014-2018, Copernicus (UE/ESA)"
+  ],
+  "etiquetas": [
+    { "texto": "Vigo", "tipo": "pueblo", "lon": -8.7226, "lat": 42.2406 },
+    { "texto": "Cangas", "tipo": "pueblo", "lon": -8.784, "lat": 42.264 },
+    { "texto": "Baiona", "tipo": "pueblo", "lon": -8.851, "lat": 42.118 },
+    { "texto": "Bueu", "tipo": "pueblo", "lon": -8.785, "lat": 42.326 },
+    { "texto": "Sanxenxo", "tipo": "pueblo", "lon": -8.807, "lat": 42.401 },
+    { "texto": "Illas Cíes", "tipo": "rasgo", "lon": -8.905, "lat": 42.215 },
+    { "texto": "Veril de 100 m", "tipo": "veril", "isobata": -100, "lon": -9.1, "lat": 42.3 },
+    { "texto": "Talud continental", "tipo": "rasgo", "lon": -9.6, "lat": 42.3, "minimo_radio_km": 10 }
+  ]
+}

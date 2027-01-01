@@ -23,7 +23,7 @@
 // pg_cron cada 2 h (migración 20261022120000_flota_zonas_dia.sql).
 // Flota PARADA (2026-10-23, pedido de Mikel): de la ÚLTIMA escucha, los
 // pesqueros con velocidad mediana < 0,5 nudos se cuentan en el puerto
-// conocido a menos de 2 km (scripts/flota/puertos.json + las lonxas de
+// conocido a menos de 2 km (assets/datos/puertos.json + las lonxas de
 // scripts/lonjas/lonjas-galicia.json) o, si no hay puerto cerca, por celda
 // de 0,05° en el mar. Solo puertos y celdas con 3 barcos o más, sin
 // desglose por eslora (así no hay restas que delaten a nadie). Tabla
@@ -43,6 +43,7 @@
 
 import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 export const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 export const AIS_URL = "wss://stream.aisstream.io/v0/stream";
@@ -132,7 +133,7 @@ export function puertoCercano(lat, lon, puertos, radio = RADIO_PUERTO_KM) {
 // coordenadas (id "gal-<id>"). Todos aproximados (~1 km).
 export function cargarPuertos() {
   const leer = (ruta) => JSON.parse(readFileSync(new URL(ruta, import.meta.url), "utf8"));
-  const propios = leer("./puertos.json").puertos;
+  const propios = leer("../../assets/datos/puertos.json").puertos;
   const galicia = leer("../lonjas/lonjas-galicia.json").lonjas
     .filter((l) => Number.isFinite(l.lat) && Number.isFinite(l.lon) && !l.antigua)
     .map((l) => ({ id: `gal-${l.id}`, nombre: l.nombre.replace(/\.$/, ""), zona: "Galicia", lat: l.lat, lon: l.lon }));
@@ -436,10 +437,10 @@ function agregarCeldas(filas, clases, grupoDe, min) {
 
 async function supabase(ruta, opciones = {}) {
   const clave = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${ruta}`, {
+  const r = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/${ruta}`, {
     ...opciones,
     headers: { apikey: clave, Authorization: `Bearer ${clave}`, "content-type": "application/json", ...(opciones.headers || {}) },
-  });
+  }, TIEMPO.lote);
   if (!r.ok) throw new Error(`Supabase ${r.status} ${ruta.split("?")[0]}: ${(await r.text()).slice(0, 200)}`);
   return r;
 }
@@ -455,11 +456,27 @@ async function leerTodo(ruta, pagina = 1000) {
   }
 }
 
+// Escucha muda (23-30/12/2026): aisstream acepta la conexión y manda 1
+// mensaje suelto en 40 min, cuando lo normal son 1.000-1.800 (~25/min). Con
+// menos de 1 por minuto no es que no haya barcos (hay mercantes siempre): es
+// que no llega el AIS, y tiene que salir en rojo para que lo vea el vigía.
+export const MIN_MENSAJES_MINUTO = 1;
+export const escuchaMuda = (mensajes, minutos) => mensajes < Math.max(1, minutos * MIN_MENSAJES_MINUTO);
+
+// Un mensaje que no es de ningún barco (aviso del servicio), para el registro
+// público: sin la clave y corto. De un barco, null: nunca se imprime.
+export function avisoServicio(m, apiKey) {
+  if (!m || typeof m !== "object" || m.MetaData || m.Message) return null;
+  const texto = JSON.stringify(m);
+  return (apiKey ? texto.split(apiKey).join("***") : texto).slice(0, 200);
+}
+
 function escuchar(minutos, apiKey) {
   return new Promise((resolver, rechazar) => {
     const barcos = {};
     const t0 = Date.now();
     let n = 0;
+    const avisos = new Set();
     const ws = new WebSocket(AIS_URL);
     const fin = setTimeout(() => ws.close(), minutos * 60_000);
     ws.onopen = () => ws.send(JSON.stringify({
@@ -472,7 +489,11 @@ function escuchar(minutos, apiKey) {
       try { m = JSON.parse(typeof e.data === "string" ? e.data : await e.data.text()); } catch { return; }
       if (m.error) { clearTimeout(fin); ws.close(); return rechazar(new Error(`aisstream: ${m.error}`)); }
       const l = leerMensaje(m);
-      if (!l) return;
+      if (!l) {
+        const aviso = avisoServicio(m, apiKey);
+        if (aviso && avisos.size < 3) avisos.add(aviso);
+        return;
+      }
       const b = (barcos[l.mmsi] ||= { posiciones: [] });
       if (l.tipo != null) b.tipo = l.tipo;
       if (l.clase && l.clase !== "?") b.clase = l.clase;
@@ -480,7 +501,11 @@ function escuchar(minutos, apiKey) {
       if (l.pos) b.posiciones.push({ ...l.pos, t: Date.now() - t0 });
     };
     ws.onerror = (e) => { clearTimeout(fin); rechazar(new Error(`WebSocket: ${e.message || "error"}`)); };
-    ws.onclose = () => { clearTimeout(fin); resolver({ barcos, mensajes: n }); };
+    ws.onclose = (e) => {
+      clearTimeout(fin);
+      const cierre = `${e.code} a los ${Math.round((Date.now() - t0) / 60_000)} min`;
+      resolver({ barcos, mensajes: n, avisos: [...avisos], cierre });
+    };
   });
 }
 
@@ -496,7 +521,7 @@ async function main() {
   const hora = horaEnPunto(inicio);
 
   const conocidas = Object.fromEntries((await leerTodo("flota_barcos?select=barco,clase&order=barco")).map((r) => [r.barco, r.clase]));
-  const { barcos, mensajes } = await escuchar(minutos, apiKey);
+  const { barcos, mensajes, avisos, cierre } = await escuchar(minutos, apiKey);
   const { filas, nuevas } = filasDeFaena(barcos, conocidas, clave, dia, hora);
   if (nuevas.length) await supabase("flota_barcos?on_conflict=barco", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(nuevas) });
   if (filas.length) await supabase("flota_faena?on_conflict=hora,celda_lat,celda_lon,barco", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify(filas) });
@@ -554,7 +579,10 @@ async function main() {
   console.log(`Especie probable (lonjas de Galicia, ${ventas.length} filas de venta): ${conEsp.length} de ${celdasPublicadas("24h")} zonas de las últimas 24 h; ${JSON.stringify(conEsp.reduce((a, z) => ((a[z.especie_probable] = (a[z.especie_probable] || 0) + 1), a), {}))}. Fonte: Xunta de Galicia – pescadegalicia.gal`);
   console.log(`Flota parada (>= ${MIN_BARCOS_CELDA} barcos): ${parados.filter((p) => p.tipo === "puerto").length} puertos, ${parados.filter((p) => p.tipo === "mar").length} celdas en el mar.`);
   console.log(`Pesqueros en el mar en movimiento (>= ${MIN_BARCOS_CELDA} por celda de ${PASO_MAR}°): ${navegando.length} celdas, ${navegando.reduce((s, f) => s + f.n_barcos, 0)} barcos.`);
-  if (!mensajes) throw new Error("aisstream no mandó ningún mensaje.");
+  if (escuchaMuda(mensajes, minutos)) {
+    console.log(`Avisos del servicio: ${avisos.join(" | ") || "ninguno"}. Cierre: ${cierre}.`);
+    throw new Error(`Escucha muda: aisstream solo mandó ${mensajes} mensajes en ${minutos} min (lo normal, más de 1.000 en 40). El servicio no da datos o la clave no vale.`);
+  }
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

@@ -11,8 +11,13 @@
 // robot de SEO y no hay que romperle el terreno.
 
 import { CSS_PUBLICO } from "./estilos.js";
+import { tituloAUnPaso } from "./titulos-a-un-paso.js";
+import { tituloGscDic } from "./titulos-gsc-dic.js";
 import { cintaBfHtml, CSS_CINTA_BF } from "../black-friday.js";
 import { IDIOMAS_SEO, rutaIdioma, enlacesHreflang } from "./idiomas.js";
+import { fetchConTiempo } from "../fetch-con-tiempo.js";
+import { conMasBuscado } from "./mas-buscado.js";
+import { enlacesLegales } from "../enlaces-legales.js";
 
 export const DOMINIO = "https://costaviva.org";
 // Rendimiento (2026-10-08, PageSpeed móvil de /spots/bakio: 87, "solicitudes
@@ -21,7 +26,7 @@ export const DOMINIO = "https://costaviva.org";
 // scripts/seo/generar-estilos.mjs) y las letras son propias (/assets/fonts,
 // sin Google Fonts). Se precargan los dos ficheros "latin", los que usa
 // cualquier página en español; latin-ext solo se baja si hace falta.
-export const FUENTES_PRECARGA = ["/assets/fonts/Manrope-latin.woff2", "/assets/fonts/Unbounded-latin.woff2"];
+export const FUENTES_PRECARGA = ["/assets/fonts/Atkinson-400-latin.woff2", "/assets/fonts/Fraunces-latin.woff2"];
 // Imágenes para compartir (1200x630, sin IA): una por sección y una por
 // región, hechas con scripts/seo/generar-imagenes.py (assets/og/*.jpg).
 export const IMAGEN_OG = `${DOMINIO}/assets/og/costaviva.jpg`;
@@ -131,7 +136,7 @@ const LOGO = `<svg class="marca-logo" viewBox="0 0 40 40" aria-hidden="true" foc
 
 // Precios que enseñan las llamadas a la app (los mismos en todos los idiomas).
 export const PRECIO_MES = "3,99 €";
-export const PRECIO_ANO = "39,99 €";
+export const PRECIO_ANO = "34,99 €";
 // Nueva Zelanda paga en NZD (zona "nz" de precios-zonas.json, ×1,40 manual;
 // CLAUDE.md «Cobro: precios por zonas»: regional 11,99 / 97,99 NZD). Las
 // páginas de NZ decían euros (2026-11-28).
@@ -159,9 +164,10 @@ const TEXTO_CTA_ARRIBA = {
   en: { spot: "See today's fishing score for this spot · free for 14 days →", marea: "See the best time to fish today with this tide · free for 14 days →" },
   pt: { spot: "Veja o índice de pesca de hoje neste pesqueiro · grátis 14 dias →", marea: "Veja a melhor hora para pescar hoje com esta maré · grátis 14 dias →" },
 };
-export function ctaArriba(idioma = "es", tipo = "spot") {
+// `href`: las páginas de NZ en inglés llevan a /empieza?lang=en (2026-12-14).
+export function ctaArriba(idioma = "es", tipo = "spot", href = "/login?alta=1") {
   const t = (TEXTO_CTA_ARRIBA[idioma] || TEXTO_CTA_ARRIBA.es)[tipo] || TEXTO_CTA_ARRIBA.es.spot;
-  return `<p class="cta-arriba"><a class="cta-boton" href="/login?alta=1">${esc(t)}</a></p>`;
+  return `<p class="cta-arriba"><a class="cta-boton" href="${esc(href)}">${esc(t)}</a></p>`;
 }
 
 // Llamada a la app: siempre a /login?alta=1 (mismo destino que /mareas).
@@ -207,7 +213,7 @@ function CABECERA_PIE_EN(cuerpo, pie, selector = "") {
 ${cuerpo}
 </main>
 <footer class="pie-publico">
-  <p><a href="/en/spots">Fishing spots</a> · <a href="/en/species">Species</a> · <a href="/en/tides">Tides today</a> · <a href="/en/aprende">Learn to fish</a> · <a href="/en/privacidad">Privacy</a> · <a href="/login">Log in</a></p>
+  <p><a href="/en/spots">Fishing spots</a> · <a href="/en/species">Species</a> · <a href="/en/tides">Tides today</a> · <a href="/en/aprende">Learn to fish</a> · ${enlacesLegales("en")} · <a href="/login">Log in</a></p>
   ${pie ? `<p class="nota">${pie}</p>` : ""}
 </footer>`;
 }
@@ -224,8 +230,8 @@ function CABECERA_PIE_PT(cuerpo, selector = "") {
 ${cuerpo}
 </main>
 <footer class="pie-publico">
-  <p><a href="/pt/spots/region/portugal">Pesqueiros em Portugal</a> · <a href="/pt/especies">Espécies</a> · <a href="/pt/mareas/region/portugal">Marés de hoje</a> · <a href="/pt/aprende">Aprender a pescar</a> · <a href="/spots" lang="es">España (español)</a> · <a href="/pt/privacidad">Privacidade</a> · <a href="/login">Entrar</a></p>
-  <p class="nota">Dados do mar e do tempo: Open-Meteo (CC BY 4.0). Profundidade: EMODnet Bathymetry (CC BY 4.0). Tipo de fundo: EMODnet Seabed Habitats (CC BY 4.0) e © contribuidores do OpenStreetMap (ODbL). Orientativo: não serve para navegar. Tamanhos mínimos e defesos orientativos: prevalece a norma em vigor publicada no Diário da República.</p>
+  <p><a href="/pt/spots/region/portugal">Pesqueiros em Portugal</a> · <a href="/pt/especies">Espécies</a> · <a href="/pt/mareas/region/portugal">Marés de hoje</a> · <a href="/pt/aprende">Aprender a pescar</a> · <a href="/spots" lang="es">España (español)</a> · ${enlacesLegales("pt")} · <a href="/login">Entrar</a></p>
+  <p class="nota">Dados do tempo: MET Norway (CC BY 4.0). Dados do mar: Generated using E.U. Copernicus Marine Service Information. Profundidade: EMODnet Bathymetry (CC BY 4.0). Tipo de fundo: EMODnet Seabed Habitats (CC BY 4.0) e © contribuidores do OpenStreetMap (ODbL). Orientativo: não serve para navegar. Tamanhos mínimos e defesos orientativos: prevalece a norma em vigor publicada no Diário da República.</p>
 </footer>`;
 }
 
@@ -234,6 +240,12 @@ ${cuerpo}
 // por defecto el HTML es el de siempre.
 export function documento({ titulo, descripcion, ruta, cuerpo, ld = [], ogTipo = "website", noindex = false, imagen = IMAGEN_OG, imagenAlt = "Costaviva: condiciones de pesca en tiempo real", idioma = "es", alternos = ["es"], pie = "" }) {
   const cfg = IDIOMAS_SEO[idioma] || IDIOMAS_SEO.es;
+  // Título y descripción propios de las páginas «a un paso» (desde el 9/12;
+  // functions/_lib/seo/titulos-a-un-paso.js) y de las de titulos-gsc-dic.js
+  // (desde el 24/12; no comparten ninguna página).
+  const rutaPub = rutaIdioma(ruta, idioma);
+  const propio = noindex ? null : (tituloAUnPaso(rutaPub) || tituloGscDic(rutaPub));
+  if (propio) { titulo = propio.titulo; if (propio.descripcion) descripcion = propio.descripcion; }
   const url = `${DOMINIO}${rutaIdioma(ruta, idioma)}`;
   const hreflang = noindex ? "" : enlacesHreflang(ruta, DOMINIO, alternos);
   // Cinta del Black Friday (solo en sus fechas). No en las noindex: la 404
@@ -263,7 +275,7 @@ ${hreflang ? `${hreflang}\n` : ""}<meta property="og:type" content="${ogTipo}">
 <meta name="twitter:description" content="${esc(descripcion)}">
 <meta name="twitter:image" content="${esc(imagen)}">
 <meta name="twitter:image:alt" content="${esc(imagenAlt)}">
-<meta name="theme-color" content="#0B1E3F">
+<meta name="theme-color" content="#0F2A8F">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/iconos/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.json">
@@ -282,8 +294,8 @@ ${cinta}${idioma === "en" ? CABECERA_PIE_EN(cuerpo, pie, selector) : idioma === 
 ${cuerpo}
 </main>
 <footer class="pie-publico">
-  <p><a href="/spots">Spots de pesca</a> · <a href="/especies">Especies</a> · <a href="/mareas">Mareas hoy</a> · <a href="/aprende">Aprende a pescar</a> · <a href="/en/spots" lang="en">New Zealand (English)</a> · <a href="/pt/spots/region/portugal" lang="pt-PT">Portugal (português)</a> · <a href="/privacidad">Privacidad</a> · <a href="/login">Entrar</a></p>
-  <p class="nota">Datos de mar y tiempo: Open-Meteo (CC BY 4.0). Profundidad: EMODnet Bathymetry (CC BY 4.0). Tipo de fondo: EMODnet Seabed Habitats (CC BY 4.0) y © colaboradores de OpenStreetMap (ODbL). Orientativo: no sirve para navegar. Tallas y vedas orientativas: manda la norma vigente publicada en el boletín oficial.</p>
+  <p><a href="/spots">Spots de pesca</a> · <a href="/especies">Especies</a> · <a href="/mareas">Mareas hoy</a> · <a href="/aprende">Aprende a pescar</a> · <a href="/en/spots" lang="en">New Zealand (English)</a> · <a href="/pt/spots/region/portugal" lang="pt-PT">Portugal (português)</a> · ${enlacesLegales("es")} · <a href="/login">Entrar</a></p>
+  <p class="nota">Datos de tiempo: MET Norway (CC BY 4.0). Datos de mar: Generated using E.U. Copernicus Marine Service Information. Profundidad: EMODnet Bathymetry (CC BY 4.0). Tipo de fondo: EMODnet Seabed Habitats (CC BY 4.0) y © colaboradores de OpenStreetMap (ODbL). Orientativo: no sirve para navegar. Tallas y vedas orientativas: manda la norma vigente publicada en el boletín oficial.</p>
 </footer>`}
 ${selector ? SCRIPT_IDIOMA : ""}
 ${BEACON_CF}
@@ -386,7 +398,7 @@ export function vaciarMemoJson() {
 export async function cargarJson(context, ruta) {
   const url = new URL(ruta, context.request.url);
   if (!context.env?.ASSETS) {
-    const r = await fetch(url);
+    const r = await fetchConTiempo(url);
     if (!r.ok) throw new Error(`${ruta}: HTTP ${r.status}`);
     return r.json();
   }
@@ -405,10 +417,43 @@ export async function cargarJson(context, ruta) {
 // Una petición con tiempo máximo; null si falla o tarda. No se aborta: si
 // tarda, la página sale sin ese dato pero la petición sigue (waitUntil) y
 // deja caliente la caché de /prevision para la siguiente visita.
+//
+// /prevision (y ?region=nz) pesa ~0,6 MB y cada página de mareas o spots la
+// parseaba entera: 5-8 ms de CPU por petición de un plan que corta a los
+// 10 ms (aviso de Cloudflare del 2026-12-12, robots rastreando cientos de
+// páginas). Ahora se memoriza por isolate MEMO_PREVISION_MS: la previsión
+// cambia cada 30 min y la propia /prevision ya se sirve de caché 10 min. Lo
+// que se memoriza es el objeto parseado: quien lo usa NO debe modificarlo
+// (como cargarJson). Un fallo (null) no se memoriza. Como cargarJson, solo
+// con env.ASSETS (producción): en los tests cada petición va a su fetch.
+export const MEMO_PREVISION_MS = 5 * 60 * 1000;
+const memoPrevision = new Map();
+export function vaciarMemoPrevision() {
+  memoPrevision.clear();
+}
+function esPrevision(url) {
+  try {
+    return new URL(url).pathname === "/prevision";
+  } catch {
+    return false;
+  }
+}
 export async function pedirConLimite(url, ms = ESPERA_MAX_DATOS_MS, context = null) {
-  const peticion = fetch(url)
-    .then((r) => (r.ok ? r.json() : null))
-    .catch(() => null);
+  const memorizar = Boolean(context?.env?.ASSETS) && esPrevision(url);
+  const memo = memorizar ? memoPrevision.get(String(url)) : null;
+  let peticion;
+  if (memo && Date.now() - memo.t < MEMO_PREVISION_MS) {
+    peticion = memo.p;
+  } else {
+    peticion = fetchConTiempo(url)
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+    if (memorizar) {
+      const entrada = { t: Date.now(), p: peticion };
+      memoPrevision.set(String(url), entrada);
+      peticion.then((d) => { if (d == null && memoPrevision.get(String(url)) === entrada) memoPrevision.delete(String(url)); });
+    }
+  }
   context?.waitUntil?.(peticion);
   let t;
   const limite = new Promise((resolve) => { t = setTimeout(() => resolve(null), ms); });
@@ -426,18 +471,81 @@ export async function pedirConLimite(url, ms = ESPERA_MAX_DATOS_MS, context = nu
 // vieja deja de servirse al momento en vez de esperar a que caduque (caso
 // real 2026-11-20: /aprende siguió una hora «en preparación» tras publicar
 // los sedales, porque la caché de Cloudflare no se borra al desplegar).
+//
+// Servir la copia vieja y rehacerla detrás (stale-while-revalidate,
+// 2026-12-03): la primera visita tras caducar tardaba 2-4 s (regenerar la
+// página esperando a /prevision y /meteo, hasta ESPERA_MAX_DATOS_MS) y la
+// segunda 0,1-0,2 s. Ahora la copia se guarda `ttl` + VIEJA_MAX y, pasado
+// `ttl`, se sirve tal cual (cache-control corto, `x-cv-cache: vieja`) y la
+// página se rehace con context.waitUntil, una sola vez por isolate. Las de
+// datos de hoy solo se sirven viejas hasta VIEJA_MAX_DATOS_S (como la
+// previsión precalculada, que vale hasta 75 min); las fijas, hasta un día.
+export const VIEJA_MAX_DATOS_S = 45 * 60;
+export const VIEJA_MAX_FIJA_S = 23 * 3600;
+export const vidaVieja = (ttl) => (ttl >= TTL_FIJA_S ? VIEJA_MAX_FIJA_S : VIEJA_MAX_DATOS_S);
+const regenerando = new Map();
+
+// Edad y ttl de una copia guardada por conCache (null si es de antes del
+// 2026-12-03 y no las lleva: se sirve como siempre hasta que caduque).
+export function estadoCopia(resp, ahora = Date.now()) {
+  const generado = Number(resp?.headers?.get("x-cv-generado"));
+  const ttl = Number(resp?.headers?.get("x-cv-ttl"));
+  if (!(generado > 0) || !(ttl > 0)) return null;
+  const edad = Math.max(0, (ahora - generado) / 1000);
+  return { edad, ttl, fresca: edad <= ttl, servible: edad <= ttl + vidaVieja(ttl) };
+}
+
+// La copia guardada, con el cache-control que toca para el navegador.
+function servirCopia(hit, maxAge, estado) {
+  const h = new Headers(hit.headers);
+  h.set("cache-control", `public, max-age=${Math.max(60, Math.round(maxAge))}`);
+  h.set("x-cv-cache", estado);
+  return new Response(hit.body, { status: hit.status, headers: h });
+}
+
 export async function conCache(context, generar, version = "") {
   const url = new URL(context.request.url);
   url.search = version ? `?v=${encodeURIComponent(version)}` : "";
   const clave = new Request(url.toString(), { method: "GET" });
   const cache = typeof caches !== "undefined" ? caches.default : null;
+  // Genera la página; si sale bien, la guarda (con su hora) y devuelve
+  // { resp, guardar } (guardar: la promesa de cache.put, o null).
+  const generarYGuardar = async () => {
+    const { html, status = 200, ttl = TTL_FIJA_S, noindex = false } = await generar();
+    // «Lo más buscado» en los índices y páginas de región (mas-buscado.js).
+    const cuerpo = status === 200 ? conMasBuscado(html, url.pathname) : html;
+    const resp = respuestaHtml(cuerpo, { status, ttl, noindex });
+    resp.headers.set("x-cv-cache", "nueva");
+    let guardar = null;
+    if (cache && status === 200) {
+      const copia = respuestaHtml(cuerpo, { status, ttl: ttl + vidaVieja(ttl), noindex });
+      copia.headers.set("x-cv-generado", String(Date.now()));
+      copia.headers.set("x-cv-ttl", String(ttl));
+      guardar = cache.put(clave, copia);
+    }
+    return { resp, guardar };
+  };
   if (cache) {
     const hit = await cache.match(clave);
-    if (hit) return hit;
+    if (hit) {
+      const e = estadoCopia(hit);
+      if (!e) return hit;
+      if (e.fresca) return servirCopia(hit, e.ttl - e.edad, "fresca");
+      if (e.servible) {
+        if (!regenerando.has(clave.url)) {
+          const p = generarYGuardar()
+            .then(({ guardar }) => guardar)
+            .catch(() => null)
+            .finally(() => regenerando.delete(clave.url));
+          regenerando.set(clave.url, p);
+          context.waitUntil?.(p);
+        }
+        return servirCopia(hit, 60, "vieja");
+      }
+    }
   }
-  const { html, status = 200, ttl = TTL_FIJA_S, noindex = false } = await generar();
-  const resp = respuestaHtml(html, { status, ttl, noindex });
-  if (cache && status === 200) context.waitUntil?.(cache.put(clave, resp.clone()));
+  const { resp, guardar } = await generarYGuardar();
+  if (guardar) context.waitUntil?.(guardar);
   return resp;
 }
 

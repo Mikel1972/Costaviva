@@ -207,7 +207,15 @@ export function ultimaEscucha(filas) {
 }
 export const horaEscucha = (fecha) => fecha.toLocaleTimeString(I18n.locale(), { hour: "2-digit", minute: "2-digit" });
 
-export const textoVacio = (periodo) => I18n.t(periodo === "ayer" ? "flota.vacio_ayer" : "flota.vacio_24h");
+// aisstream.io, la única fuente de esta capa, cerró el 31/12/2026 y no manda
+// datos desde el 23/12. Desde ese día, sin filas no se puede decir «sin flota
+// faenando» (parecería que no hay barcos): se dice que no hay fuente. Con una
+// fuente nueva las filas vuelven y el aviso desaparece solo; entonces, null.
+export const FUENTE_MUDA_DESDE = "2026-12-23";
+export const fuenteMuda = (filas, dia) => !(filas || []).length && !!FUENTE_MUDA_DESDE && dia >= FUENTE_MUDA_DESDE;
+
+export const textoVacio = (periodo, sinFuente = false) => I18n.t(sinFuente ? "flota.sin_fuente"
+  : periodo === "ayer" ? "flota.vacio_ayer" : "flota.vacio_24h");
 
 // ---------------------------------------------------------------------------
 // Navegador
@@ -495,7 +503,8 @@ function pintarParados() {
   const etq = control?.getContainer()?.querySelector("[data-flota-escucha]");
   if (etq) {
     const u = ultimaEscucha([...rojos, ...azules]);
-    etq.textContent = estado.parados === null ? "" : u ? I18n.t("flota.ultima_escucha", { hora: horaEscucha(u) }) : I18n.t("flota.sin_parados");
+    etq.textContent = estado.parados === null ? "" : u ? I18n.t("flota.ultima_escucha", { hora: horaEscucha(u) })
+      : fuenteMuda(estado.parados, diaMadrid(new Date())) ? "" : I18n.t("flota.sin_parados");
   }
   if (!ver) return;
   for (const f of filas) {
@@ -534,11 +543,12 @@ function pintar() {
   let zonas, vacioTxt;
   if (estado.dia) {
     zonas = zonasDelDia(estado.historico, estado.dia, estado.clase);
-    vacioTxt = I18n.t("flota.vacio_dia", { fecha: fechaDia(estado.dia) });
+    vacioTxt = fuenteMuda((estado.historico || []).filter((f) => String(f.dia) === estado.dia), estado.dia)
+      ? textoVacio(null, true) : I18n.t("flota.vacio_dia", { fecha: fechaDia(estado.dia) });
   } else {
     if (estado.filas === null) return calor.ponerZonas([]); // todavía cargando
     zonas = zonasVisibles(estado.filas, { periodo: estado.periodo, clase: estado.clase });
-    vacioTxt = textoVacio(estado.periodo);
+    vacioTxt = textoVacio(estado.periodo, fuenteMuda(estado.filas, diaMadrid(new Date())));
   }
   calor.ponerZonas(zonas);
   const vacio = div?.querySelector("[data-flota-vacio]");

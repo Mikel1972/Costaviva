@@ -55,7 +55,7 @@ on:
         required: false
         default: ""
       migracion:
-        description: 'Nombre exacto del fichero aprobado por Mikel (p. ej. 20261011230000_cobro_prueba_14_dias_plan_gratis.sql). Si hay otra pendiente, no se aplica nada.'
+        description: 'Nombre exacto del fichero aprobado por Mikel (p. ej. 20261011230000_cobro_prueba_14_dias_plan_gratis.sql). Varias aprobadas: separadas por comas. Si hay otra pendiente que no esté en la lista, no se aplica nada.'
         required: true
         default: ""
 

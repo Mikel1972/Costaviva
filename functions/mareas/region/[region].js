@@ -10,8 +10,10 @@ import { cintaBfHtml, CSS_CINTA_BF } from "../../_lib/black-friday.js";
 import { REGIONES, tituloMareasRegion, nombreConPueblos } from "../_regiones.js";
 import { enlacesHreflang } from "../../_lib/seo/idiomas.js";
 import { tituloBuscador, BEACON_CF } from "../../_lib/seo/base.js";
+import { bloqueMasBuscado } from "../../_lib/seo/mas-buscado.js";
 import { zonaMareasNZRespuesta } from "../../_lib/seo/rutas-nz.js";
 import { preguntasMareasRegion, faqHtml, faqLd, lugarRegionEs } from "../../_lib/seo/faq-region.js";
+import { fetchConTiempo, TIEMPO } from "../../_lib/fetch-con-tiempo.js";
 
 const DORADO = "#A8792A";
 const NAVY = "#0B2532";
@@ -44,7 +46,7 @@ export async function onRequestGet(context) {
   const previsionUrl = new URL("/prevision", request.url).toString();
   let datos;
   try {
-    const resp = await fetch(previsionUrl);
+    const resp = await fetchConTiempo(previsionUrl, {}, TIEMPO.propia);
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     datos = await resp.json();
   } catch (e) {
@@ -171,9 +173,10 @@ ${cintaBfHtml("es")}
         .join("\n      ")}
       </tbody>
     </table></div>
-    <p class="nota">Horas locales de cada spot, calculadas con los mismos datos que la app (Open-Meteo, CC BY 4.0). Orientativo: no sirve para navegar.</p>
+    <p class="nota">Horas locales de cada spot, calculadas con los mismos datos que la app (MET Norway, CC BY 4.0; E.U. Copernicus Marine Service). Orientativo: no sirve para navegar.</p>
     ${faqHtml(preguntas, "es")}
     <p class="cta-sub"><a href="/spots/region/${region.slug}">Qué se pesca en ${nombre}: especies y temporada por spot →</a></p>
+    ${bloqueMasBuscado(new URL(request.url).pathname, { claseLista: "lista" })}
   </div>
 ${BEACON_CF}
 </body>

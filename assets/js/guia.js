@@ -10,7 +10,8 @@
 //   con el evento "guia-modalidad") y adapta el resto de pantallas.
 // - Una idea por pantalla, deslizando de lado (scroll-snap) o con los botones.
 // - Sale sola la primera vez que se abre el mapa en este navegador
-//   (localStorage "cv-guia-vista"), después del pop-up de bienvenida si lo hay.
+//   (localStorage "cv-guia-vista"), después del pop-up de bienvenida si lo hay
+//   y nunca en la misma visita que la bienvenida de tres pasos (bienvenida.js).
 // - Siempre a mano en el menú 👤: botón #btnGuia ("📖 Cómo funciona").
 // Sin on*= (CSP): todo con addEventListener.
 
@@ -65,7 +66,7 @@ export function abrirGuia() {
   if (typeof document === "undefined" || abierta) return;
   const css = document.getElementById("guia-css") || Object.assign(document.createElement("style"), { id: "guia-css" });
   css.textContent = `
-    .guia { position: fixed; inset: 0; z-index: 3500; background: linear-gradient(160deg, #0B1E3F, #12305f); color: #fff; display: flex; flex-direction: column; font-family: var(--f-texto, system-ui); }
+    .guia { position: fixed; inset: 0; z-index: 3500; background: linear-gradient(160deg, #0F2A8F, #091A66); color: #fff; display: flex; flex-direction: column; font-family: var(--f-texto, system-ui); }
     .guia-cab { display: flex; justify-content: flex-end; padding: max(12px, env(safe-area-inset-top)) 16px 0; }
     .guia-saltar { background: transparent; border: 0; color: rgba(255,255,255,0.75); font: 600 15px/1 var(--f-texto, system-ui); padding: 8px; cursor: pointer; }
     .guia-pista { flex: 1; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
@@ -174,10 +175,16 @@ if (typeof document !== "undefined") {
   // bienvenida, si lo hay.
   const enMapa = ["/", "/index", "/index.html"].includes(location.pathname);
   if (enMapa && !leer(CLAVE_VISTA)) {
+    const desde = Date.now();
     setTimeout(function intentar() {
       const bienvenida = document.getElementById("modalBienvenida");
       const inicio = document.getElementById("comprobandoAcceso");
-      if (inicio || bienvenida?.classList.contains("visible")) { setTimeout(intentar, 800); return; }
+      // Bienvenida de las cuentas nuevas (bienvenida.js): mientras decide o
+      // está abierta, se espera; si salió en esta visita, la guía queda para
+      // la próxima (no dos ventanas seguidas al estrenar la cuenta).
+      const bv = window.cvBienvenida?.estado;
+      if (bv === "pendiente" || bv === "mostrada" || bv === "cerrada") return;
+      if (inicio || bienvenida?.classList.contains("visible") || (bv === "decidiendo" && Date.now() - desde < 20000)) { setTimeout(intentar, 800); return; }
       if (!leer(CLAVE_VISTA)) abrirGuia();
     }, 1500);
   }

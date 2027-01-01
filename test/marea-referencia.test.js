@@ -62,3 +62,42 @@ test("coeficienteSpot dice si el coeficiente es el del spot o el de respaldo", (
   assert.equal(calcularMarea(horas, alturas, 73).coeficiente, 73);
   assert.equal(calcularMarea(horas, alturas, undefined).coeficienteSpot, false);
 });
+
+// 2026-12-02 (comun seo/buenas-practicas.md): /mareas/<spot> enseña todas las
+// pleamares y bajamares de hoy y mañana y responde a «¿a qué hora es la
+// bajamar hoy en X?» con su FAQPage, solo con datos de /prevision.
+test("calcularMarea: hoyManana trae las mareas de hoy y mañana; proximas sigue siendo de 2", () => {
+  // Ventana de hoy y mañana (UTC), como forecast_days=2: «hoy» es el día real.
+  const d = new Date();
+  const horas = Array.from({ length: 48 }, (_, i) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), i)).toISOString().slice(0, 16));
+  const alturas = horas.map((_, i) => Math.sin((i / 12.42) * 2 * Math.PI));
+  const m = calcularMarea(horas, alturas, 73, "UTC");
+  assert.ok(m.hoyManana.length >= 6, `hay ${m.hoyManana.length}`);
+  assert.ok(m.hoyManana.some((e) => e.manana) && m.hoyManana.some((e) => !e.manana));
+  for (const e of m.hoyManana) {
+    assert.ok(["pleamar", "bajamar"].includes(e.tipo));
+    assert.match(e.hora, /^\d{2}:\d{2}$/);
+  }
+  assert.ok(m.proximas.length <= 2);
+});
+
+test("página de mareas: tabla de hoy y mañana y preguntas visibles iguales a su FAQPage", () => {
+  const marea = { altura: 2, tendencia: "subiendo", coeficiente: 80, coeficienteSpot: true, proximas: [],
+    hoyManana: [{ tipo: "bajamar", hora: "04:10", altura: 0.8, manana: false }, { tipo: "pleamar", hora: "10:20", altura: 3.9, manana: false },
+      { tipo: "bajamar", hora: "16:30", altura: 0.9, manana: false }, { tipo: "pleamar", hora: "22:40", altura: 3.8, manana: false },
+      { tipo: "bajamar", hora: "04:55", altura: 0.7, manana: true }] };
+  const html = renderizarPagina({ slug: "bakio", nombre: "Bakio", lat: 43.43, lon: -2.81, bloques: [], marea }, []);
+  assert.match(html, /<h2>Pleamares y bajamares hoy y mañana en Bakio<\/h2>/);
+  assert.match(html, /<td>Mañana<\/td><td>Bajamar<\/td><td>04:55<\/td>/);
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].flatMap((b) => JSON.parse(b[1]));
+  const faq = ld.find((x) => x["@type"] === "FAQPage");
+  assert.ok(faq);
+  for (const q of faq.mainEntity) {
+    assert.ok(html.includes(`<h3 class="pregunta">${q.name}</h3>`), q.name);
+    assert.ok(html.includes(q.acceptedAnswer.text), q.acceptedAnswer.text);
+  }
+  assert.ok(faq.mainEntity.some((q) => /bajamares en Bakio son a las 04:10 \(0.8 m\) y 16:30 \(0.9 m\)\. Mañana: 04:55/.test(q.acceptedAnswer.text)));
+  // Sin datos de marea: ni tabla ni preguntas inventadas.
+  const vacia = renderizarPagina({ slug: "bakio", nombre: "Bakio", lat: 43.43, lon: -2.81, bloques: [], marea: null }, []);
+  assert.doesNotMatch(vacia, /FAQPage|Pleamares y bajamares hoy/);
+});

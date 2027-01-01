@@ -1,0 +1,68 @@
+name: Consultar la base de datos (solo lectura, solo agregados)
+
+# 2027-01-01: para mirar producción sin el conector de Supabase (que pide el
+# visto bueno de Mikel en cada llamada) ni pegar SQL en el panel. Lanzado a
+# mano con el nombre de un fichero de supabase/consultas/ (revisado en una
+# PR como todo el repo). Sin IA, gratis, ~30 s.
+#
+# Barreras (scripts/vigia/consulta-segura.mjs, test/consulta-segura.test.js):
+#  - Solo un SELECT/WITH, sin `;` en medio, sin meta-comandos de psql ni
+#    palabras de escritura o de transacción.
+#  - La sesión abre en solo lectura (default_transaction_read_only) y con
+#    tiempo máximo de 60 s por sentencia.
+#  - El repo y sus registros son PÚBLICOS: de la salida solo pasan números,
+#    booleanos, fechas y textos cortos de catálogo; emails, uuids, tokens,
+#    coordenadas exactas y textos largos salen «(oculto)». Escribe consultas
+#    de recuentos y nombres de tabla, no de filas de personas.
+
+on:
+  workflow_dispatch:
+    inputs:
+      consulta:
+        description: "Fichero de supabase/consultas/ (p. ej. catalogo-seguridad.sql)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Comprobar el fichero
+        env:
+          CONSULTA: ${{ github.event.inputs.consulta }}
+        run: |
+          if ! printf '%s' "$CONSULTA" | grep -Eq '^[a-z0-9][a-z0-9_-]*\.sql$'; then
+            echo "::error::Nombre de fichero no admitido (solo minúsculas, números, - y _ con .sql)."
+            exit 1
+          fi
+          test -f "supabase/consultas/$CONSULTA" || { echo "::error::No existe supabase/consultas/$CONSULTA"; exit 1; }
+          node scripts/vigia/consultar-bd.mjs comprobar "supabase/consultas/$CONSULTA"
+
+      - name: Ejecutar en solo lectura
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          CONSULTA: ${{ github.event.inputs.consulta }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then echo "::error::Falta el secret SUPABASE_DB_URL."; exit 1; fi
+          export PGOPTIONS="-c default_transaction_read_only=on -c statement_timeout=60000"
+          set +e
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 --csv -f "supabase/consultas/$CONSULTA" > "$RUNNER_TEMP/salida.csv" 2> "$RUNNER_TEMP/error.txt"
+          codigo=$?
+          set -e
+          if [ $codigo -ne 0 ]; then
+            # Solo la primera línea del error (no cita filas).
+            echo "::error::La consulta falló: $(head -1 "$RUNNER_TEMP/error.txt" | cut -c1-200)"
+            exit 1
+          fi
+          node scripts/vigia/consultar-bd.mjs tabla "$RUNNER_TEMP/salida.csv" > "$RUNNER_TEMP/tabla.md"
+          cat "$RUNNER_TEMP/tabla.md"
+          { echo "### $CONSULTA"; echo; cat "$RUNNER_TEMP/tabla.md"; } >> "$GITHUB_STEP_SUMMARY"

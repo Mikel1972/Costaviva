@@ -7,19 +7,21 @@
 //     perfiles (para quitar las cuentas de prueba y a quien se opuso a las
 //     estadísticas anónimas) y administradores (los
 //     datos del dueño se pueden publicar agregados aunque sea uno solo).
-//   - Open-Meteo con OPEN_METEO_API_KEY (plan comercial): series horarias
-//     de la fecha de cada salida para recalcular el índice. Sin la key no se
-//     pide nada (el plan gratuito es solo no comercial) y el banco de
-//     pruebas se queda con los términos que guardó el diario.
+//   - Fuentes libres de uso comercial (functions/_lib/fuentes.js: Copernicus
+//     Marine, MET Norway, ERA5): series horarias de la fecha de cada salida
+//     reciente para recalcular el índice. Solo cubren ~8 días hacia atrás;
+//     las salidas más antiguas se quedan con los términos que guardó el
+//     diario. Nunca Open-Meteo (2026-12-14).
 //   - git: fecha del último commit de cada fichero de datos-robots (frescura).
 
 import { execFileSync } from "node:child_process";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { pedirOpenMeteo } from "../../functions/_lib/open-meteo.js";
-import { factorOleaje, SPOTS } from "../../functions/prevision.js";
+import { pedirDatosMeteo } from "../../functions/_lib/fuentes.js";
+import { SPOTS } from "../../functions/prevision.js";
 import { agruparPorZona, zonaPorCoordenadas } from "../../assets/js/regiones.js";
 import { usuariosExcluidos } from "./casos.mjs";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 export function leerJSON(ruta, defecto = null) {
   try { return JSON.parse(readFileSync(ruta, "utf8")); } catch { return defecto; }
@@ -43,9 +45,9 @@ export function ultimoCommit(raiz, ruta) {
 async function leerTodo(url, key, tabla, select, orden = "creado_en.asc") {
   const filas = [];
   for (let desde = 0; ; desde += 1000) {
-    const r = await fetch(`${url}/rest/v1/${tabla}?select=${select}&order=${orden}`, {
+    const r = await fetchConTiempo(`${url}/rest/v1/${tabla}?select=${select}&order=${orden}`, {
       headers: { apikey: key, Authorization: `Bearer ${key}`, Range: `${desde}-${desde + 999}` },
-    });
+    }, TIEMPO.lote);
     if (!r.ok) {
       const e = new Error(`${tabla}: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
       e.status = r.status;
@@ -86,7 +88,14 @@ export async function leerDiario({ url, key, emailsPrueba = [] }) {
   // hora y marea de cada captura (2026-09-19): momentos de actividad.
   const COLS_CAP = "salida_id,especie,creado_en,hora,marea_altura,marea_tendencia";
   const COLS_TALLA = "talla_cm,talla_estimada_cm,talla_medida,especie_estimada";
+  // Devueltas al mar (migración 20261213120000): recuentos con `cantidad`.
   try {
+    capturas = await leerTodo(url, key, "capturas", `${COLS_CAP},${COLS_TALLA},peso_g,peso_estimado_g,peso_medido,condiciones,devuelta,cantidad`);
+  } catch (e00) {
+    if (e00.status !== 400) throw e00;
+    errores.push("capturas sin devuelta/cantidad (migración 20261213120000)");
+  }
+  if (!capturas) try {
     try {
       // condiciones de cada captura (migración 20261116120000).
       capturas = await leerTodo(url, key, "capturas", `${COLS_CAP},${COLS_TALLA},peso_g,peso_estimado_g,peso_medido,condiciones`);
@@ -136,23 +145,23 @@ export async function leerDiario({ url, key, emailsPrueba = [] }) {
 // Agregados k ≥ 5 de "Comparte tu captura" (función de la migración
 // 20261008150000; sin aplicar todavía → lista vacía y un aviso).
 export async function leerComunidad({ url, key }) {
-  const r = await fetch(`${url}/rest/v1/rpc/comunidad_capturas_por_condiciones`, {
+  const r = await fetchConTiempo(`${url}/rest/v1/rpc/comunidad_capturas_por_condiciones`, {
     method: "POST", headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: "{}",
-  });
+  }, TIEMPO.lote);
   if (!r.ok) return { filas: [], error: `comunidad_capturas_por_condiciones: HTTP ${r.status}` };
   return { filas: await r.json(), error: null };
 }
 
 // Última marca de tiempo de una tabla (frescura de las fuentes en Supabase).
 export async function ultimaFila({ url, key }, tabla, columna) {
-  const r = await fetch(`${url}/rest/v1/${tabla}?select=${columna}&order=${columna}.desc&limit=1`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+  const r = await fetchConTiempo(`${url}/rest/v1/${tabla}?select=${columna}&order=${columna}.desc&limit=1`, { headers: { apikey: key, Authorization: `Bearer ${key}` } }, TIEMPO.lote);
   if (!r.ok) return { ultima: null, error: `HTTP ${r.status}` };
   const f = await r.json();
   return { ultima: f[0]?.[columna] ?? null, error: null };
 }
 
 // ---------------------------------------------------------------------------
-// Open-Meteo: serie horaria (hora local del punto, ver assets/js/regiones.js:
+// Serie horaria de las fuentes libres (hora local del punto, ver assets/js/regiones.js:
 // Madrid en la Península, Canarias, Lisboa, Azores o Madeira) de la fecha de un
 // caso. Es la misma zona con la que el diario busca la hora de la salida.
 // ---------------------------------------------------------------------------
@@ -177,30 +186,44 @@ export function serieDesdeOpenMeteo(marino, atm, factorOla = 1) {
   }));
 }
 
-// Agrupa casos por punto (~1 km) y mes: una llamada de mar y otra de
-// atmósfera por grupo. Devuelve Map ref -> serie. Tope de llamadas por pasada.
-export async function seriesDeCasos(casos, { apiKey, hoy, maxLlamadas = 120, pedir = pedirOpenMeteo, log = console.log } = {}) {
+// Pide a las fuentes libres con el formato de siempre.
+export function pedirLibre(api, consulta) {
+  return pedirDatosMeteo(api, new URLSearchParams(consulta).toString().replace(/%2C/gi, ","), { env: {} });
+}
+
+// Días hacia atrás que cubren las fuentes libres (~8: mar de Copernicus y lo
+// guardado de MET; ERA5 llega con ~6 días de retraso).
+export const DIAS_LIBRES = 8;
+
+// ¿La serie tiene algún dato? (una ventana sin nada no sirve para recalcular)
+const conDato = (serie) => Array.isArray(serie) && serie.some((h) => h.ola !== null || h.viento !== null);
+
+// Agrupa casos por punto (~1 km) y fecha: una llamada de mar y otra de
+// atmósfera por grupo, UNA coordenada cada una. Solo casos recientes (las
+// fuentes libres no guardan más atrás). Devuelve Map ref -> serie.
+export async function seriesDeCasos(casos, { hoy, maxLlamadas = 120, pedir = pedirLibre, log = console.log } = {}) {
   const series = new Map();
-  if (!apiKey) return { series, llamadas: 0, aviso: "sin OPEN_METEO_API_KEY: no se recalcula con series (solo términos guardados)" };
+  const limite = sumarDias(hoy, -DIAS_LIBRES);
   const grupos = new Map();
   for (const c of casos) {
-    const k = `${c.lat.toFixed(2)}|${c.lon.toFixed(2)}|${c.fecha.slice(0, 7)}`;
+    if (sumarDias(c.fecha, -1) < limite) continue;
+    const k = `${c.lat.toFixed(2)}|${c.lon.toFixed(2)}|${c.fecha}`;
     (grupos.get(k) || grupos.set(k, []).get(k)).push(c);
   }
   let llamadas = 0;
   for (const [k, lista] of grupos) {
-    if (llamadas + 2 > maxLlamadas) { log(`Open-Meteo: tope de ${maxLlamadas} llamadas; el resto, la semana que viene.`); break; }
-    const fechas = lista.map((c) => c.fecha).sort();
-    const ini = sumarDias(fechas[0], -5), fin = sumarDias(fechas[fechas.length - 1], 1);
+    if (llamadas + 2 > maxLlamadas) { log(`fuentes libres: tope de ${maxLlamadas} llamadas; el resto, la semana que viene.`); break; }
+    const fecha = lista[0].fecha;
+    const ini = [sumarDias(fecha, -5), limite].sort()[1];
+    const fin = [sumarDias(fecha, 1), sumarDias(hoy, -1)].sort()[0];
     const { lat, lon } = lista[0];
     const comun = { latitude: lat, longitude: lon, start_date: ini, end_date: fin, timezone: zonaPorCoordenadas(lat, lon) };
-    const atmApi = fin < sumarDias(hoy, -7) ? "archive" : "forecast";
     let marino = null, atm = null;
-    try { marino = await pedir("marine", { ...comun, hourly: "wave_height,sea_level_height_msl,sea_surface_temperature" }, { apiKey }); } catch (e) { log(`marine ${k}: ${e.message}`); }
-    try { atm = await pedir(atmApi, { ...comun, hourly: "wind_speed_10m,wind_direction_10m,pressure_msl,precipitation", wind_speed_unit: "kmh" }, { apiKey }); } catch (e) { log(`${atmApi} ${k}: ${e.message}`); }
+    try { marino = await pedir("marine", { ...comun, hourly: "wave_height,sea_level_height_msl,sea_surface_temperature" }); } catch (e) { log(`marine ${k}: ${e.message}`); }
+    try { atm = await pedir("forecast", { ...comun, hourly: "wind_speed_10m,wind_direction_10m,pressure_msl,precipitation", wind_speed_unit: "kmh" }); } catch (e) { log(`forecast ${k}: ${e.message}`); }
     llamadas += 2;
-    const serie = marino || atm ? serieDesdeOpenMeteo(marino, atm, factorOleaje(lat, lon)) : null;
-    for (const c of lista) series.set(c.ref, serie);
+    const serie = marino || atm ? serieDesdeOpenMeteo(marino, atm) : null;
+    if (conDato(serie)) for (const c of lista) series.set(c.ref, serie);
   }
   return { series, llamadas, aviso: null };
 }
@@ -209,19 +232,19 @@ export async function seriesDeCasos(casos, { apiKey, hoy, maxLlamadas = 120, ped
 export const SLUGS_VIGIA = ["mundaka", "zarautz", "llanes", "cangas", "cadiz", "valencia", "palma", "laspalmas", "peniche"];
 export const SPOTS_VIGIA = SPOTS.filter((s) => SLUGS_VIGIA.includes(s.slug));
 
-// Una consulta por zona horaria (Las Palmas va en hora de Canarias).
-export async function seriesVigia({ apiKey, pedir = pedirOpenMeteo }) {
-  if (!apiKey) return null;
+// Una consulta por zona horaria (Las Palmas va en hora de Canarias), a las
+// fuentes libres (varios puntos: instantáneas de MET y de Copernicus).
+export async function seriesVigia({ pedir = pedirLibre } = {}) {
   const salida = new Array(SPOTS_VIGIA.length);
   for (const g of agruparPorZona(SPOTS_VIGIA)) {
     const lat = g.items.map((s) => s.lat).join(","), lon = g.items.map((s) => s.lon).join(",");
     const comun = { latitude: lat, longitude: lon, timezone: g.zona, past_days: 5, forecast_days: 2 };
     const [mar, atm] = await Promise.all([
-      pedir("marine", { ...comun, hourly: "wave_height,sea_level_height_msl,sea_surface_temperature" }, { apiKey }),
-      pedir("forecast", { ...comun, hourly: "wind_speed_10m,wind_direction_10m,pressure_msl,precipitation", wind_speed_unit: "kmh" }, { apiKey }),
+      pedir("marine", { ...comun, hourly: "wave_height,sea_level_height_msl,sea_surface_temperature" }),
+      pedir("forecast", { ...comun, hourly: "wind_speed_10m,wind_direction_10m,pressure_msl,precipitation", wind_speed_unit: "kmh" }),
     ]);
     const lm = Array.isArray(mar) ? mar : [mar], la = Array.isArray(atm) ? atm : [atm];
-    g.items.forEach((s, j) => { salida[g.indices[j]] = { ...s, serie: serieDesdeOpenMeteo(lm[j], la[j], factorOleaje(s.lat, s.lon)) }; });
+    g.items.forEach((s, j) => { salida[g.indices[j]] = { ...s, serie: serieDesdeOpenMeteo(lm[j], la[j]) }; });
   }
   return salida;
 }
@@ -243,7 +266,7 @@ export function leerObservaciones(raiz) {
 // Map fecha -> histórico decodificado (frentes-sombra.mjs) y un aviso.
 // ---------------------------------------------------------------------------
 export const URL_HISTORICO_FRENTES = "https://imncbmizxkorotpeisic.supabase.co/storage/v1/object/public/fuentes-gratuitas/capas/historico/";
-export async function leerHistoricoFrentes(fechas, { maxPeticiones = 200, pedir = fetch, decodificar } = {}) {
+export async function leerHistoricoFrentes(fechas, { maxPeticiones = 200, pedir = fetchConTiempo, decodificar } = {}) {
   const mapa = new Map();
   let faltan = 0, peticiones = 0;
   for (const f of [...new Set(fechas)].sort().reverse()) {

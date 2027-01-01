@@ -1,0 +1,56 @@
+{
+  "id": "tenerife",
+  "caja": {
+    "oeste": -17.0,
+    "este": -16.05,
+    "sur": 27.95,
+    "norte": 28.65
+  },
+  "mar": "emodnet",
+  "tierra": "copernicus",
+  "paso_m": 100,
+  "creditos": [
+    "Batimetría: EMODnet Bathymetry Consortium (DTM 2024), CC BY 4.0",
+    "Tierra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus 2014-2018, Copernicus (UE/ESA)"
+  ],
+  "etiquetas": [
+    {
+      "texto": "Santa Cruz",
+      "tipo": "pueblo",
+      "lon": -16.251,
+      "lat": 28.467
+    },
+    {
+      "texto": "Los Cristianos",
+      "tipo": "pueblo",
+      "lon": -16.716,
+      "lat": 28.05
+    },
+    {
+      "texto": "Puerto de la Cruz",
+      "tipo": "pueblo",
+      "lon": -16.551,
+      "lat": 28.418
+    },
+    {
+      "texto": "Teide",
+      "tipo": "rasgo",
+      "lon": -16.6424,
+      "lat": 28.2723
+    },
+    {
+      "texto": "Entre Tenerife y Gran Canaria",
+      "tipo": "rasgo",
+      "lon": -16.15,
+      "lat": 28.15,
+      "minimo_radio_km": 12
+    },
+    {
+      "texto": "Veril de 50 m",
+      "tipo": "veril",
+      "isobata": -50,
+      "lon": -16.72,
+      "lat": 28.04
+    }
+  ]
+}

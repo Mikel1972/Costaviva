@@ -21,6 +21,7 @@
 import { requireSesion, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./_lib/admin.js";
 import { decidir, LIMITE_DISPOSITIVOS } from "../assets/js/dispositivos.js";
 import { apuntarUsoYCorregir } from "./_lib/corregir-zona.js";
+import { fetchConTiempo } from "./_lib/fetch-con-tiempo.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -40,7 +41,7 @@ export function sesionDelToken(token) {
 }
 
 async function rpc(env, nombre, cuerpo) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${nombre}`, {
+  const r = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/rpc/${nombre}`, {
     method: "POST",
     headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`, "content-type": "application/json" },
     body: JSON.stringify(cuerpo),
@@ -51,7 +52,7 @@ async function rpc(env, nombre, cuerpo) {
 
 async function esAdmin(token) {
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/es_admin`, {
+    const r = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/rpc/es_admin`, {
       method: "POST",
       headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}`, "content-type": "application/json" },
       body: "{}",

@@ -1,0 +1,498 @@
+{
+  "nota": [
+    "Ríos de la capa Ríos del mapa y del índice de pesca (regla rio_crecido_*). Fuente única: la leen index.html (cargarRios), scripts/series/series.mjs y la matriz de momentos (scripts/aprendizaje/matriz.mjs).",
+    "spotCosta: slug del spot de costa al que vierte el río (rioDeSpot de assets/js/ventana-actividad.js). Los de Nueva Zelanda no lo llevan aquí: lo manda el servidor con el caudal (/prevision?region=nz).",
+    "puntos: cabecera, medio y desembocadura. Son posiciones ilustrativas basadas en la geografía real del curso, NO las estaciones oficiales exactas.",
+    "slugCaudal: clave del caudal real en /prevision (caudales) y en la foto diaria series/rios/<AAAA-MM>.json. Ríos vascos (Lea, Oka, Estepona, Butroe, Arroyo Sopelana, Nervión): sin caudal real (URA/Diputación de Bizkaia bloquea el acceso automático); en el mapa llevan los datos de monte de Euskalmet.",
+    "Caudal real: Sella, Besaya, Pas, Asón, Eo, Júcar, Turia, Mijares, Segura y Lagares (Confederaciones Hidrográficas, Augas de Galicia; datosCaudalTodos en functions/prevision.js); Tordera y Muga (Agència Catalana de l'Aigua, datosCaudalCataluna); Waiwawa y Tairua (Waikato Regional Council, KiWIS, CC BY 4.0, dato provisional, en el punto de la estación; functions/_lib/nz/kiwis-waikato.js).",
+    "caudal: siempre null aquí; la app lo rellena con el dato del día (aplicarCaudales). No se edita a mano."
+  ],
+  "rios": [
+    {
+      "rio": "Lea",
+      "spotCosta": "lekeitio",
+      "puntos": [
+        {
+          "tramo": "Cabecera (Munitibar)",
+          "lat": 43.2967,
+          "lon": -2.5389,
+          "caudal": null
+        },
+        {
+          "tramo": "Medio (Amoroto)",
+          "lat": 43.335,
+          "lon": -2.515,
+          "caudal": null
+        },
+        {
+          "tramo": "Desembocadura (Lekeitio)",
+          "lat": 43.3652,
+          "lon": -2.501,
+          "caudal": null
+        }
+      ]
+    },
+    {
+      "rio": "Oka",
+      "spotCosta": "mundaka",
+      "puntos": [
+        {
+          "tramo": "Cabecera (Muxika)",
+          "lat": 43.2467,
+          "lon": -2.6733,
+          "caudal": null
+        },
+        {
+          "tramo": "Medio (Gernika-Lumo)",
+          "lat": 43.3167,
+          "lon": -2.6767,
+          "caudal": null
+        },
+        {
+          "tramo": "Desembocadura (Urdaibai/Mundaka)",
+          "lat": 43.4055,
+          "lon": -2.6965,
+          "caudal": null
+        }
+      ]
+    },
+    {
+      "rio": "Estepona (Zarraga)",
+      "spotCosta": "bakio",
+      "puntos": [
+        {
+          "tramo": "Cabecera (Meñaka, estribaciones del Sollube)",
+          "lat": 43.399,
+          "lon": -2.762,
+          "caudal": null
+        },
+        {
+          "tramo": "Medio (núcleo urbano de Bakio)",
+          "lat": 43.421,
+          "lon": -2.798,
+          "caudal": null
+        },
+        {
+          "tramo": "Desembocadura (playa de Bakio)",
+          "lat": 43.432,
+          "lon": -2.812,
+          "caudal": null
+        }
+      ]
+    },
+    {
+      "rio": "Butroe",
+      "spotCosta": "plentzia",
+      "puntos": [
+        {
+          "tramo": "Cabecera (Fruiz)",
+          "lat": 43.3267,
+          "lon": -2.8867,
+          "caudal": null
+        },
+        {
+          "tramo": "Medio (Gatika)",
+          "lat": 43.365,
+          "lon": -2.92,
+          "caudal": null
+        },
+        {
+          "tramo": "Desembocadura (Plentzia)",
+          "lat": 43.4065,
+          "lon": -2.958,
+          "caudal": null
+        }
+      ]
+    },
+    {
+      "rio": "Arroyo Sopelana",
+      "spotCosta": "sopelana",
+      "puntos": [
+        {
+          "tramo": "Cabecera (pinar, tres regatos afluentes)",
+          "lat": 43.376,
+          "lon": -2.978,
+          "caudal": null
+        },
+        {
+          "tramo": "Medio (canalizado bajo el núcleo urbano)",
+          "lat": 43.383,
+          "lon": -2.985,
+          "caudal": null
+        },
+        {
+          "tramo": "Desembocadura (playa de Atxabiribil)",
+          "lat": 43.3904,
+          "lon": -2.9933,
+          "caudal": null
+        }
+      ]
+    },
+    {
+      "rio": "Nervión",
+      "spotCosta": "getxo",
+      "puntos": [
+        {
+          "tramo": "Cabecera (Orduña, fuera de mapa)",
+          "lat": 43.15,
+          "lon": -3,
+          "caudal": null
+        },
+        {
+          "tramo": "Medio (Bilbao)",
+          "lat": 43.26,
+          "lon": -2.925,
+          "caudal": null
+        },
+        {
+          "tramo": "Desembocadura (Getxo/Portugalete)",
+          "lat": 43.353,
+          "lon": -3.033,
+          "caudal": null
+        }
+      ]
+    },
+    {
+      "rio": "Sella",
+      "spotCosta": "ribadesella",
+      "puntos": [
+        {
+          "tramo": "Cabecera (Sajambre)",
+          "lat": 43.22,
+          "lon": -4.98,
+          "caudal": null
+        },
+        {
+          "tramo": "Medio (Cangas de Onís)",
+          "lat": 43.351,
+          "lon": -5.132,
+          "caudal": null
+        },
+        {
+          "tramo": "Desembocadura (Ribadesella) — estación Arriondas",
+          "lat": 43.463,
+          "lon": -5.057,
+          "caudal": null,
+          "slugCaudal": "sella"
+        }
+      ]
+    },
+    {
+      "rio": "Besaya",
+      "spotCosta": "suances",
+      "puntos": [
+        {
+          "tramo": "Cabecera (Bárcena de Pie de Concha)",
+          "lat": 43.196,
+          "lon": -4.084,
+          "caudal": null
+        },
+        {
+          "tramo": "Medio (Torrelavega)",
+          "lat": 43.354,
+          "lon": -4.048,
+          "caudal": null
+        },
+        {
+          "tramo": "Desembocadura (Suances) — estación Puente de Torres",
+          "lat": 43.44,
+          "lon": -4.04,
+          "caudal": null,
+          "slugCaudal": "besaya"
+        }
+      ]
+    },
+    {
+      "rio": "Pas",
+      "spotCosta": "santander",
+      "puntos": [
+        {
+          "tramo": "Cabecera (Vega de Pas)",
+          "lat": 43.169,
+          "lon": -3.836,
+          "caudal": null
+        },
+        {
+          "tramo": "Medio (Puente Viesgo)",
+          "lat": 43.297,
+          "lon": -3.958,
+          "caudal": null
+        },
+        {
+          "tramo": "Desembocadura (Mogro, ría de Santander) — estación Puente Viesgo",
+          "lat": 43.454,
+          "lon": -3.897,
+          "caudal": null,
+          "slugCaudal": "pas"
+        }
+      ]
+    },
+    {
+      "rio": "Asón",
+      "spotCosta": "santona",
+      "puntos": [
+        {
+          "tramo": "Cabecera (Collados del Asón)",
+          "lat": 43.232,
+          "lon": -3.478,
+          "caudal": null
+        },
+        {
+          "tramo": "Medio (Ramales de la Victoria)",
+          "lat": 43.264,
+          "lon": -3.459,
+          "caudal": null
+        },
+        {
+          "tramo": "Desembocadura (marismas de Santoña) — estación Ramales",
+          "lat": 43.441,
+          "lon": -3.451,
+          "caudal": null,
+          "slugCaudal": "ason"
+        }
+      ]
+    },
+    {
+      "rio": "Eo",
+      "spotCosta": "ribadeo",
+      "puntos": [
+        {
+          "tramo": "Cabecera (A Fonsagrada)",
+          "lat": 43.13,
+          "lon": -7.196,
+          "caudal": null
+        },
+        {
+          "tramo": "Medio (A Pontenova)",
+          "lat": 43.343,
+          "lon": -7.249,
+          "caudal": null
+        },
+        {
+          "tramo": "Desembocadura (Ribadeo) — estación A Pontenova",
+          "lat": 43.539,
+          "lon": -7.041,
+          "caudal": null,
+          "slugCaudal": "eo"
+        }
+      ]
+    },
+    {
+      "rio": "Júcar",
+      "spotCosta": "cullera",
+      "puntos": [
+        {
+          "tramo": "Cabecera (Antella)",
+          "lat": 39.089,
+          "lon": -0.59,
+          "caudal": null
+        },
+        {
+          "tramo": "Medio (Algemesí) — estación Huerto Mulet",
+          "lat": 39.19,
+          "lon": -0.435,
+          "caudal": null
+        },
+        {
+          "tramo": "Desembocadura (Cullera)",
+          "lat": 39.16,
+          "lon": -0.252,
+          "caudal": null,
+          "slugCaudal": "jucar"
+        }
+      ]
+    },
+    {
+      "rio": "Turia",
+      "spotCosta": "valencia",
+      "puntos": [
+        {
+          "tramo": "Cabecera (Villamarchante)",
+          "lat": 39.556,
+          "lon": -0.598,
+          "caudal": null
+        },
+        {
+          "tramo": "Medio (Manises) — estación Aguas Potables",
+          "lat": 39.489,
+          "lon": -0.462,
+          "caudal": null
+        },
+        {
+          "tramo": "Desembocadura (Valencia)",
+          "lat": 39.441,
+          "lon": -0.325,
+          "caudal": null,
+          "slugCaudal": "turia"
+        }
+      ]
+    },
+    {
+      "rio": "Mijares",
+      "spotCosta": "burriana",
+      "puntos": [
+        {
+          "tramo": "Cabecera (Montanejos)",
+          "lat": 39.981,
+          "lon": -0.517,
+          "caudal": null
+        },
+        {
+          "tramo": "Medio (Vila-real) — estación Presa de Vila-real",
+          "lat": 39.928,
+          "lon": -0.101,
+          "caudal": null
+        },
+        {
+          "tramo": "Desembocadura (Burriana)",
+          "lat": 39.889,
+          "lon": -0.081,
+          "caudal": null,
+          "slugCaudal": "mijares"
+        }
+      ]
+    },
+    {
+      "rio": "Segura",
+      "spotCosta": "guardamardelsegura",
+      "puntos": [
+        {
+          "tramo": "Cabecera (Orihuela)",
+          "lat": 38.085,
+          "lon": -0.947,
+          "caudal": null
+        },
+        {
+          "tramo": "Medio (Rojales) — estación A.Rojales",
+          "lat": 38.088,
+          "lon": -0.72,
+          "caudal": null
+        },
+        {
+          "tramo": "Desembocadura (Guardamar del Segura)",
+          "lat": 38.087,
+          "lon": -0.653,
+          "caudal": null,
+          "slugCaudal": "segura"
+        }
+      ]
+    },
+    {
+      "rio": "Lagares",
+      "spotCosta": "cangas",
+      "puntos": [
+        {
+          "tramo": "Cabecera (A Madroa, Vigo)",
+          "lat": 42.211,
+          "lon": -8.683,
+          "caudal": null
+        },
+        {
+          "tramo": "Medio (Vigo)",
+          "lat": 42.225,
+          "lon": -8.7,
+          "caudal": null
+        },
+        {
+          "tramo": "Desembocadura (Ría de Vigo)",
+          "lat": 42.238,
+          "lon": -8.72,
+          "caudal": null,
+          "slugCaudal": "lagares"
+        }
+      ]
+    },
+    {
+      "rio": "Tordera",
+      "spotCosta": "blanes",
+      "puntos": [
+        {
+          "tramo": "Cabecera (Montseny)",
+          "lat": 41.753,
+          "lon": 2.398,
+          "caudal": null
+        },
+        {
+          "tramo": "Medio (Fogars de la Selva) — estación ACA Can Simó",
+          "lat": 41.739,
+          "lon": 2.694,
+          "caudal": null
+        },
+        {
+          "tramo": "Desembocadura (Blanes/Malgrat de Mar)",
+          "lat": 41.681,
+          "lon": 2.799,
+          "caudal": null,
+          "slugCaudal": "tordera"
+        }
+      ]
+    },
+    {
+      "rio": "Muga",
+      "spotCosta": "roses",
+      "puntos": [
+        {
+          "tramo": "Cabecera (embassament de Darnius Boadella)",
+          "lat": 42.341,
+          "lon": 2.833,
+          "caudal": null
+        },
+        {
+          "tramo": "Medio (Castelló d'Empúries) — estación ACA",
+          "lat": 42.254,
+          "lon": 3.072,
+          "caudal": null
+        },
+        {
+          "tramo": "Desembocadura (golf de Roses)",
+          "lat": 42.238,
+          "lon": 3.123,
+          "caudal": null,
+          "slugCaudal": "muga"
+        }
+      ]
+    },
+    {
+      "rio": "Waiwawa",
+      "puntos": [
+        {
+          "tramo": "Medio (Coroglen) — estación WRC",
+          "lat": -36.935,
+          "lon": 175.64,
+          "caudal": null,
+          "slugCaudal": "waiwawa"
+        },
+        {
+          "tramo": "Entrada al estuario (Whitianga Harbour)",
+          "lat": -36.87,
+          "lon": 175.69,
+          "caudal": null
+        },
+        {
+          "tramo": "Desembocadura (Whitianga Harbour → Mercury Bay)",
+          "lat": -36.8285,
+          "lon": 175.7105,
+          "caudal": null
+        }
+      ]
+    },
+    {
+      "rio": "Tairua",
+      "puntos": [
+        {
+          "tramo": "Medio (Broken Hills) — estación WRC",
+          "lat": -37.112,
+          "lon": 175.73,
+          "caudal": null,
+          "slugCaudal": "tairua"
+        },
+        {
+          "tramo": "Desembocadura (Tairua Harbour)",
+          "lat": -37.005,
+          "lon": 175.85,
+          "caudal": null
+        }
+      ]
+    }
+  ]
+}

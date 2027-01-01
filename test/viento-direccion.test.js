@@ -65,14 +65,18 @@ test("motivos del índice con viento: llevan la dirección; los guardados sin `d
   assert.deepEqual(motivo(null).vars, { v: 45 });
 });
 
-test("/en/tides/<spot>: la descripción dice de dónde viene el viento", async () => {
+// Desde el 2026-12-12 la descripción de las mareas de NZ no lleva valores
+// (envejecen en Google, test/mareas-nz-kawakawa.test.js): el viento con su
+// dirección está en la tabla de la página.
+test("/en/tides/<spot>: la tabla dice de dónde viene el viento y la descripción no lleva valores", async () => {
   const { paginaMareaNZ } = await import("../functions/_lib/seo/paginas-en.js");
   const spot = { slug: "nz-prueba", nombre: "Prueba Beach", lat: -37.8, lon: 174.87 };
   const bloque = { hora: "09:00", altura: [0.5, 1], viento: 22, dirViento: "SW", tempAgua: 16 };
   const { html } = paginaMareaNZ(spot, [spot], { spotPrev: { bloques: [bloque] }, dias: [] });
-  assert.match(html, /wind 22 km\/h SW\./);
+  assert.match(html, /<td>22 km\/h SW<\/td>/);
+  assert.doesNotMatch(/<meta name="description" content="([^"]*)"/.exec(html)[1], /km\/h/);
   const sinDir = paginaMareaNZ(spot, [spot], { spotPrev: { bloques: [{ ...bloque, dirViento: null }] }, dias: [] }).html;
-  assert.match(sinDir, /wind 22 km\/h\./);
+  assert.match(sinDir, /<td>22 km\/h <\/td>/);
 });
 
 test("diario: la ficha de la salida enseña viento_dir junto a la velocidad (las antiguas, solo la velocidad)", () => {

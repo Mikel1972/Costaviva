@@ -18,11 +18,12 @@ import * as VA from "../assets/js/ventana-actividad.js";
 import { lunaDeFecha } from "../assets/js/condiciones-salida.js";
 import { SPOTS, procesarSpot, pedirPorZona } from "../functions/prevision.js";
 import { ejeHorario, ventanaDeConsulta } from "../functions/_lib/eje-horario.js";
-import { validarConsultaProxy } from "../functions/_lib/open-meteo.js";
+import { validarConsultaProxy } from "../functions/_lib/proxy-meteo.js";
 import { isoLocalSpot } from "../functions/_lib/oleaje-camaras.js";
 import { consultasMeteo } from "../functions/_lib/seo/indice-hoy.js";
 import { foto } from "./fixtures/escenarios-zona.mjs";
 import { SPOTS_NZ } from "../functions/_lib/nz/spots-nz.js";
+import { vaciarMemoriaInstantaneas } from "../functions/_lib/instantaneas.js";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url)).replace(/\/$/, "");
 const DATOS = JSON.parse(readFileSync(new URL("../assets/datos/especies.json", import.meta.url), "utf8"));
@@ -181,7 +182,8 @@ test("horaLocalISO de Madrid = la antigua horaActualMadridISO (verano, invierno,
 test("el proxy /meteo/ admite las zonas de las regiones y nada más", () => {
   const q = (tz) => validarConsultaProxy("marine", new URLSearchParams(`latitude=28.1&longitude=-15.42&timezone=${encodeURIComponent(tz)}&forecast_days=1&hourly=wave_height`), { hoy: "2026-10-09" });
   for (const tz of ["Europe/Madrid", "Atlantic/Canary", "Pacific/Auckland", "UTC", "GMT"]) assert.equal(q(tz).ok, true, tz);
-  assert.equal(q("America/New_York").ok, false);
+  assert.equal(q("Asia/Tokyo").ok, false); // America/New_York y America/Chicago valen desde Florida (2026-12-24)
+  assert.equal(q("America/New_York").ok, true);
   assert.match(q("Atlantic/Canary").consulta, /timezone=Atlantic%2FCanary/);
 });
 
@@ -227,17 +229,20 @@ test("Canarias: /prevision coge el bloque y la marea de la hora de Canarias", ()
 
 test("pedirPorZona: una consulta por zona y la respuesta en el orden de los spots", async () => {
   const lista = [SPOTS.find((s) => s.slug === "mundaka"), LAS_PALMAS, SPOTS.find((s) => s.slug === "cadiz"), SPOTS.find((s) => s.slug === "corralejo"), SPOTS.find((s) => s.slug === "nazare")];
+  const ahora = Date.now();
+  const inicio = new Date(Math.floor(ahora / 86400e3) * 86400e3 - 86400e3).toISOString();
+  const inst = { generado_en: new Date(ahora - 3600e3).toISOString(), inicio, horas: 96, puntos: lista.map((s) => ({ id: s.slug, tipo: "spot", lat: s.lat, lon: s.lon, wh: new Array(96).fill(1) })) };
   const urls = [];
   const fetchImpl = async (url) => {
     urls.push(String(url));
-    const sp = new URL(url).searchParams;
-    const lats = sp.get("latitude").split(",");
-    return new Response(JSON.stringify(lats.map((lat) => ({ latitude: +lat, timezone: sp.get("timezone"), hourly: { time: [] } }))), { status: 200, headers: { "content-type": "application/json" } });
+    if (!String(url).includes("/mar/spots.json")) return new Response("{}", { status: 404 });
+    return new Response(JSON.stringify(inst), { status: 200, headers: { "content-type": "application/json" } });
   };
+  vaciarMemoriaInstantaneas();
   const r = await pedirPorZona(lista, "marine", "forecast_days=2&hourly=wave_height", { env: {}, fetchImpl });
-  assert.equal(urls.length, 3);
   assert.deepEqual(r.map((x) => x.timezone), ["Europe/Madrid", "Atlantic/Canary", "Europe/Madrid", "Atlantic/Canary", "Europe/Lisbon"]);
-  assert.deepEqual(r.map((x) => x.latitude), lista.map((s) => s.lat));
+  assert.deepEqual(r.map((x) => x.fuentes_datos), lista.map(() => ["copernicus"]));
+  assert.ok(urls.every((u) => !/open-meteo/.test(u)));
 });
 
 // ---------------------------------------------------------------------------
@@ -360,7 +365,7 @@ test("agruparPorZona conserva el orden y los índices", () => {
   ]);
   assert.equal(R.paramZona("Pacific/Auckland"), "timezone=Pacific%2FAuckland");
   assert.equal(R.zonaDeSpot(null), "Europe/Madrid");
-  assert.equal(R.zonaDeSpot({ zona: "America/New_York", lat: 28.1, lon: -15.42 }), "Atlantic/Canary");
+  assert.equal(R.zonaDeSpot({ zona: "Asia/Tokyo", lat: 28.1, lon: -15.42 }), "Atlantic/Canary");
   // Spots NZ de la fase 1: `zona` es geográfica ("Northland") y la horaria va en `tz`.
   assert.equal(R.zonaDeSpot({ zona: "Northland", tz: "Pacific/Auckland", lat: -34.42, lon: 172.68 }), "Pacific/Auckland");
 });

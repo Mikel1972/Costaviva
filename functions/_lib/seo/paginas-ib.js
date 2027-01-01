@@ -14,6 +14,7 @@
 // assets/i18n/<l>.js); lo que no la tiene no sale.
 
 import { DOMINIO, esc, documento, migasHtml, migasJsonLd, ctaPt, ctaArriba, imagenOg, imagenOgRegion } from "./base.js";
+import { ctaGancho, ganchoPermitido, spotConCamara } from "./cta-gancho.js";
 import { ctaEn } from "./paginas-en.js";
 import {
   REGIONES_MAREAS, nombreCortoSpot, slugEspecie, especiesDeSpot, profundidadDeSpot,
@@ -24,8 +25,12 @@ import { textoFondo } from "../../../assets/js/capa-tipo-fondo.js";
 import { zonaDeSpot } from "../../../assets/js/regiones.js";
 import { I18n } from "../../../assets/js/i18n-modulo.js";
 import { preguntasSpotsRegion, preguntasMareasRegion, faqHtml, faqLd } from "./faq-region.js";
+import { preguntasMareaIB, tablaMareaIB } from "./mareas-hoy-ib.js";
 import { preguntasSpot } from "./faq-spot.js";
 import { bloqueLicencia } from "./licencias.js";
+import { htmlValorMarea, CSS_VALOR_MAREA } from "./valor-marea.js";
+import { lineaAguaHoy } from "./agua-hoy.js";
+import { descripcionMarea } from "./descripcion-mareas.js";
 
 const ORG_LD = { "@type": "Organization", name: "Costaviva", url: `${DOMINIO}/`, logo: `${DOMINIO}/assets/iconos/icono-512.png` };
 // Las de España y Portugal están en los tres idiomas.
@@ -93,6 +98,7 @@ const L = {
       zonaTalla: { "ES-RD560-I": "Cantábrico-Noroeste e Golfo de Cádis", "ES-RD560-II": "Mediterrâneo", "ES-RD560-III": "Canárias", "UE-SWW": "águas ocidentais austrais", "UE-MED": "Mediterrâneo" },
       intro: (n) => `${n}: onde e quando se pesca em Portugal e Espanha, tamanhos mínimos e iscos.`,
       modalidades: (l) => `Modalidades: ${l}.`, ahora: (mes, l) => `Em ${mes} está na época em ${l}.`,
+      alias: (x) => `Em espanhol chama-se «${x}».`,
       talla1: (x) => `Tamanho mínimo: ${x} cm.`, talla2: (a, b) => `Tamanho mínimo: de ${a} a ${b} cm consoante a zona.`,
       titulo: (n) => `${n}: onde e quando pescar, tamanho mínimo e iscos | Costaviva`,
       desc: (n, extra) => `${n}: época por zonas de Portugal e Espanha, modalidades, iscos e pesqueiros onde a pescar.${extra}`, descTalla: (x) => ` Tamanho mínimo desde ${x} cm.`,
@@ -110,16 +116,15 @@ const L = {
     },
     marea: {
       titulo: (n) => `Maré hoje em ${n}: preia-mar, baixa-mar e ondulação | Costaviva`,
-      desc: (n, resumen, ola, viento, agua) => `Maré hoje em ${n}: ${resumen ? `próxima ${resumen}; ` : ""}ondulação ${ola || "sem dados agora"}, vento ${viento || "sem dados agora"}${agua ? `, água a ${agua}` : ""}. Dados reais atualizados a cada hora, grátis e sem conta.`,
       migas: "Marés", h1: (n) => `Maré hoje em ${n}`, actualizado: (x) => `Dados reais, atualizados: ${x}`, proximas: "Próximas marés",
       pleamar: "Próxima preia-mar", bajamar: "Próxima baixa-mar", ahora: "Maré agora", ola: "Ondulação", viento: "Vento", agua: "Água", coef: (c, spot) => (spot === false ? `Coeficiente de maré: ${c}, aproximado pela fase da lua. Não é o coeficiente nacional das tabelas de marés.` : `Coeficiente de maré deste pesqueiro: ${c}, segundo as suas marés dos últimos 15 dias. Não é o coeficiente nacional das tabelas de marés, que é igual para toda a costa.`), ref: (p) => `Alturas acima do zero do porto de ${p}, como na sua tabela de marés. Fonte:`,
       prev: (n) => `Previsão das próximas horas em ${n}`, hora: "Hora",
-      nota: (n) => `A Costaviva é uma app de condições costeiras em tempo real (ondulação, marés, corrente, webcams, radar de chuva) e diário de pesca para a costa de Portugal e Espanha. A maré, a ondulação e o vento de ${n} são grátis e não precisam de conta. Horas locais, calculadas com os mesmos dados da app (Open-Meteo, CC BY 4.0). Orientativo: não serve para navegar.`,
+      nota: (n) => `A Costaviva é uma app de condições costeiras em tempo real (ondulação, marés, corrente, webcams, radar de chuva) e diário de pesca para a costa de Portugal e Espanha. A maré, a ondulação e o vento de ${n} são grátis e não precisam de conta. Horas locais, calculadas com os mesmos dados da app (MET Norway, CC BY 4.0; E.U. Copernicus Marine Service). Orientativo: não serve para navegar.`,
       cercanos: "Pesqueiros próximos", pescaEn: (n) => `Pesca em ${n}: espécies, época, fundo e profundidade →`, todaCosta: (r) => `Marés em ${r} →`,
       tituloRegion: (r) => `Marés hoje em ${r}: preia-mar, baixa-mar e ondulação | Costaviva`,
       descRegion: (r, n) => `Marés hoje em ${r}: próxima preia-mar e baixa-mar, ondulação e vento em tempo real de ${n} pesqueiros. Grátis e sem conta.`,
       h1Region: (r) => `Marés hoje em ${r}`, tablaRegion: "Próximas marés e ondulação por pesqueiro", pesqueiro: "Pesqueiro", pleamarCol: "Preia-mar", bajamarCol: "Baixa-mar", onda: "Onda", pesca: "pesca",
-      notaRegion: "Horas locais de cada pesqueiro, calculadas com os mesmos dados da app (Open-Meteo, CC BY 4.0). Orientativo: não serve para navegar.",
+      notaRegion: "Horas locais de cada pesqueiro, calculadas com os mesmos dados da app (MET Norway, CC BY 4.0; E.U. Copernicus Marine Service). Orientativo: não serve para navegar.",
       queSePesca: (r) => `O que se pesca em ${r}: espécies e época por pesqueiro →`,
     },
     indice: {
@@ -185,6 +190,7 @@ const L = {
       zonaTalla: { "ES-RD560-I": "Cantabrian–Northwest and Gulf of Cádiz", "ES-RD560-II": "Mediterranean", "ES-RD560-III": "Canary Islands", "UE-SWW": "South Western Waters", "UE-MED": "Mediterranean" },
       intro: (n) => `${n}: where and when to fish it in Spain and Portugal, minimum sizes and baits.`,
       modalidades: (l) => `Methods: ${l}.`, ahora: (mes, l) => `In ${mes} it is in season in ${l}.`,
+      alias: (x) => `In Spanish it is called “${x}”.`,
       talla1: (x) => `Minimum size: ${x} cm.`, talla2: (a, b) => `Minimum size: ${a} to ${b} cm depending on the area.`,
       titulo: (n) => `${n}: where and when to fish, minimum size and baits | Costaviva`,
       desc: (n, extra) => `${n}: season by area in Spain and Portugal, methods, baits and spots where to fish it.${extra}`, descTalla: (x) => ` Minimum size from ${x} cm.`,
@@ -202,16 +208,15 @@ const L = {
     },
     marea: {
       titulo: (n) => `Tide today at ${n}: high tide, low tide and swell | Costaviva`,
-      desc: (n, resumen, ola, viento, agua) => `Tide today at ${n}: ${resumen ? `next ${resumen}; ` : ""}swell ${ola || "no data right now"}, wind ${viento || "no data right now"}${agua ? `, water at ${agua}` : ""}. Real data updated every hour, free and without an account.`,
       migas: "Tides", h1: (n) => `Tide today at ${n}`, actualizado: (x) => `Real data, updated: ${x}`, proximas: "Next tides",
       pleamar: "Next high tide", bajamar: "Next low tide", ahora: "Tide now", ola: "Swell", viento: "Wind", agua: "Water", coef: (c, spot) => (spot === false ? `Tidal coefficient: ${c}, approximated from the moon phase. It is not the national coefficient in tide tables.` : `This spot's tidal coefficient: ${c}, from its tides over the last 15 days. It is not the national coefficient in tide tables, which is the same for the whole coast.`), ref: (p) => `Heights above the ${p} port datum, as in its tide table. Source:`,
       prev: (n) => `Forecast for the next hours at ${n}`, hora: "Time",
-      nota: (n) => `Costaviva is a real-time coastal conditions app (swell, tides, currents, webcams, rain radar) and fishing log for the coasts of Spain and Portugal. The tide, swell and wind at ${n} are free and need no account. Local times, calculated with the same data as the app (Open-Meteo, CC BY 4.0). A guide only, not for navigation.`,
+      nota: (n) => `Costaviva is a real-time coastal conditions app (swell, tides, currents, webcams, rain radar) and fishing log for the coasts of Spain and Portugal. The tide, swell and wind at ${n} are free and need no account. Local times, calculated with the same data as the app (MET Norway, CC BY 4.0; E.U. Copernicus Marine Service). A guide only, not for navigation.`,
       cercanos: "Nearby spots", pescaEn: (n) => `Fishing at ${n}: species, season, seabed and depth →`, todaCosta: (r) => `Tides in ${r} →`,
       tituloRegion: (r) => `Tides today in ${r}: high tide, low tide and swell | Costaviva`,
       descRegion: (r, n) => `Tides today in ${r}: next high and low tide, swell and wind in real time for ${n} fishing spots. Free and without an account.`,
       h1Region: (r) => `Tides today in ${r}`, tablaRegion: "Next tides and swell by spot", pesqueiro: "Spot", pleamarCol: "High tide", bajamarCol: "Low tide", onda: "Waves", pesca: "fishing",
-      notaRegion: "Local times for each spot, calculated with the same data as the app (Open-Meteo, CC BY 4.0). A guide only, not for navigation.",
+      notaRegion: "Local times for each spot, calculated with the same data as the app (MET Norway, CC BY 4.0; E.U. Copernicus Marine Service). A guide only, not for navigation.",
       queSePesca: (r) => `What you can catch in ${r}: species and season by spot →`,
     },
     indice: {
@@ -363,10 +368,10 @@ ${ls.map((e) => `<tr${e.deTemporada ? ' class="ahora"' : ""}><th scope="row"><a 
     return partes.join(" ");
   }
 
-  function bloqueHoy(cond, indice, spot, especiesDatos) {
+  function bloqueHoy(cond, indice, spot, especiesDatos, agua = "") {
     if (!cond && !indice) {
       return `<section class="tarjeta hoy" aria-labelledby="t-hoy"><h2 id="t-hoy">${T.hoy.titulo}</h2>
-<p class="nota">${T.hoy.sinDatos(esc(rMarea(spot.slug)))}</p></section>`;
+${agua}<p class="nota">${T.hoy.sinDatos(esc(rMarea(spot.slug)))}</p></section>`;
     }
     const celda = (etq, val, det) => (val ? `<div class="dato"><span class="dato-etq">${etq}</span><span class="dato-val">${esc(val)}</span>${det ? `<span class="dato-det">${esc(det)}</span>` : ""}</div>` : "");
     let indiceHtml = "";
@@ -385,12 +390,12 @@ ${ls.map((e) => `<tr${e.deTemporada ? ' class="ahora"' : ""}><th scope="row"><a 
 <h2 id="t-hoy">${T.hoy.titulo}${hora ? ` <small>(${hora})</small>` : ""}</h2>
 ${indiceHtml}
 ${cond ? `<div class="datos">${celda(T.hoy.ola, cond.ola, cond.olaDetalle)}${celda(T.hoy.viento, cond.viento, null)}${celda(T.hoy.marea, cond.marea, cond.mareaDetalle)}${celda(T.hoy.agua, cond.tempAgua, null)}</div>` : ""}
-<p class="nota">${T.hoy.pie(esc(rMarea(spot.slug)), esc(nombreCortoSpot(spot.nombre)))}</p>
+${agua}<p class="nota">${T.hoy.pie(esc(rMarea(spot.slug)), esc(nombreCortoSpot(spot.nombre)))}</p>
 </section>`;
   }
 
   function paginaSpot(spot, todos, d) {
-    const { especiesDatos, tipoFondo, profundidad, caudales, camarasApp, indice, mes, spotPrev } = d;
+    const { especiesDatos, tipoFondo, profundidad, caudales, camarasApp, indice, mes, spotPrev, turbidez, hoy } = d;
     const nombre = nombreCortoSpot(spot.nombre);
     const region = regionDeSpot(spot.slug);
     const especies = especiesDeSpot(especiesDatos, spot, mes);
@@ -425,7 +430,7 @@ ${cond ? `<div class="datos">${celda(T.hoy.ola, cond.ola, cond.olaDetalle)}${cel
     const cuerpo = `${migasHtml(migas, idioma)}
 <h1>${esc(T.spot.h1(nombre))}</h1>
 <p class="intro">${esc(intro)}</p>
-${bloqueHoy(condiciones(spotPrev), indice, spot, especiesDatos)}
+${bloqueHoy(condiciones(spotPrev), indice, spot, especiesDatos, lineaAguaHoy(turbidez, hoy, idioma, d.aguaAlt))}
 ${ctaArriba(idioma, "spot")}
 <section aria-labelledby="t-especies"><h2 id="t-especies">${esc(T.spot.queSePesca(nombre))}</h2>
 <p class="nota">${esc(T.spot.notaEspecies(T.regionEspecie[especies.region] || T.spot.laZona, mesLargo(mes)))}</p>
@@ -540,6 +545,10 @@ ${T.cta()}`;
   function introEspecie(f, mes) {
     const E = T.especie;
     const partes = [E.intro(`${f.nombre}${f.cientifico && f.cientifico !== f.nombre ? ` (${f.cientifico})` : ""}`)];
+    // El nombre español (el de la URL) en palabras (2026-12-12: «chopa fish»,
+    // «lubina peixe», «bocinegro fish» se buscan así).
+    const alias = f.otros.find((o) => o.toLowerCase() !== String(f.nombre).toLowerCase());
+    if (alias && E.alias) partes.push(E.alias(alias.toLowerCase()));
     if (f.modalidades.length) partes.push(E.modalidades(lista(f.modalidades.map((m) => m.nombre.toLowerCase()))));
     const ahora = f.temporada.filter((x) => x.ahora && !x.veda).map((x) => x.nombre);
     if (ahora.length) partes.push(E.ahora(mesLargo(mes), lista(ahora)));
@@ -593,7 +602,7 @@ ${f.tallas.map((x) => `<tr><td><strong>${x.cm} cm</strong></td><td>${esc(x.ambit
 <p class="nota">${esc(aviso)}</p></section>` : ""}
 ${f.modalidades.length ? `<section aria-labelledby="t-mod"><h2 id="t-mod">${E.comoSePesca}</h2><ul class="modos">${f.modalidades.map((m) => `<li><strong>${esc(m.nombre)}</strong>${m.normativa.length ? `<ul>${m.normativa.map((x) => `<li class="nota">${esc(x.texto)}${x.url ? ` <a href="${esc(x.url)}" rel="noopener nofollow" target="_blank">${E.norma}</a>` : ""}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul></section>` : ""}
 ${f.cebos.length ? `<section aria-labelledby="t-cebos"><h2 id="t-cebos">${E.cebos}</h2><ul class="chips">${f.cebos.map((c) => `<li>${esc(c.nombre)}${c.modalidades.length ? ` <span class="nota">(${esc(c.modalidades.join(", ").toLowerCase())})</span>` : ""}</li>`).join("")}</ul></section>` : ""}
-${T.cta(E.cta(n.toLowerCase()))}
+${ctaGancho({ idioma, tipo: "especie", nombre: n })}
 ${f.donde.length ? `<section aria-labelledby="t-donde"><h2 id="t-donde">${E.donde}</h2>
 <ul class="chips">${f.donde.map((s) => `<li><a href="${esc(rSpot(s.slug))}">${esc(s.nombre)}</a></li>`).join("")}</ul></section>` : ""}
 <p><a href="${esc(rEspecies())}">${E.todas}</a></p>`;
@@ -631,7 +640,8 @@ ${T.cta()}`;
     return `${String((Number(m[1]) % 12) + (m[2] === "pm" ? 12 : 0)).padStart(2, "0")}:00`;
   };
 
-  function paginaMarea(sp, todos) {
+  // valor: bloques propios (valor-marea.js, 2026-12-02).
+  function paginaMarea(sp, todos, valor = null, especiesDatos = null) {
     const M = T.marea;
     const nombre = nombreCortoSpot(sp.nombre);
     const region = regionDeSpot(sp.slug);
@@ -641,9 +651,9 @@ ${T.cta()}`;
     const pleamar = proximas.find((e) => e.tipo === "pleamar");
     const bajamar = proximas.find((e) => e.tipo === "bajamar");
     const cond = condiciones(sp);
-    const resumen = [pleamar && `${T.evento.pleamar} ${textoEvento(pleamar)}`, bajamar && `${T.evento.bajamar} ${textoEvento(bajamar)}`].filter(Boolean).join(", ");
     const titulo = M.titulo(nombre);
-    const descripcion = M.desc(nombre, resumen, cond?.ola, cond?.viento, cond?.tempAgua);
+    // Sin horas ni valores (2026-12-02): _lib/seo/descripcion-mareas.js.
+    const descripcion = descripcionMarea(nombre, idioma);
     const migas = [{ nombre: M.migas, ruta: rRegionMareas(region?.slug || "portugal") }, { nombre, ruta: pub }];
     const ld = [
       { "@context": "https://schema.org", "@type": "Place", name: nombre, geo: { "@type": "GeoCoordinates", latitude: sp.lat, longitude: sp.lon }, url: `${DOMINIO}${pub}` },
@@ -654,22 +664,30 @@ ${T.cta()}`;
       },
       migasJsonLd(migas),
     ];
+    // Hoy y mañana enteros y sus preguntas (2026-12-12, mareas-hoy-ib.js).
+    const preguntasDia = preguntasMareaIB(nombre, sp.marea, idioma);
+    if (preguntasDia.length) ld.push(faqLd(preguntasDia, T.lang));
     const actualizado = sp.actualizado ? new Date(sp.actualizado).toLocaleString(T.locale, { timeZone: zonaDeSpot(sp) }) : null;
     const filas = (sp.bloques || []).map((x) => `<tr><td>${esc(hora24(x.hora))}</td><td>${x.altura ? `${fmt(x.altura[0])}–${fmt(x.altura[1])} m` : "–"}</td><td>${x.viento ?? "–"} km/h ${esc(x.dirViento ?? "")}</td><td>${x.tempAgua != null ? `${fmt(x.tempAgua)} °C` : "–"}</td></tr>`).join("");
     const cercanos = spotsCercanos(spotsIberia(todos), sp, 8);
+    const propio = htmlValorMarea(valor, { nombre, idioma, especiesDatos });
     const celda = (etq, val) => (val ? `<div class="dato"><span class="dato-etq">${etq}</span><span class="dato-val">${esc(val)}</span></div>` : "");
     const cuerpo = `${migasHtml(migas, idioma)}
 <h1>${esc(M.h1(nombre))}</h1>
+${propio.intro}
 ${actualizado ? `<p class="nota">${esc(M.actualizado(actualizado))}</p>` : ""}
 <section class="tarjeta hoy" aria-labelledby="t-marea"><h2 id="t-marea">${M.proximas}</h2>
 <div class="datos">${celda(M.pleamar, pleamar ? textoEvento(pleamar) : null)}${celda(M.bajamar, bajamar ? textoEvento(bajamar) : null)}${celda(M.ahora, cond?.marea || null)}${celda(M.ola, cond?.ola || null)}${celda(M.viento, cond?.viento || null)}${celda(M.agua, cond?.tempAgua || null)}</div>
 ${sp.marea?.coeficiente ? `<p class="nota">${esc(M.coef(sp.marea.coeficiente, sp.marea.coeficienteSpot))}</p>` : ""}
 ${sp.marea?.referencia ? `<p class="nota">${esc(M.ref(sp.marea.referencia.puerto))} <a href="${esc(sp.marea.referencia.url)}" rel="noopener">${esc(sp.marea.referencia.fuente)}</a>.</p>` : ""}</section>
-${T.cta()}
+${tablaMareaIB(nombre, sp.marea, idioma)}
+${ganchoPermitido(pub) ? ctaGancho({ idioma, tipo: "marea", nombre, camara: spotConCamara(sp.slug) }) : T.cta()}
+${propio.bloques ? `<style>${CSS_VALOR_MAREA}</style>\n${propio.bloques}` : ""}
 ${filas ? `<section aria-labelledby="t-prev"><h2 id="t-prev">${esc(M.prev(nombre))}</h2>
 <div class="tabla-env"><table><thead><tr><th scope="col">${M.hora}</th><th scope="col">${M.ola}</th><th scope="col">${M.viento}</th><th scope="col">${M.agua}</th></tr></thead><tbody>${filas}</tbody></table></div></section>` : ""}
+${faqHtml(preguntasDia, idioma)}
 <p class="nota">${esc(M.nota(nombre))}</p>
-${cercanos.length ? `<section aria-labelledby="t-cerca"><h2 id="t-cerca">${M.cercanos}</h2><ul class="chips">${cercanos.map((s) => `<li><a href="${esc(rMarea(s.slug))}">${esc(nombreCortoSpot(s.nombre))}</a></li>`).join("")}</ul></section>` : ""}
+${cercanos.length && !propio.bloques ? `<section aria-labelledby="t-cerca"><h2 id="t-cerca">${M.cercanos}</h2><ul class="chips">${cercanos.map((s) => `<li><a href="${esc(rMarea(s.slug))}">${esc(nombreCortoSpot(s.nombre))}</a></li>`).join("")}</ul></section>` : ""}
 <p><a href="${esc(rSpot(sp.slug))}">${esc(M.pescaEn(nombre))}</a></p>
 ${region ? `<p><a href="${esc(rRegionMareas(region.slug))}">${esc(M.todaCosta(nombreRegionCorto(region.slug)))}</a></p>` : ""}`;
     return { titulo, html: documento({ titulo, descripcion, ruta, cuerpo, ld, ...opciones, imagen: imagenOgRegion(region || REGIONES_MAREAS[0]), imagenAlt: M.h1(nombre) }) };

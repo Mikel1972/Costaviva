@@ -1,0 +1,12 @@
+{
+ "rechazadas": {
+  "follows": {
+   "desde": "2026-12-19T11:49:42.437Z",
+   "motivo": "(#100) The Media Insights API does not support the follows metric for this media product type."
+  },
+  "profile_visits": {
+   "desde": "2026-12-19T11:49:42.613Z",
+   "motivo": "(#100) The Media Insights API does not support the profile_visits metric for this media product type."
+  }
+ }
+}

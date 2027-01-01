@@ -22,6 +22,7 @@ import CONFIG_PRECIOS from "./_lib/precios-zonas.json";
 import STRIPE_IDS from "./_lib/stripe-ids.json";
 
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../assets/js/supabase-publica.js";
+import { fetchConTiempo, TIEMPO } from "./_lib/fetch-con-tiempo.js";
 
 const MENSAJE_GENERICO = "No se ha podido cambiar el plan ahora mismo. Vuelve a intentarlo en unos minutos; si sigue fallando, escríbenos.";
 
@@ -36,11 +37,11 @@ function form(obj) {
 }
 
 async function stripe(clave, metodo, ruta, params) {
-  const r = await fetch(`https://api.stripe.com/v1${ruta}`, {
+  const r = await fetchConTiempo(`https://api.stripe.com/v1${ruta}`, {
     method: metodo,
     headers: { Authorization: `Bearer ${clave}`, ...(params ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) },
     body: params ? form(params).toString() : undefined,
-  });
+  }, TIEMPO.proveedor);
   const j = await r.json();
   if (!r.ok) {
     const e = new Error(`Stripe ${metodo} ${ruta.split("?")[0]} HTTP ${r.status}: ${j?.error?.message || "?"}`);
@@ -51,7 +52,7 @@ async function stripe(clave, metodo, ruta, params) {
 }
 
 async function supa(token, ruta, init = {}) {
-  return fetch(`${SUPABASE_URL}${ruta}`, {
+  return fetchConTiempo(`${SUPABASE_URL}${ruta}`, {
     ...init,
     headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}`, "content-type": "application/json", ...(init.headers || {}) },
   });

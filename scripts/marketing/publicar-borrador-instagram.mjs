@@ -23,6 +23,7 @@
 // aquí (su API no guarda borradores de Página): se publica solo al aprobar,
 // con publicar-pieza.mjs.
 
+import { cuentaDePieza } from "./cuentas.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -31,6 +32,7 @@ import { dirname, join } from "node:path";
 import { captionParaRed, campanaDePieza, textoCuando } from "./calendario.mjs";
 import { cuerpoIssue } from "./pieza-issue.mjs";
 import { momentoPublicacion, textoMomento } from "./veto.mjs";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PAGE_ID = process.env.META_PAGE_ID || "";
@@ -55,7 +57,7 @@ const MARGEN_PROPAGACION_MS = 45000;
 async function esperarUrlPublica(url, intentosMax = 20, esperaMs = 15000) {
   for (let intento = 1; intento <= intentosMax; intento++) {
     try {
-      const resp = await fetch(url, { method: "HEAD" });
+      const resp = await fetchConTiempo(url, { method: "HEAD" }, TIEMPO.lote);
       if (resp.ok) {
         console.log(`✓ ${url} respondió 200 (intento ${intento}) -- esperando ${MARGEN_PROPAGACION_MS / 1000}s más para que se propague por todo el borde de Cloudflare`);
         await new Promise((r) => setTimeout(r, MARGEN_PROPAGACION_MS));
@@ -99,14 +101,15 @@ function abortarPorTokenCaducado(datos) {
 // Imagen: un paso. Reel (2026-10-08): media_type=REELS con video_url, y hay
 // que esperar a que Instagram termine de procesar el vídeo (status_code
 // FINISHED) antes de que /media_publish lo acepte.
-async function crearContenedor({ publicUrl, caption, esReel }) {
+// portadaMs (reel del acierto, 2026-12-21): portada del reel (Graph API thumb_offset).
+async function crearContenedor({ publicUrl, caption, esReel, portadaMs }) {
   const params = new URLSearchParams(esReel
-    ? { media_type: "REELS", video_url: publicUrl, caption, share_to_feed: "true", access_token: PAGE_ACCESS_TOKEN }
+    ? { media_type: "REELS", video_url: publicUrl, caption, share_to_feed: "true", ...(Number.isFinite(portadaMs) ? { thumb_offset: String(Math.round(portadaMs)) } : {}), access_token: PAGE_ACCESS_TOKEN }
     : { image_url: publicUrl, caption, access_token: PAGE_ACCESS_TOKEN });
-  const resp = await fetch(`https://graph.facebook.com/v21.0/${IG_BUSINESS_ACCOUNT_ID}/media`, {
+  const resp = await fetchConTiempo(`https://graph.facebook.com/v21.0/${IG_BUSINESS_ACCOUNT_ID}/media`, {
     method: "POST",
     body: params,
-  });
+  }, TIEMPO.lote);
   const datos = await resp.json();
   if (!resp.ok && esTokenCaducado(datos)) abortarPorTokenCaducado(datos);
   if (!resp.ok) throw new Error(`Graph API /media falló: ${JSON.stringify(datos)}`);
@@ -117,7 +120,7 @@ async function crearContenedor({ publicUrl, caption, esReel }) {
 
 async function esperarProcesado(id, intentosMax = 30, esperaMs = 10000) {
   for (let intento = 1; intento <= intentosMax; intento++) {
-    const r = await fetch(`https://graph.facebook.com/v21.0/${id}?fields=status_code,status&access_token=${encodeURIComponent(PAGE_ACCESS_TOKEN)}`);
+    const r = await fetchConTiempo(`https://graph.facebook.com/v21.0/${id}?fields=status_code,status&access_token=${encodeURIComponent(PAGE_ACCESS_TOKEN)}`, {}, TIEMPO.lote);
     const d = await r.json();
     if (d.status_code === "FINISHED") { console.log(`✓ Vídeo procesado por Instagram (intento ${intento})`); return; }
     if (d.status_code === "ERROR" || d.status_code === "EXPIRED") throw new Error(`Instagram no pudo procesar el reel: ${JSON.stringify(d)}`);
@@ -133,7 +136,7 @@ async function esperarProcesado(id, intentosMax = 30, esperaMs = 10000) {
 async function facebookListo() {
   if (!PAGE_ID) return false;
   try {
-    const r = await fetch(`https://graph.facebook.com/v21.0/debug_token?input_token=${encodeURIComponent(PAGE_ACCESS_TOKEN)}&access_token=${encodeURIComponent(PAGE_ACCESS_TOKEN)}`);
+    const r = await fetchConTiempo(`https://graph.facebook.com/v21.0/debug_token?input_token=${encodeURIComponent(PAGE_ACCESS_TOKEN)}&access_token=${encodeURIComponent(PAGE_ACCESS_TOKEN)}`, {}, TIEMPO.lote);
     const d = await r.json();
     return (d?.data?.scopes || []).includes("pages_manage_posts");
   } catch {
@@ -172,12 +175,21 @@ async function main() {
 
   await esperarUrlPublica(publicUrl);
 
-  const creationId = await crearContenedor({ ...pendiente, caption: captionInstagram });
-  console.log(`✓ Contenedor creado en Instagram, id: ${creationId}`);
+  // NZ y Portugal tienen su propia cuenta (2026-12-13, cuentas.mjs): el
+  // borrador de Instagram no se crea en la de España; publicar-pieza.mjs lo
+  // crea en la suya al publicar, cuando esté configurada.
+  const cuenta = cuentaDePieza({ mercado: pendiente.mercado, campana });
+  const creationId = cuenta === "es" ? await crearContenedor({ ...pendiente, caption: captionInstagram }) : null;
+  console.log(creationId ? `✓ Contenedor creado en Instagram, id: ${creationId}` : `Pieza de la cuenta ${cuenta}: sin borrador en la cuenta de España.`);
 
   const pieza = {
     tipo, esReel: !!pendiente.esReel, publicUrl, campana, fecha: pendiente.fecha || null, hora: pendiente.hora || null, dia: pendiente.dia || null,
     mercado: pendiente.mercado || "es",
+    cuenta,
+    // Variante del gancho (A/B, reel del acierto): sigue hasta posts-publicados.jsonl.
+    ...(pendiente.variante ? { variante: pendiente.variante } : {}),
+    // Portada elegida (thumb_offset al publicar, publicar-pieza.mjs).
+    ...(Number.isFinite(pendiente.portadaMs) ? { portadaMs: pendiente.portadaMs } : {}),
     // Reels: de qué clip sale el gancho (null = sin clip). Los posts no llevan.
     ...(pendiente.esReel ? { clip: pendiente.clip === undefined ? undefined : pendiente.clip } : {}),
     creationId, captionInstagram, captionFacebook, creadoEn: new Date().toISOString(),

@@ -1,0 +1,100 @@
+name: Vigía del alta (todas las entradas, sin IA)
+
+# 2026-12-31, Mikel: «un agente que, todos los días, intente un alta por cada
+# uno de los sitios posibles». El 19/12 el alta se rompió en silencio: días con
+# 0 altas mientras /empieza recibía cientos de visitas de los reels.
+#
+# 1. scripts/vigia/alta.mjs: Chromium de verdad (Playwright, misma versión que
+#    navegador.yml) contra https://costaviva.org. Por cada entrada (bio, reels,
+#    Facebook, /login, inglés y portugués) y cada navegador (Instagram y
+#    Facebook por dentro, Chrome y Safari del móvil, ordenador) pulsa
+#    «Continuar con Google», «Continuar con mi email» y, dentro de las apps,
+#    «Ábrelo en Safari/Chrome». Nunca completa un alta: Google se corta antes de
+#    salir de Supabase y el envío del email se contesta en el propio robot (no
+#    llega a Supabase: ni cuenta ni email). Las visitas del robot no se cuentan.
+# 2. scripts/vigia/visitas-sin-altas.mjs: 40 visitas o más a /empieza y /login
+#    en 48 h y 0 cuentas nuevas = rojo. Solo lectura, solo los dos números.
+#
+# Si algo falla: Issue «Vigía del alta: el alta falla» (le llega a Mikel por
+# email, como aviso-token-programador.yml), con un comentario nuevo cada día
+# que siga fallando; se cierra solo el primer día que todo vuelve a ir bien.
+# Sin IA ni API de pago.
+
+on:
+  schedule:
+    - cron: "37 6 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: vigia-alta
+  cancel-in-progress: false
+
+jobs:
+  vigia:
+    # Interruptor de pausa (comun pruebas-y-alertas.md P8) y sin Dependabot.
+    if: ${{ vars.AUTOMATION_PAUSED != 'true' && github.actor != 'dependabot[bot]' }}
+    runs-on: ubuntu-24.04  # Playwright 1.56.1 no soporta Ubuntu 26.04 (como navegador.yml)
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Instalar Playwright y Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+
+      - name: Intentar el alta desde cada entrada y navegador
+        id: alta
+        run: |
+          set +e
+          node scripts/vigia/alta.mjs --paralelo 4 --json "$RUNNER_TEMP/alta.json"
+          echo "codigo=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Visitas sin altas (48 h)
+        id: visitas
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          set +e
+          node scripts/vigia/visitas-sin-altas.mjs | tee "$RUNNER_TEMP/visitas.txt"
+          echo "codigo=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Avisar a Mikel (Issue) o cerrar el aviso
+        if: ${{ always() && github.ref == 'refs/heads/main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ALTA: ${{ steps.alta.outputs.codigo }}
+          VISITAS: ${{ steps.visitas.outputs.codigo }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITULO="Vigía del alta: el alta falla"
+          abierta=$(gh issue list -R "$REPO" --state open --search "\"$TITULO\" in:title" --json number --jq '.[0].number // empty')
+          if [ "$ALTA" = "0" ] && [ "$VISITAS" = "0" ]; then
+            if [ -n "$abierta" ]; then
+              gh issue comment "$abierta" -R "$REPO" --body "Hoy el alta funciona en todas las entradas y navegadores, y hay altas nuevas. Cierro el aviso. ($RUN_URL)"
+              gh issue close "$abierta" -R "$REPO"
+            fi
+            echo "Todo bien."
+            exit 0
+          fi
+          node scripts/vigia/aviso-alta.mjs "$RUNNER_TEMP/alta.json" "$RUNNER_TEMP/visitas.txt" "$RUN_URL" > "$RUNNER_TEMP/cuerpo.md"
+          if [ -n "$abierta" ]; then
+            gh issue comment "$abierta" -R "$REPO" --body-file "$RUNNER_TEMP/cuerpo.md"
+          else
+            gh issue create -R "$REPO" --title "$TITULO" --body-file "$RUNNER_TEMP/cuerpo.md"
+          fi
+
+      - name: En rojo si algo falla
+        if: ${{ steps.alta.outputs.codigo != '0' || steps.visitas.outputs.codigo != '0' }}
+        run: |
+          echo "::error::El alta falla: ver el resumen de la ejecución."
+          exit 1

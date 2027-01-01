@@ -17,6 +17,8 @@
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
+import { subidasDe } from "./subidas-gz.mjs";
 
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 const BUCKET = "fuentes-gratuitas";
@@ -31,23 +33,30 @@ function listar(dir) {
   return salida;
 }
 
+function tipoDe(ruta) {
+  if (ruta.endsWith(".png")) return "image/png";
+  if (ruta.endsWith(".gz")) return "application/gzip";
+  return "application/json";
+}
+
 async function subir(rutaRemota, cuerpo, clave) {
   for (let intento = 1; intento <= 3; intento++) {
-    const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${rutaRemota}`, {
+    const r = await fetchConTiempo(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${rutaRemota}`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${clave}`,
         apikey: clave,
-        "content-type": rutaRemota.endsWith(".png") ? "image/png" : "application/json",
+        "content-type": tipoDe(rutaRemota),
         "x-upsert": "true",
         // El edge de Cloudflare y el CDN de Supabase pueden guardarlo 15 min.
         "cache-control": `max-age=${Number(process.env.SUBIR_CACHE_SEGUNDOS) || 900}`,
       },
       body: cuerpo,
-    });
+    }, TIEMPO.descarga);
     if (r.ok) return;
     const texto = (await r.text()).slice(0, 200);
-    if (r.status < 500 || intento === 3) throw new Error(`Storage HTTP ${r.status} subiendo ${rutaRemota}: ${texto}`);
+    // 429 (2026-12-14: ~4.000 ficheros de celdas por pasada): reintentar.
+    if ((r.status < 500 && r.status !== 429) || intento === 3) throw new Error(`Storage HTTP ${r.status} subiendo ${rutaRemota}: ${texto}`);
     await new Promise((ok) => setTimeout(ok, 3000 * intento));
   }
 }
@@ -65,16 +74,19 @@ if (!clave) {
 }
 const ficheros = listar(dir);
 let bytes = 0;
+let subidos = 0;
 const cola = [...ficheros];
 async function trabajador() {
   while (cola.length) {
     const f = cola.shift();
     const rel = relative(dir, f).split("\\").join("/");
     const remota = prefijo ? `${prefijo.replace(/\/+$/, "")}/${rel}` : rel;
-    const cuerpo = readFileSync(f);
-    bytes += cuerpo.length;
-    await subir(remota, cuerpo, clave);
+    for (const [ruta, cuerpo] of subidasDe(remota, readFileSync(f))) {
+      bytes += cuerpo.length;
+      subidos++;
+      await subir(ruta, cuerpo, clave);
+    }
   }
 }
 await Promise.all(Array.from({ length: 8 }, trabajador));
-console.log(`Subidos ${ficheros.length} ficheros (${(bytes / 1e6).toFixed(1)} MB) a ${BUCKET}/${prefijo}`);
+console.log(`Subidos ${subidos} ficheros (${(bytes / 1e6).toFixed(1)} MB) a ${BUCKET}/${prefijo}`);

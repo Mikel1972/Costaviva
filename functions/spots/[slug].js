@@ -5,6 +5,7 @@ import { paginaSpot } from "../_lib/seo/paginas.js";
 import { SPOTS, datosPaginaSpot } from "../_lib/seo/carga.js";
 import { spotNZRespuesta } from "../_lib/seo/rutas-nz.js";
 import { paginaLicencia, SLUG_LICENCIA } from "../_lib/seo/licencias.js";
+import { conFichaSpotIB } from "../_lib/seo/carga-fichas-spot.js";
 
 export async function onRequestGet(context) {
   const slug = String(context.params.slug || "");
@@ -17,7 +18,7 @@ export async function onRequestGet(context) {
   if (!spot) return pagina404({ que: "página de spot", volver: "/spots", volverTexto: "Ver todos los spots" });
   return conCache(context, async () => {
     const d = await datosPaginaSpot(context, spot);
-    const { html } = paginaSpot(spot, SPOTS, d);
+    const html = conFichaSpotIB(paginaSpot(spot, SPOTS, d).html, spot, d, "es");
     // Sin las condiciones de hoy, se guarda poco: que la siguiente visita
     // vuelva a intentarlo.
     return { html, ttl: d.completa ? TTL_CON_DATOS_S : TTL_SIN_DATOS_S };

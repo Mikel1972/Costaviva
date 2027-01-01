@@ -12,6 +12,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { sumarDias, diasEntre, totalesPaginas, filaMedida, COLUMNAS_MEDIDAS, tablaMd, tablaDias, tablaVisitas } from "./efectividad-lib.mjs";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const URL_SUPABASE = "https://imncbmizxkorotpeisic.supabase.co";
@@ -50,7 +51,7 @@ async function google(lineas) {
     const auth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/webmasters.readonly"] });
     const token = (await (await auth.getClient()).getAccessToken()).token;
     const cab = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
-    const sites = await (await fetch("https://www.googleapis.com/webmasters/v3/sites", { headers: cab })).json();
+    const sites = await (await fetchConTiempo("https://www.googleapis.com/webmasters/v3/sites", { headers: cab }, TIEMPO.lote)).json();
     const sitio = sites.siteEntry?.[0]?.siteUrl;
     if (!sitio) throw new Error("la cuenta de servicio no ve ninguna propiedad");
     const cache = new Map();
@@ -58,10 +59,10 @@ async function google(lineas) {
       const k = `${desde}|${hasta}|${dimensions.join(",")}`;
       if (!cache.has(k)) {
         cache.set(k, (async () => {
-          const r = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(sitio)}/searchAnalytics/query`, {
+          const r = await fetchConTiempo(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(sitio)}/searchAnalytics/query`, {
             method: "POST", headers: cab,
             body: JSON.stringify({ startDate: desde, endDate: hasta, dimensions, rowLimit: 25000, dataState: "all" }),
-          });
+          }, TIEMPO.lote);
           if (!r.ok) throw new Error(`Search Console ${r.status}`);
           return (await r.json()).rows || [];
         })());

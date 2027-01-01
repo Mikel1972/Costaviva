@@ -1,0 +1,108 @@
+{
+  "_comentario": "Qué zonas de zonas.json hace cada formato nuevo (2026-12-13) y lo propio de cada una (frentes: todas las de sst; pluma: solo ríos con la boca bien a la vista en el encuadre —el Nervión y el Ebro caen en el borde—). Lo leen formatos/<id>.mjs y <id>/*.py. Solo sitios con nombre (pueblos, ríos, faros), nunca puntos de pesca.",
+  "bonito": {
+    "golfo-bizkaia": {
+      "puertos": [["Luarca", -6.55, 43.62], ["Gijón", -5.66, 43.62], ["Santoña", -3.44, 43.50], ["Bermeo", -2.72, 43.50], ["Donostia", -1.98, 43.40]],
+      "temporada": [6, 10]
+    }
+  },
+  "afloramiento": {
+    "galicia-rias-baixas": { "punto": [-9.5, 42.4], "nombre": "las Rías Baixas", "temporada": [4, 10] },
+    "portugal-norte": { "punto": [-9.3, 41.3], "nombre": "el norte de Portugal", "temporada": [4, 10] },
+    "lisboa": { "punto": [-9.6, 39.2], "nombre": "Peniche y Lisboa", "temporada": [4, 10] }
+  },
+  "pluma": {
+    "mino": { "rio": "Miño", "del": "del Miño", "boca": [-8.875, 41.866], "pueblo": "A Guarda" },
+    "portugal-norte": { "rio": "Duero", "del": "del Duero", "boca": [-8.675, 41.142], "pueblo": "Porto" },
+    "lisboa": { "rio": "Tajo", "del": "del Tajo", "boca": [-9.31, 38.665], "pueblo": "Lisboa" }
+  },
+  "viento": {
+    "cadiz-estrecho": { "tipo": "estrecho", "punto": [-5.62, 35.98], "nombre": "Tarifa" },
+    "euskadi": { "tipo": "galerna", "punto": [-2.75, 43.5], "nombre": "Bermeo", "temporada": [5, 10] },
+    "nz-wellington": { "tipo": "cook", "punto": [174.6, -41.3], "nombre": "Cook Strait" }
+  },
+  "faros": {
+    "costa-da-morte": { "orden": 1 },
+    "algarve": { "orden": 2 },
+    "cantabria": { "orden": 3 }
+  },
+  "temporal": {
+    "_comentario": "Temporal de costa (2026-12-17, reel «Así creemos que va a llegar el temporal»): la previsión de oleaje IBI por toda la costa norte y la cámara que se acerca al golfo de Bizkaia. `ciudades`: [nombre, lon, lat, vista (norte|golfo), etiqueta {fila 0|1 bajo la costa, ancla l|m|r, dx}]; su ola es la más alta de las celdas de mar a ≤ kmOla km (5: las de delante de la ciudad, como la app) y su marea, el nivel del mar (zos) de IBI en la celda de mar más cercana. Hora peligrosa = ola ≥ umbral del formato a la vez que la pleamar (nivel a ≤ margenPleamar m del máximo de esa marea). `boyas`: boyas de aguas profundas de Puertos del Estado (solo su sitio en el mapa, con su nombre; no se usan sus datos). `zoom`: [lon0, lon1, lat1] de la vista del golfo (el alto sale del aspecto).",
+    "costa-norte": {
+      "mascaraAumento": 4,
+      "zoom": [-4.02, -1.57, 44.3],
+      "kmOla": 5,
+      "margenPleamar": 0.35,
+      "horasVideo": 32,
+      "ciudades": [
+        ["A Coruña", -8.396, 43.37, "norte", { "fila": 0, "ancla": "m", "dx": 0 }],
+        ["Gijón", -5.664, 43.545, "norte", { "fila": 0, "ancla": "m", "dx": -25 }],
+        ["Santander", -3.785, 43.475, "norte", { "fila": 0, "ancla": "m", "dx": 25 }],
+        ["Bakio", -2.81, 43.43, "golfo", { "fila": 1, "ancla": "r", "dx": 10 }],
+        ["Bermeo", -2.722, 43.42, "golfo", { "fila": 0, "ancla": "m", "dx": -20 }],
+        ["Lekeitio", -2.505, 43.363, "golfo", { "fila": 1, "ancla": "m", "dx": 0 }],
+        ["Zarautz", -2.17, 43.285, "golfo", { "fila": 0, "ancla": "l", "dx": -100 }],
+        ["Donostia", -1.981, 43.318, "golfo", { "fila": 1, "ancla": "l", "dx": -60 }]
+      ],
+      "boyas": [
+        ["Villano-Sisargas", -9.21, 43.5],
+        ["Estaca de Bares", -7.67, 44.12],
+        ["Cabo Peñas", -6.17, 43.73],
+        ["Bilbao-Vizcaya", -3.09, 43.64]
+      ]
+    },
+    "costa-norte-fondo": {
+      "_comentario": "«La ola de la previsión no es la que rompe en tu orilla» (2026-12-20, mar de fondo del jueves 24/12): vídeos propios de Mikel (`observacion.clips`: Plentzia para el gancho, Armintza para «aquí rompían»; sin metadatos ni personas; autorizados el 20/12; `inicio` = segundo del clip donde empieza, `recorte` = [x, y, ancho, alto] del clip) con la ola PREVISTA por IBI mar adentro en ese momento (la más alta a ≤ `observacion.km` km de `observacion.punto` a `observacion.hora` UTC; si los datos ya no llegan a esa hora, `observacion.modelo`, apuntado de /prevision), y luego la previsión del día de publicación: ola y periodo de pico (VTPK) por ciudad. Sale si ese día hay mar de fondo de periodo largo (periodo de pico ≥ periodoLargo s en ≥ la mitad de las ciudades con ola ≥ olaMin m). `estimacion`: lo que rompía, a ojo (no es una medida: el vídeo no lleva sello).",
+      "modo": "fondo",
+      "mascaraAumento": 4,
+      "zoom": [-4.02, -1.57, 44.3],
+      "kmOla": 10,
+      "periodoLargo": 16,
+      "olaMin": 2.5,
+      "observacion": {"fecha": "2026-12-20", "hora": "2026-12-20T11:00", "frente": "Plentzia", "punto": [-2.95, 43.41], "km": 5, "modelo": {"ola": 7.6, "periodo": 15}, "estimacion": "unos 2–3 m", "estimacionLugar": "Armintza", "clips": [{"ruta": "temporal/clips/plentzia-2026-12-20.mp4", "lugar": "Plentzia", "inicio": 0, "recorte": [60, 0, 643, 576]}, {"ruta": "temporal/clips/armintza-2026-12-20.mp4", "lugar": "Armintza (Lemoiz)", "inicio": 2.5, "recorte": [0, 380, 720, 645]}]},
+      "ciudades": [
+        ["A Coruña", -8.396, 43.37, "norte", {"fila": 0, "ancla": "m", "dx": 0}],
+        ["Gijón", -5.664, 43.545, "norte", {"fila": -1, "ancla": "m", "dx": 0}],
+        ["Santander", -3.785, 43.475, "norte", {"fila": 0, "ancla": "m", "dx": 0}],
+        ["Bermeo", -2.722, 43.42, "norte", {"fila": -1, "ancla": "m", "dx": 0}]
+      ]
+    },
+    "costa-norte-lubina": {
+      "_comentario": "«El miércoles es día de lubina» (2026-12-20): después de un temporal, la previsión de oleaje IBI bajando en la costa que lo sufrió (de Galicia a Gipuzkoa), la turbidez MEDIDA por satélite en el golfo de Bizkaia (agua turbia junto a las desembocaduras, limpia mar adentro; `spm.umbral` g/m³ = turbia, la última imagen sin nubes de cada punto en `spm.dias` días) y los pueblos que se encienden al amanecer o al atardecer del primer día bueno: ola a ≤ kmOla km de la ciudad ≤ calma m y bajando (menor que `horasBajando` h antes). `ciudades`: como en costa-norte, pero fila 0 bajo la costa y filas negativas en el mar, sobre ella. `rios`: [nombre, lon, lat, etiqueta]: la boca, para su turbidez (máximo a ≤ kmRio km) y su rótulo en la vista del golfo. Mismas máscaras y encuadres que costa-norte.",
+      "modo": "lubina",
+      "mascaraAumento": 4,
+      "zoom": [-4.02, -1.57, 44.3],
+      "kmOla": 5,
+      "calma": 3.0,
+      "horasBajando": 6,
+      "olaTemporal": 4.0,
+      "spm": { "caja": [-9.6, 42.9, -1.4, 44.6], "umbralAlgo": 1.0, "dias": 7, "umbral": 3.0, "kmRio": 6, "coberturaMin": 0.5 },
+      "zoomRio": {"_comentario": "Lubina v2 (2026-12-20): acercamiento a UNA boca de río (la de la pluma más clara en una sola imagen del satélite; analizar.py zoom_rio; v4: el mismo día que la costa entera, y `preferir` = el río del spot del índice si ese día cumple). ancho en grados de longitud; boca = a qué altura del mapa queda (0 arriba, 1 abajo); umbral = g/m³ para contar celdas turbias.", "ancho": 0.4, "boca": 0.55, "km": 10, "umbral": 1.5, "preferir": "Asón", "limpiaArriba": 0.3, "limpiaDesdeY": 700, "limpiaX": 0.62, "coberturaMin": 0.6, "celdasMin": 6, "pueblos": {"Mandeo": "Betanzos", "Eo": "Ribadeo", "Navia": "Navia", "Nalón": "San Esteban de Pravia", "Sella": "Ribadesella", "Besaya": "Suances", "Pas": "Liencres", "Asón": "Santoña", "Nervión": "Getxo", "Oka": "Mundaka", "Oria": "Orio", "Bidasoa": "Hondarribia"}},
+      "tarjetas": [["Santander"], ["Bermeo", "Donostia"]],
+      "indiceTurbidez": {"_comentario": "Lubina v4 (2026-12-20): índice de pesca de Costaviva con el agua limpia, algo turbia y muy turbia (temporal/indice-turbidez.mjs: la misma cuenta que la ficha del spot en la app, con /prevision y /meteo del momento de `calculado`). Se rehace a mano: node scripts/marketing/reels-datos/temporal/indice-turbidez.mjs --spot santona --hora AAAA-MM-DDTHH:00 --especies lubina,sargo,dorada,caballa Especies (v5, Mikel: «no pongas calamar y sepia»): lubina y sargo (regla de turbidez positiva) dorada (sin regla de turbidez: no cambia) y caballa; v5b: dorada en vez de jurel.", "spot": "santona", "nombre": "Santoña", "rio": "Asón", "hora": "2026-12-23T18:00", "calculado": "2026-12-20T21:00Z", "indices": {"lubina": {"no turbia": 74, "turbia": 79, "muy turbia": 73}, "sargo": {"no turbia": 60, "turbia": 62, "muy turbia": 58}, "dorada": {"no turbia": 75, "turbia": 75, "muy turbia": 75}, "caballa": {"no turbia": 65, "turbia": 64, "muy turbia": 62}}},
+      "clip": {"_comentario": "v2: vídeo propio de Mikel (Plentzia, 20/12, en pleno temporal; autorizado; sin metadatos ni personas), 2 s de gancho. recorte = [x, y, ancho, alto] del clip, vertical.", "ruta": "temporal/clips/plentzia-2026-12-20.mp4", "lugar": "Plentzia", "fecha": "2026-12-20", "inicio": 0.3, "recorte": [250, 0, 415, 576]},
+      "ciudades": [
+        ["A Coruña", -8.396, 43.37, "norte", { "fila": 0, "ancla": "m", "dx": 0 }],
+        ["Ribadeo", -7.04, 43.537, "norte", { "fila": -1, "ancla": "m", "dx": 0 }],
+        ["Gijón", -5.664, 43.545, "norte", { "fila": 0, "ancla": "m", "dx": 0 }],
+        ["Santander", -3.785, 43.475, "norte", { "fila": -1, "ancla": "m", "dx": -40 }],
+        ["Bermeo", -2.722, 43.42, "norte", { "fila": 0, "ancla": "m", "dx": 0 }],
+        ["Donostia", -1.981, 43.318, "norte", { "fila": -2, "ancla": "r", "dx": 50 }]
+      ],
+      "rios": [
+        ["Mandeo", -8.27, 43.40, {"ancla": "m", "dy": 60}],
+        ["Eo", -7.03, 43.555, {"ancla": "m", "dy": -60}],
+        ["Navia", -6.725, 43.56, {"ancla": "m", "dy": 60}],
+        ["Nalón", -6.085, 43.565, {"ancla": "m", "dy": -60}],
+        ["Sella", -5.06, 43.47, {"ancla": "m", "dy": 60}],
+        ["Besaya", -4.045, 43.445, {"ancla": "m", "dy": -60}],
+        ["Pas", -3.97, 43.455, { "ancla": "l", "dy": -60 }],
+        ["Asón", -3.45, 43.45, { "ancla": "m", "dy": -70 }],
+        ["Nervión", -3.04, 43.355, { "ancla": "m", "dy": 70 }],
+        ["Oka", -2.69, 43.41, { "ancla": "m", "dy": -70 }],
+        ["Oria", -2.13, 43.295, { "ancla": "m", "dy": 70 }],
+        ["Bidasoa", -1.79, 43.38, { "ancla": "r", "dy": -70 }]
+      ]
+    }
+  }
+}

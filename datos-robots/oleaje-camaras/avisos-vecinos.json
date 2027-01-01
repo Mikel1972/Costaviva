@@ -1,21 +1,21 @@
 {
- "actualizado": "2026-12-01T17:37:26.272Z",
+ "actualizado": "2027-01-01T15:39:56.492Z",
  "dias": 7,
  "repetidos": [
   {
-   "clave": "sopelana",
-   "alto": 0,
-   "bajo": 8,
+   "clave": "hondarribia",
+   "alto": 7,
+   "bajo": 6,
    "spots": [
-    "sopelana"
+    "hondarribia"
    ]
   },
   {
-   "clave": "zumaia",
-   "alto": 2,
-   "bajo": 3,
+   "clave": "donostia",
+   "alto": 8,
+   "bajo": 0,
    "spots": [
-    "zumaia"
+    "donostia"
    ]
   },
   {
@@ -25,1825 +25,1115 @@
    "spots": [
     "orio"
    ]
-  },
-  {
-   "clave": "mundaka",
-   "alto": 4,
-   "bajo": 0,
-   "spots": [
-    "mundaka"
-   ]
   }
  ],
  "avisos": [
   {
-   "slug": "mundaka",
-   "camara": "mundaka",
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
    "tipo": "alto",
-   "horaISO": "2026-11-25T18:00",
-   "antes": 1.8,
-   "referencia": 1.6,
-   "visto": "2026-11-24T18:37:30.562Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T18:00",
-   "antes": 1.4,
-   "referencia": 1.3,
-   "visto": "2026-11-24T18:37:30.562Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T21:00",
-   "antes": 1.6,
-   "referencia": 1.4,
-   "visto": "2026-11-24T21:37:42.593Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T12:00",
-   "antes": 1.6,
-   "referencia": 1.2,
-   "visto": "2026-11-25T00:32:40.347Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T12:00",
-   "antes": 1.1,
-   "referencia": 1,
-   "visto": "2026-11-25T00:32:40.347Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T21:00",
-   "antes": 1.2,
-   "referencia": 1.1,
-   "visto": "2026-11-25T00:32:40.347Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T00:00",
-   "antes": 1.2,
-   "referencia": 1.1,
-   "visto": "2026-11-25T00:32:40.347Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T06:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-11-25T00:32:40.347Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T03:00",
-   "antes": 1.5,
-   "referencia": 1.2,
-   "visto": "2026-11-25T03:07:37.146Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T03:00",
-   "antes": 0.8,
-   "referencia": 0.4,
-   "visto": "2026-11-25T03:07:37.146Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T09:00",
+   "horaISO": "2026-12-26T00:00",
    "antes": 0.6,
    "referencia": 0.5,
-   "visto": "2026-11-25T03:07:37.146Z"
+   "visto": "2026-12-25T18:39:08.458Z"
   },
   {
-   "slug": "mundaka",
-   "camara": "mundaka",
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
    "tipo": "alto",
-   "horaISO": "2026-11-26T06:00",
+   "horaISO": "2026-12-26T03:00",
+   "antes": 0.6,
+   "referencia": 0.5,
+   "visto": "2026-12-25T21:37:48.304Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "alto",
+   "horaISO": "2026-12-26T06:00",
+   "antes": 0.6,
+   "referencia": 0.5,
+   "visto": "2026-12-26T00:38:15.632Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "alto",
+   "horaISO": "2026-12-26T09:00",
+   "antes": 0.6,
+   "referencia": 0.5,
+   "visto": "2026-12-26T03:37:50.371Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "alto",
+   "horaISO": "2026-12-26T12:00",
+   "antes": 0.6,
+   "referencia": 0.5,
+   "visto": "2026-12-26T06:37:47.068Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "alto",
+   "horaISO": "2026-12-26T15:00",
+   "antes": 0.6,
+   "referencia": 0.5,
+   "visto": "2026-12-26T09:39:48.189Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "alto",
+   "horaISO": "2026-12-26T18:00",
+   "antes": 0.6,
+   "referencia": 0.5,
+   "visto": "2026-12-26T12:39:48.122Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-27T15:00",
    "antes": 1.3,
-   "referencia": 1.1,
-   "visto": "2026-11-25T06:37:26.133Z"
+   "referencia": 0.9,
+   "visto": "2026-12-26T15:38:10.667Z"
   },
   {
-   "slug": "orio",
-   "camara": "orio",
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
    "tipo": "alto",
-   "horaISO": "2026-11-26T06:00",
-   "antes": 0.7,
-   "referencia": 0.4,
-   "visto": "2026-11-25T06:37:26.133Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T12:00",
+   "horaISO": "2026-12-26T21:00",
    "antes": 0.6,
    "referencia": 0.5,
-   "visto": "2026-11-25T06:37:26.133Z"
+   "visto": "2026-12-26T15:38:10.667Z"
   },
   {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T09:00",
-   "antes": 1.3,
-   "referencia": 1.2,
-   "visto": "2026-11-25T09:09:30.137Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
    "tipo": "bajo",
-   "horaISO": "2026-11-25T12:00",
-   "antes": 0.9,
+   "horaISO": "2026-12-27T15:00",
+   "antes": 0.3,
    "referencia": null,
-   "visto": "2026-11-25T09:09:30.137Z"
+   "visto": "2026-12-26T15:38:10.667Z"
   },
   {
-   "slug": "mundaka",
-   "camara": "mundaka",
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
    "tipo": "alto",
-   "horaISO": "2026-11-26T09:00",
-   "antes": 1.2,
-   "referencia": 1,
-   "visto": "2026-11-25T09:40:00.737Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "bajo",
-   "horaISO": "2026-11-25T15:00",
-   "antes": 0.7,
-   "referencia": null,
-   "visto": "2026-11-25T09:40:00.737Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T09:00",
-   "antes": 0.7,
-   "referencia": 0.4,
-   "visto": "2026-11-25T09:40:00.737Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T15:00",
-   "antes": 0.8,
+   "horaISO": "2026-12-27T00:00",
+   "antes": 0.6,
    "referencia": 0.5,
-   "visto": "2026-11-25T09:40:00.737Z"
+   "visto": "2026-12-26T18:37:54.513Z"
   },
   {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-25T15:00",
-   "antes": 1.1,
-   "referencia": null,
-   "visto": "2026-11-25T10:10:01.135Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
    "tipo": "alto",
-   "horaISO": "2026-11-25T12:00",
-   "antes": 1.4,
-   "referencia": 1.3,
-   "visto": "2026-11-25T11:40:06.828Z"
+   "horaISO": "2026-12-27T03:00",
+   "antes": 0.7,
+   "referencia": 0.5,
+   "visto": "2026-12-26T21:37:52.450Z"
   },
   {
-   "slug": "mundaka",
-   "camara": "mundaka",
+   "slug": "zarautz",
+   "camara": "zarautz",
    "tipo": "alto",
-   "horaISO": "2026-11-26T12:00",
-   "antes": 1.1,
-   "referencia": 0.9,
-   "visto": "2026-11-25T12:42:21.282Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T06:00",
-   "antes": 1,
-   "referencia": 0.9,
-   "visto": "2026-11-25T12:42:21.282Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T09:00",
-   "antes": 0.9,
-   "referencia": 0.8,
-   "visto": "2026-11-25T12:42:21.282Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "bajo",
-   "horaISO": "2026-11-25T18:00",
-   "antes": 0.9,
-   "referencia": null,
-   "visto": "2026-11-25T12:42:21.282Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T12:00",
-   "antes": 0.6,
-   "referencia": 0.4,
-   "visto": "2026-11-25T12:42:21.282Z"
-  },
-  {
-   "slug": "donostia",
-   "camara": "donostia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-25T15:00",
-   "antes": 0.6,
-   "referencia": null,
-   "visto": "2026-11-25T12:42:21.282Z"
-  },
-  {
-   "slug": "donostia",
-   "camara": "donostia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-26T00:00",
-   "antes": 0.6,
-   "referencia": null,
-   "visto": "2026-11-25T12:42:21.282Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T18:00",
-   "antes": 0.9,
-   "referencia": 0.7,
-   "visto": "2026-11-25T12:42:21.282Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T15:00",
-   "antes": 1.1,
-   "referencia": 0.9,
-   "visto": "2026-11-25T15:28:36.563Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "bajo",
-   "horaISO": "2026-11-25T21:00",
-   "antes": 0.8,
-   "referencia": null,
-   "visto": "2026-11-25T15:28:36.563Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T15:00",
-   "antes": 0.6,
-   "referencia": 0.3,
-   "visto": "2026-11-25T15:28:36.563Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T21:00",
+   "horaISO": "2026-12-27T09:00",
    "antes": 0.8,
    "referencia": 0.6,
-   "visto": "2026-11-25T15:28:36.563Z"
+   "visto": "2026-12-27T03:37:52.003Z"
   },
   {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
+   "slug": "orio",
+   "camara": "orio",
    "tipo": "bajo",
-   "horaISO": "2026-11-26T15:00",
-   "antes": 0.2,
+   "horaISO": "2026-12-27T09:00",
+   "antes": 0.5,
    "referencia": null,
-   "visto": "2026-11-25T15:28:36.563Z"
+   "visto": "2026-12-27T03:37:52.003Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "bajo",
+   "horaISO": "2026-12-27T12:00",
+   "antes": 0.6,
+   "referencia": null,
+   "visto": "2026-12-27T11:10:04.174Z"
   },
   {
    "slug": "zarautz",
    "camara": "zarautz",
    "tipo": "bajo",
-   "horaISO": "2026-11-25T18:00",
+   "horaISO": "2026-12-27T15:00",
    "antes": 0.6,
    "referencia": null,
-   "visto": "2026-11-25T17:37:26.171Z"
+   "visto": "2026-12-27T12:40:14.378Z"
   },
   {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T18:00",
-   "antes": 1,
-   "referencia": 0.8,
-   "visto": "2026-11-25T18:37:24.182Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
    "tipo": "bajo",
-   "horaISO": "2026-11-26T00:00",
-   "antes": 0.9,
+   "horaISO": "2026-12-27T21:00",
+   "antes": 0.4,
    "referencia": null,
-   "visto": "2026-11-25T18:37:24.182Z"
+   "visto": "2026-12-27T14:40:21.729Z"
   },
   {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T18:00",
-   "antes": 0.5,
-   "referencia": 0.3,
-   "visto": "2026-11-25T18:37:24.182Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T00:00",
-   "antes": 0.7,
-   "referencia": 0.6,
-   "visto": "2026-11-25T18:37:24.182Z"
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-28T00:00",
+   "antes": 0.4,
+   "referencia": null,
+   "visto": "2026-12-27T14:40:21.729Z"
   },
   {
    "slug": "mundaka",
    "camara": "mundaka",
    "tipo": "alto",
-   "horaISO": "2026-11-26T15:00",
-   "antes": 1,
-   "referencia": 0.8,
-   "visto": "2026-11-26T00:37:26.970Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T03:00",
-   "antes": 1.1,
-   "referencia": 1,
-   "visto": "2026-11-26T00:37:26.970Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T21:00",
-   "antes": 0.5,
-   "referencia": 0.3,
-   "visto": "2026-11-26T00:37:26.970Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-26T21:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-11-26T00:37:26.970Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T09:00",
-   "antes": 0.6,
-   "referencia": 0.5,
-   "visto": "2026-11-26T03:37:26.953Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-27T03:00",
-   "antes": 0.1,
-   "referencia": null,
-   "visto": "2026-11-26T03:37:26.953Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-27T06:00",
-   "antes": 0.7,
-   "referencia": 0.6,
-   "visto": "2026-11-26T06:37:26.286Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "alto",
-   "horaISO": "2026-11-27T06:00",
-   "antes": 0.6,
-   "referencia": 0.5,
-   "visto": "2026-11-26T06:37:26.286Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-27T06:00",
-   "antes": 0.1,
-   "referencia": null,
-   "visto": "2026-11-26T06:37:26.286Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T09:00",
+   "horaISO": "2026-12-27T21:00",
    "antes": 1.3,
    "referencia": 1.2,
-   "visto": "2026-11-26T09:09:53.481Z"
+   "visto": "2026-12-27T15:38:42.053Z"
   },
   {
    "slug": "bakio",
    "camara": "bakio",
    "tipo": "alto",
-   "horaISO": "2026-11-27T09:00",
-   "antes": 0.7,
-   "referencia": 0.6,
-   "visto": "2026-11-26T09:39:54.763Z"
+   "horaISO": "2026-12-28T15:00",
+   "antes": 1.4,
+   "referencia": 0.9,
+   "visto": "2026-12-27T15:38:42.053Z"
   },
   {
-   "slug": "sopelana",
-   "camara": "sopelana",
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-28T15:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-27T15:38:42.053Z"
+  },
+  {
+   "slug": "mundaka",
+   "camara": "mundaka",
    "tipo": "alto",
-   "horaISO": "2026-11-26T12:00",
+   "horaISO": "2026-12-28T00:00",
+   "antes": 1.3,
+   "referencia": 1.2,
+   "visto": "2026-12-27T18:37:54.883Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-28T18:00",
+   "antes": 1.3,
+   "referencia": 0.9,
+   "visto": "2026-12-27T18:37:54.883Z"
+  },
+  {
+   "slug": "getaria",
+   "camara": "getaria",
+   "tipo": "alto",
+   "horaISO": "2026-12-28T18:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-27T18:37:54.883Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-28T18:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-27T18:37:54.883Z"
+  },
+  {
+   "slug": "mundaka",
+   "camara": "mundaka",
+   "tipo": "alto",
+   "horaISO": "2026-12-28T03:00",
+   "antes": 1.3,
+   "referencia": 1.2,
+   "visto": "2026-12-27T21:37:57.572Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-28T21:00",
+   "antes": 1.3,
+   "referencia": 0.9,
+   "visto": "2026-12-27T21:37:57.572Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2026-12-28T03:00",
+   "antes": 0.6,
+   "referencia": 0.5,
+   "visto": "2026-12-27T21:37:57.572Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-28T21:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-27T21:37:57.572Z"
+  },
+  {
+   "slug": "mundaka",
+   "camara": "mundaka",
+   "tipo": "alto",
+   "horaISO": "2026-12-28T06:00",
+   "antes": 1.3,
+   "referencia": 1.2,
+   "visto": "2026-12-28T00:37:54.200Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-29T00:00",
+   "antes": 1.2,
+   "referencia": 0.9,
+   "visto": "2026-12-28T00:37:54.200Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-29T00:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-28T00:37:54.200Z"
+  },
+  {
+   "slug": "mundaka",
+   "camara": "mundaka",
+   "tipo": "alto",
+   "horaISO": "2026-12-28T09:00",
    "antes": 1.3,
    "referencia": 1.1,
-   "visto": "2026-11-26T09:39:54.763Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-26T18:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-11-26T09:39:54.763Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-27T09:00",
-   "antes": 0.1,
-   "referencia": null,
-   "visto": "2026-11-26T09:39:54.763Z"
+   "visto": "2026-12-28T03:38:07.866Z"
   },
   {
    "slug": "bakio",
    "camara": "bakio",
    "tipo": "alto",
-   "horaISO": "2026-11-27T00:00",
-   "antes": 0.9,
-   "referencia": 0.8,
-   "visto": "2026-11-26T10:39:47.821Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T15:00",
-   "antes": 1.1,
-   "referencia": 1,
-   "visto": "2026-11-26T12:40:05.170Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-26T15:00",
-   "antes": 0.7,
-   "referencia": null,
-   "visto": "2026-11-26T12:40:05.170Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-26T18:00",
-   "antes": 0.6,
-   "referencia": null,
-   "visto": "2026-11-26T12:40:05.170Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-27T12:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-11-26T12:40:05.170Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T21:00",
-   "antes": 1,
-   "referencia": 0.9,
-   "visto": "2026-11-26T15:39:30.847Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-27T18:00",
-   "antes": 0.9,
-   "referencia": 0.8,
-   "visto": "2026-11-26T18:37:23.950Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-27T18:00",
-   "antes": 0.1,
-   "referencia": null,
-   "visto": "2026-11-26T18:37:23.950Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-27T15:00",
-   "antes": 0.8,
-   "referencia": 0.7,
-   "visto": "2026-11-26T21:37:29.524Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-27T21:00",
-   "antes": 1,
-   "referencia": 0.9,
-   "visto": "2026-11-26T21:37:29.524Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-11-27T15:00",
-   "antes": 0.4,
-   "referencia": null,
-   "visto": "2026-11-26T21:37:29.524Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-11-27T18:00",
-   "antes": 0.5,
-   "referencia": null,
-   "visto": "2026-11-26T21:37:29.524Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-11-27T21:00",
-   "antes": 0.6,
-   "referencia": null,
-   "visto": "2026-11-26T21:37:29.524Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T00:00",
-   "antes": 1,
-   "referencia": 0.7,
-   "visto": "2026-11-27T00:37:26.946Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-28T00:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-11-27T00:37:26.946Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T00:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-11-27T00:37:26.946Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-27T15:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-11-27T00:37:26.946Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T03:00",
-   "antes": 1.2,
-   "referencia": 0.8,
-   "visto": "2026-11-27T03:37:31.216Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T03:00",
-   "antes": 0.6,
-   "referencia": 0.4,
-   "visto": "2026-11-27T03:37:31.216Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T06:00",
+   "horaISO": "2026-12-29T03:00",
    "antes": 1.3,
    "referencia": 0.9,
-   "visto": "2026-11-27T06:37:27.471Z"
+   "visto": "2026-12-28T03:38:07.866Z"
   },
   {
-   "slug": "zumaia",
-   "camara": "zumaia",
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
    "tipo": "bajo",
-   "horaISO": "2026-11-28T06:00",
-   "antes": 0.4,
+   "horaISO": "2026-12-29T03:00",
+   "antes": 0.3,
    "referencia": null,
-   "visto": "2026-11-27T06:37:27.471Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T06:00",
-   "antes": 0.7,
-   "referencia": 0.4,
-   "visto": "2026-11-27T06:37:27.471Z"
+   "visto": "2026-12-28T03:38:07.866Z"
   },
   {
    "slug": "bakio",
    "camara": "bakio",
    "tipo": "alto",
-   "horaISO": "2026-11-27T12:00",
+   "horaISO": "2026-12-29T06:00",
+   "antes": 1.3,
+   "referencia": 0.9,
+   "visto": "2026-12-28T06:38:17.600Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-29T06:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-28T06:38:17.600Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-29T09:00",
+   "antes": 1.3,
+   "referencia": 0.9,
+   "visto": "2026-12-28T09:40:46.866Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2026-12-28T12:00",
    "antes": 0.7,
    "referencia": 0.6,
-   "visto": "2026-11-27T09:10:04.140Z"
+   "visto": "2026-12-28T09:40:46.866Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-29T09:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-28T09:40:46.866Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "bajo",
+   "horaISO": "2026-12-28T12:00",
+   "antes": 0.8,
+   "referencia": null,
+   "visto": "2026-12-28T10:10:12.799Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2026-12-28T15:00",
+   "antes": 0.6,
+   "referencia": 0.5,
+   "visto": "2026-12-28T10:10:12.799Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-29T12:00",
+   "antes": 1.3,
+   "referencia": 0.9,
+   "visto": "2026-12-28T12:41:20.635Z"
+  },
+  {
+   "slug": "getaria",
+   "camara": "getaria",
+   "tipo": "alto",
+   "horaISO": "2026-12-29T12:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-28T12:41:20.635Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-29T12:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-28T12:41:20.635Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "bajo",
+   "horaISO": "2026-12-28T15:00",
+   "antes": 0.7,
+   "referencia": null,
+   "visto": "2026-12-28T13:10:15.153Z"
+  },
+  {
+   "slug": "getaria",
+   "camara": "getaria",
+   "tipo": "alto",
+   "horaISO": "2026-12-29T03:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-28T14:40:13.997Z"
+  },
+  {
+   "slug": "getaria",
+   "camara": "getaria",
+   "tipo": "alto",
+   "horaISO": "2026-12-29T06:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-28T14:40:13.997Z"
+  },
+  {
+   "slug": "getaria",
+   "camara": "getaria",
+   "tipo": "alto",
+   "horaISO": "2026-12-29T09:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-28T14:40:13.997Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2026-12-28T18:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-28T14:40:13.997Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-29T15:00",
+   "antes": 1.3,
+   "referencia": 0.9,
+   "visto": "2026-12-28T15:40:11.922Z"
+  },
+  {
+   "slug": "getaria",
+   "camara": "getaria",
+   "tipo": "alto",
+   "horaISO": "2026-12-29T15:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-28T15:40:11.922Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "bajo",
+   "horaISO": "2026-12-28T18:00",
+   "antes": 0.7,
+   "referencia": null,
+   "visto": "2026-12-28T15:40:11.922Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-29T15:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-28T15:40:11.922Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-29T18:00",
+   "antes": 1.3,
+   "referencia": 0.9,
+   "visto": "2026-12-28T18:37:58.717Z"
+  },
+  {
+   "slug": "getaria",
+   "camara": "getaria",
+   "tipo": "alto",
+   "horaISO": "2026-12-29T18:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-28T18:37:58.717Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-29T18:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-28T18:37:58.717Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-29T21:00",
+   "antes": 1.3,
+   "referencia": 0.9,
+   "visto": "2026-12-28T21:38:16.041Z"
+  },
+  {
+   "slug": "getaria",
+   "camara": "getaria",
+   "tipo": "alto",
+   "horaISO": "2026-12-29T21:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-28T21:38:16.041Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-29T21:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-28T21:38:16.041Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-30T00:00",
+   "antes": 1.3,
+   "referencia": 0.9,
+   "visto": "2026-12-29T00:37:57.356Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-30T00:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-29T00:37:57.356Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-30T03:00",
+   "antes": 1.3,
+   "referencia": 0.9,
+   "visto": "2026-12-29T03:38:20.533Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-30T03:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-29T03:38:20.533Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-30T06:00",
+   "antes": 1.2,
+   "referencia": 0.9,
+   "visto": "2026-12-29T06:38:03.779Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-30T06:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-29T06:38:03.779Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-30T09:00",
+   "antes": 1.2,
+   "referencia": 0.9,
+   "visto": "2026-12-29T09:40:09.677Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-30T09:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-29T09:40:09.677Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "bajo",
+   "horaISO": "2026-12-29T12:00",
+   "antes": 0.7,
+   "referencia": null,
+   "visto": "2026-12-29T12:09:53.548Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-30T21:00",
+   "antes": 1.3,
+   "referencia": 0.9,
+   "visto": "2026-12-29T21:37:50.824Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-30T21:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-29T21:37:50.824Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "alto",
+   "horaISO": "2026-12-31T00:00",
+   "antes": 1.4,
+   "referencia": 1.1,
+   "visto": "2026-12-30T00:26:28.352Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-31T00:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-30T00:26:28.352Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "bajo",
+   "horaISO": "2026-12-30T12:00",
+   "antes": 0.6,
+   "referencia": null,
+   "visto": "2026-12-30T10:10:13.665Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "bajo",
+   "horaISO": "2026-12-30T15:00",
+   "antes": 0.6,
+   "referencia": null,
+   "visto": "2026-12-30T10:10:13.665Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "bajo",
+   "horaISO": "2026-12-30T15:00",
+   "antes": 0.6,
+   "referencia": null,
+   "visto": "2026-12-30T11:40:41.629Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "bajo",
+   "horaISO": "2026-12-30T18:00",
+   "antes": 0.6,
+   "referencia": null,
+   "visto": "2026-12-30T14:11:06.780Z"
+  },
+  {
+   "slug": "getaria",
+   "camara": "getaria",
+   "tipo": "alto",
+   "horaISO": "2026-12-31T00:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-30T15:40:46.013Z"
+  },
+  {
+   "slug": "mundaka",
+   "camara": "mundaka",
+   "tipo": "alto",
+   "horaISO": "2026-12-31T03:00",
+   "antes": 1.4,
+   "referencia": 1.3,
+   "visto": "2026-12-30T21:37:36.438Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2026-12-31T03:00",
+   "antes": 0.6,
+   "referencia": 0.5,
+   "visto": "2026-12-30T21:37:36.438Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2026-12-31T21:00",
+   "antes": 0.8,
+   "referencia": 0.7,
+   "visto": "2026-12-30T21:37:36.438Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2026-12-31T06:00",
+   "antes": 0.7,
+   "referencia": 0.6,
+   "visto": "2026-12-31T00:37:54.469Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2026-12-31T09:00",
+   "antes": 0.8,
+   "referencia": 0.6,
+   "visto": "2026-12-31T03:07:41.254Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2026-12-31T12:00",
+   "antes": 0.9,
+   "referencia": 0.6,
+   "visto": "2026-12-31T06:37:37.738Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2026-12-31T15:00",
+   "antes": 0.9,
+   "referencia": 0.7,
+   "visto": "2026-12-31T09:39:56.321Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2026-12-31T18:00",
+   "antes": 1,
+   "referencia": 0.7,
+   "visto": "2026-12-31T12:39:37.965Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "bajo",
+   "horaISO": "2026-12-31T15:00",
+   "antes": 0.9,
+   "referencia": null,
+   "visto": "2026-12-31T12:59:34.040Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "bajo",
+   "horaISO": "2026-12-31T18:00",
+   "antes": 1,
+   "referencia": null,
+   "visto": "2026-12-31T12:59:34.040Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "bajo",
+   "horaISO": "2027-01-01T03:00",
+   "antes": 0.8,
+   "referencia": null,
+   "visto": "2026-12-31T13:41:18.483Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "bajo",
+   "horaISO": "2026-12-31T21:00",
+   "antes": 0.9,
+   "referencia": null,
+   "visto": "2026-12-31T14:40:09.525Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2027-01-01T00:00",
+   "antes": 0.9,
+   "referencia": 0.7,
+   "visto": "2026-12-31T18:37:41.060Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2027-01-01T03:00",
+   "antes": 0.9,
+   "referencia": 0.6,
+   "visto": "2026-12-31T21:37:53.252Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2027-01-01T06:00",
+   "antes": 0.8,
+   "referencia": 0.6,
+   "visto": "2027-01-01T00:37:39.341Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2027-01-01T09:00",
+   "antes": 0.8,
+   "referencia": 0.6,
+   "visto": "2027-01-01T03:38:11.724Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2027-01-01T12:00",
+   "antes": 0.8,
+   "referencia": 0.7,
+   "visto": "2027-01-01T06:37:37.129Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2027-01-01T15:00",
+   "antes": 0.8,
+   "referencia": 0.7,
+   "visto": "2027-01-01T09:40:08.920Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "bajo",
+   "horaISO": "2027-01-01T15:00",
+   "antes": 0.8,
+   "referencia": null,
+   "visto": "2027-01-01T10:39:53.064Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2027-01-01T18:00",
+   "antes": 0.9,
+   "referencia": 0.6,
+   "visto": "2027-01-01T12:40:12.490Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "bajo",
+   "horaISO": "2027-01-01T21:00",
+   "antes": 1,
+   "referencia": null,
+   "visto": "2027-01-01T13:10:11.403Z"
   },
   {
    "slug": "donostia",
    "camara": "donostia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-27T12:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-11-27T09:10:04.140Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
    "tipo": "alto",
-   "horaISO": "2026-11-28T09:00",
-   "antes": 1.4,
+   "horaISO": "2027-01-01T18:00",
+   "antes": 1.2,
    "referencia": 1,
-   "visto": "2026-11-27T09:39:56.193Z"
+   "visto": "2027-01-01T13:32:35.695Z"
+  },
+  {
+   "slug": "ondarroa",
+   "camara": "mutriku",
+   "tipo": "alto",
+   "horaISO": "2027-01-01T15:00",
+   "antes": 2.5,
+   "referencia": 2.2,
+   "visto": "2027-01-01T14:12:11.247Z"
   },
   {
    "slug": "orio",
    "camara": "orio",
    "tipo": "alto",
-   "horaISO": "2026-11-28T09:00",
-   "antes": 0.7,
-   "referencia": 0.6,
-   "visto": "2026-11-27T09:39:56.193Z"
+   "horaISO": "2027-01-01T15:00",
+   "antes": 2.5,
+   "referencia": 2.2,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2027-01-01T18:00",
+   "antes": 3.3,
+   "referencia": 2.6,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2027-01-01T21:00",
+   "antes": 3.1,
+   "referencia": 2.6,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2027-01-02T00:00",
+   "antes": 2.8,
+   "referencia": 2.2,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2027-01-02T03:00",
+   "antes": 2.6,
+   "referencia": 2.2,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2027-01-02T06:00",
+   "antes": 2.4,
+   "referencia": 2.2,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2027-01-02T12:00",
+   "antes": 2,
+   "referencia": 1.4,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2027-01-01T15:00",
+   "antes": 2.2,
+   "referencia": 1.5,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2027-01-01T21:00",
+   "antes": 2.2,
+   "referencia": 1.4,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2027-01-02T00:00",
+   "antes": 2.1,
+   "referencia": 1.2,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2027-01-02T03:00",
+   "antes": 1.9,
+   "referencia": 1.2,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2027-01-02T06:00",
+   "antes": 1.7,
+   "referencia": 1.2,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2027-01-02T09:00",
+   "antes": 1.6,
+   "referencia": 1,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2027-01-02T12:00",
+   "antes": 1.6,
+   "referencia": 0.9,
+   "visto": "2027-01-01T14:12:11.247Z"
   },
   {
    "slug": "hondarribia",
    "camara": "hondarribia",
    "tipo": "bajo",
-   "horaISO": "2026-11-27T21:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-11-27T12:09:55.398Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T12:00",
-   "antes": 1.3,
-   "referencia": 0.9,
-   "visto": "2026-11-27T12:39:26.962Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T12:00",
+   "horaISO": "2027-01-01T18:00",
    "antes": 0.7,
-   "referencia": 0.6,
-   "visto": "2026-11-27T12:39:26.962Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-28T03:00",
-   "antes": 0.4,
    "referencia": null,
-   "visto": "2026-11-27T14:55:41.902Z"
+   "visto": "2027-01-01T14:12:11.247Z"
   },
   {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T15:00",
-   "antes": 1.3,
-   "referencia": 0.9,
-   "visto": "2026-11-27T15:39:42.435Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "alto",
-   "horaISO": "2026-11-27T18:00",
-   "antes": 0.8,
-   "referencia": 0.7,
-   "visto": "2026-11-27T15:39:42.435Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
+   "slug": "hondarribia",
+   "camara": "hondarribia",
    "tipo": "bajo",
-   "horaISO": "2026-11-28T15:00",
-   "antes": 0.4,
-   "referencia": null,
-   "visto": "2026-11-27T15:39:42.435Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T15:00",
-   "antes": 0.7,
-   "referencia": 0.6,
-   "visto": "2026-11-27T15:39:42.435Z"
-  },
-  {
-   "slug": "lekeitio",
-   "camara": "deba",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T18:00",
+   "horaISO": "2027-01-02T00:00",
    "antes": 0.6,
-   "referencia": 0.5,
-   "visto": "2026-11-27T18:37:27.222Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T18:00",
-   "antes": 1.2,
-   "referencia": 0.8,
-   "visto": "2026-11-27T18:37:27.222Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-28T18:00",
-   "antes": 0.4,
    "referencia": null,
-   "visto": "2026-11-27T18:37:27.222Z"
+   "visto": "2027-01-01T14:12:11.247Z"
   },
   {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T18:00",
-   "antes": 0.7,
-   "referencia": 0.4,
-   "visto": "2026-11-27T18:37:27.222Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T21:00",
-   "antes": 1.2,
-   "referencia": 0.8,
-   "visto": "2026-11-27T21:37:37.333Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T21:00",
-   "antes": 0.7,
-   "referencia": 0.4,
-   "visto": "2026-11-27T21:37:37.333Z"
-  },
-  {
-   "slug": "lekeitio",
-   "camara": "deba",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T21:00",
-   "antes": 0.6,
-   "referencia": 0.5,
-   "visto": "2026-11-28T00:37:26.527Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T00:00",
-   "antes": 1.2,
-   "referencia": 0.8,
-   "visto": "2026-11-28T00:37:26.527Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
+   "slug": "hondarribia",
+   "camara": "hondarribia",
    "tipo": "bajo",
-   "horaISO": "2026-11-28T12:00",
+   "horaISO": "2027-01-02T03:00",
+   "antes": 0.6,
+   "referencia": null,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "bajo",
+   "horaISO": "2027-01-02T06:00",
+   "antes": 0.6,
+   "referencia": null,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "bajo",
+   "horaISO": "2027-01-02T12:00",
    "antes": 0.5,
    "referencia": null,
-   "visto": "2026-11-28T00:37:26.527Z"
+   "visto": "2027-01-01T14:12:11.247Z"
   },
   {
-   "slug": "zumaia",
-   "camara": "zumaia",
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2027-01-02T09:00",
+   "antes": 2.1,
+   "referencia": 1.9,
+   "visto": "2027-01-01T14:39:41.960Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
    "tipo": "bajo",
-   "horaISO": "2026-11-28T21:00",
-   "antes": 0.4,
-   "referencia": null,
-   "visto": "2026-11-28T00:37:26.527Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T00:00",
-   "antes": 0.7,
-   "referencia": 0.4,
-   "visto": "2026-11-28T00:37:26.527Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T06:00",
+   "horaISO": "2027-01-02T09:00",
    "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-11-28T00:37:26.527Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T03:00",
-   "antes": 1.2,
-   "referencia": 0.8,
-   "visto": "2026-11-28T03:37:23.888Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T03:00",
-   "antes": 0.6,
-   "referencia": 0.4,
-   "visto": "2026-11-28T03:37:23.888Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T09:00",
-   "antes": 0.6,
-   "referencia": 0.5,
-   "visto": "2026-11-28T03:37:23.888Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T06:00",
-   "antes": 1.1,
-   "referencia": 0.8,
-   "visto": "2026-11-28T06:37:27.836Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T06:00",
-   "antes": 0.6,
-   "referencia": 0.4,
-   "visto": "2026-11-28T06:37:27.836Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T12:00",
-   "antes": 0.6,
-   "referencia": 0.5,
-   "visto": "2026-11-28T06:37:27.836Z"
+   "referencia": null,
+   "visto": "2027-01-01T14:39:41.960Z"
   },
   {
    "slug": "castrourdiales",
    "camara": "castrourdiales",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T09:00",
-   "antes": 0.7,
-   "referencia": 0.5,
-   "visto": "2026-11-28T09:09:51.721Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T09:00",
-   "antes": 1.2,
-   "referencia": 0.8,
-   "visto": "2026-11-28T09:39:48.873Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T09:00",
-   "antes": 0.6,
-   "referencia": 0.4,
-   "visto": "2026-11-28T09:39:48.873Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T15:00",
-   "antes": 0.6,
-   "referencia": 0.5,
-   "visto": "2026-11-28T09:39:48.873Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T12:00",
-   "antes": 1.2,
-   "referencia": 0.8,
-   "visto": "2026-11-28T12:39:28.798Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T12:00",
-   "antes": 0.6,
-   "referencia": 0.4,
-   "visto": "2026-11-28T12:39:28.798Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T18:00",
-   "antes": 0.6,
-   "referencia": 0.4,
-   "visto": "2026-11-28T12:39:28.798Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T15:00",
-   "antes": 1.2,
-   "referencia": 0.8,
-   "visto": "2026-11-28T15:39:28.630Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T15:00",
-   "antes": 0.7,
-   "referencia": 0.4,
-   "visto": "2026-11-28T15:39:28.630Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T21:00",
-   "antes": 0.6,
-   "referencia": 0.4,
-   "visto": "2026-11-28T15:39:28.630Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T18:00",
-   "antes": 1.2,
-   "referencia": 0.8,
-   "visto": "2026-11-28T18:37:25.160Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T18:00",
-   "antes": 0.7,
-   "referencia": 0.4,
-   "visto": "2026-11-28T18:37:25.160Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T00:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-11-28T18:37:25.160Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T21:00",
-   "antes": 1.1,
-   "referencia": 0.8,
-   "visto": "2026-11-28T21:37:27.605Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T21:00",
-   "antes": 0.6,
-   "referencia": 0.4,
-   "visto": "2026-11-28T21:37:27.605Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T03:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-11-28T21:37:27.605Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-30T00:00",
-   "antes": 1.1,
-   "referencia": 0.7,
-   "visto": "2026-11-29T00:29:46.006Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
    "tipo": "bajo",
-   "horaISO": "2026-11-29T18:00",
+   "horaISO": "2027-01-02T15:00",
    "antes": 0.4,
    "referencia": null,
-   "visto": "2026-11-29T00:29:46.006Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-30T00:00",
-   "antes": 0.6,
-   "referencia": 0.4,
-   "visto": "2026-11-29T00:29:46.006Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-30T03:00",
-   "antes": 1,
-   "referencia": 0.7,
-   "visto": "2026-11-29T03:37:28.144Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-30T03:00",
-   "antes": 0.6,
-   "referencia": 0.4,
-   "visto": "2026-11-29T03:37:28.144Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T09:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-11-29T03:37:28.144Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-30T06:00",
-   "antes": 1,
-   "referencia": 0.7,
-   "visto": "2026-11-29T06:37:28.219Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-30T06:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-11-29T06:37:28.219Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-30T06:00",
-   "antes": 0.6,
-   "referencia": 0.4,
-   "visto": "2026-11-29T06:37:28.219Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T12:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-11-29T06:37:28.219Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-29T09:00",
-   "antes": 0.5,
-   "referencia": null,
-   "visto": "2026-11-29T09:10:29.509Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-29T12:00",
-   "antes": 0.5,
-   "referencia": null,
-   "visto": "2026-11-29T09:10:29.509Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-29T15:00",
-   "antes": 0.4,
-   "referencia": null,
-   "visto": "2026-11-29T09:10:29.509Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-30T09:00",
-   "antes": 1,
-   "referencia": 0.7,
-   "visto": "2026-11-29T09:39:57.267Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-29T21:00",
-   "antes": 0.4,
-   "referencia": null,
-   "visto": "2026-11-29T09:39:57.267Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-30T09:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-11-29T09:39:57.267Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-30T09:00",
-   "antes": 0.6,
-   "referencia": 0.4,
-   "visto": "2026-11-29T09:39:57.267Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T15:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-11-29T09:39:57.267Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-30T12:00",
-   "antes": 1,
-   "referencia": 0.7,
-   "visto": "2026-11-29T12:39:49.787Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-30T03:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-11-29T12:39:49.787Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-30T12:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-11-29T12:39:49.787Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-30T12:00",
-   "antes": 0.6,
-   "referencia": 0.4,
-   "visto": "2026-11-29T12:39:49.787Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T18:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-11-29T12:39:49.787Z"
-  },
-  {
-   "slug": "castrourdiales",
-   "camara": "castrourdiales",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T18:00",
-   "antes": 1.1,
-   "referencia": 0.8,
-   "visto": "2026-11-29T13:39:58.646Z"
-  },
-  {
-   "slug": "castrourdiales",
-   "camara": "castrourdiales",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T21:00",
-   "antes": 1,
-   "referencia": 0.7,
-   "visto": "2026-11-29T13:39:58.646Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-30T15:00",
-   "antes": 1,
-   "referencia": 0.7,
-   "visto": "2026-11-29T15:39:27.790Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-30T15:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-11-29T15:39:27.790Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-30T15:00",
-   "antes": 0.6,
-   "referencia": 0.4,
-   "visto": "2026-11-29T15:39:27.790Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-11-30T18:00",
-   "antes": 0.4,
-   "referencia": null,
-   "visto": "2026-11-29T18:37:25.304Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-30T18:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-11-29T18:37:25.304Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-30T18:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-11-29T18:37:25.304Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-11-30T21:00",
-   "antes": 0.7,
-   "referencia": null,
-   "visto": "2026-11-29T21:37:33.758Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-30T21:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-11-29T21:37:33.758Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-30T21:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-11-29T21:37:33.758Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-01T00:00",
-   "antes": 0.7,
-   "referencia": null,
-   "visto": "2026-11-30T00:37:24.114Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T00:00",
-   "antes": 0.5,
-   "referencia": 0.3,
-   "visto": "2026-11-30T00:37:24.114Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-01T03:00",
-   "antes": 0.7,
-   "referencia": null,
-   "visto": "2026-11-30T03:37:27.530Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T03:00",
-   "antes": 0.5,
-   "referencia": 0.3,
-   "visto": "2026-11-30T03:37:27.530Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-01T06:00",
-   "antes": 0.7,
-   "referencia": null,
-   "visto": "2026-11-30T06:37:25.080Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T06:00",
-   "antes": 0.5,
-   "referencia": 0.3,
-   "visto": "2026-11-30T06:37:25.080Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-01T09:00",
-   "antes": 0.7,
-   "referencia": null,
-   "visto": "2026-11-30T09:39:34.175Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-01T09:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-11-30T09:39:34.175Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T09:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-11-30T09:39:34.175Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-30T18:00",
-   "antes": 1.2,
-   "referencia": 0.9,
-   "visto": "2026-11-30T12:39:55.205Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-30T21:00",
-   "antes": 1.1,
-   "referencia": 0.8,
-   "visto": "2026-11-30T12:39:55.205Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T00:00",
-   "antes": 1.1,
-   "referencia": 1,
-   "visto": "2026-11-30T12:39:55.205Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-01T12:00",
-   "antes": 0.4,
-   "referencia": null,
-   "visto": "2026-11-30T12:39:55.205Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-01T12:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-11-30T12:39:55.205Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T12:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-11-30T12:39:55.205Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-01T15:00",
-   "antes": 0.4,
-   "referencia": null,
-   "visto": "2026-11-30T15:37:55.818Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-01T15:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-11-30T15:37:55.818Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T15:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-11-30T15:37:55.818Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-01T18:00",
-   "antes": 0.7,
-   "referencia": null,
-   "visto": "2026-11-30T18:37:25.144Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T00:00",
-   "antes": 0.9,
-   "referencia": 0.7,
-   "visto": "2026-11-30T18:37:25.144Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-01T18:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-11-30T18:37:25.144Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T18:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-11-30T18:37:25.144Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-01T21:00",
-   "antes": 0.7,
-   "referencia": null,
-   "visto": "2026-11-30T21:37:25.740Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T03:00",
-   "antes": 0.9,
-   "referencia": 0.7,
-   "visto": "2026-11-30T21:37:25.740Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-01T21:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-11-30T21:37:25.740Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T21:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-11-30T21:37:25.740Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T09:00",
-   "antes": 1,
-   "referencia": 0.7,
-   "visto": "2026-12-01T00:37:33.174Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T12:00",
-   "antes": 1,
-   "referencia": 0.7,
-   "visto": "2026-12-01T00:37:33.174Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T15:00",
-   "antes": 1.1,
-   "referencia": 0.7,
-   "visto": "2026-12-01T00:37:33.174Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T18:00",
-   "antes": 1,
-   "referencia": 0.7,
-   "visto": "2026-12-01T00:37:33.174Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-02T00:00",
-   "antes": 0.7,
-   "referencia": null,
-   "visto": "2026-12-01T00:37:33.174Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-02T00:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-01T00:37:33.174Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-02T00:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-12-01T00:37:33.174Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-02T03:00",
-   "antes": 0.7,
-   "referencia": null,
-   "visto": "2026-12-01T03:37:27.903Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-02T03:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-12-01T03:37:27.903Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-02T06:00",
-   "antes": 0.6,
-   "referencia": null,
-   "visto": "2026-12-01T06:37:31.457Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-02T06:00",
-   "antes": 0.5,
-   "referencia": 0.3,
-   "visto": "2026-12-01T06:37:31.457Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-02T09:00",
-   "antes": 0.6,
-   "referencia": null,
-   "visto": "2026-12-01T09:39:33.969Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-02T09:00",
-   "antes": 0.5,
-   "referencia": 0.3,
-   "visto": "2026-12-01T09:39:33.969Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-02T12:00",
-   "antes": 0.6,
-   "referencia": null,
-   "visto": "2026-12-01T12:40:10.176Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-02T12:00",
-   "antes": 0.5,
-   "referencia": 0.3,
-   "visto": "2026-12-01T12:40:10.176Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T21:00",
-   "antes": 1.1,
-   "referencia": 0.8,
-   "visto": "2026-12-01T13:40:11.700Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-02T00:00",
-   "antes": 1.1,
-   "referencia": 1,
-   "visto": "2026-12-01T13:40:11.700Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-02T15:00",
-   "antes": 0.6,
-   "referencia": null,
-   "visto": "2026-12-01T15:37:51.058Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-02T15:00",
-   "antes": 0.5,
-   "referencia": 0.3,
-   "visto": "2026-12-01T15:37:51.058Z"
+   "visto": "2027-01-01T15:39:56.492Z"
   }
  ]
 }

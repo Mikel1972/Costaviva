@@ -9,6 +9,7 @@
 // y se pone en rojo (Centro de mando) si alguna página falla dos veces o si
 // /prevision trae la mayoría de spots en error.
 import { appendFileSync } from "node:fs";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 export const ORIGEN = process.env.ORIGEN || "https://costaviva.org";
 export const PARALELO = 2;
@@ -71,7 +72,7 @@ async function enParalelo(lista, n, fn) {
 
 async function main() {
   const salida = (t) => { console.log(t); if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${t}\n`); };
-  const urls = urlsDeSitemap(await (await fetch(`${ORIGEN}/sitemap.xml`)).text());
+  const urls = urlsDeSitemap(await (await fetchConTiempo(`${ORIGEN}/sitemap.xml`, {}, TIEMPO.propia)).text());
   if (urls.length < 100) throw new Error(`sitemap con solo ${urls.length} URL`);
   const primera = await enParalelo(urls, PARALELO, probar);
   const dudosas = urls.filter((_, k) => primera[k]);
@@ -79,7 +80,7 @@ async function main() {
   const segunda = await enParalelo(dudosas, 1, probar);
   const fallos = dudosas.map((url, k) => ({ url, problema: segunda[k] })).filter((f) => f.problema);
 
-  const prev = estadoPrevision(await (await fetch(`${ORIGEN}/prevision`)).json().catch(() => null));
+  const prev = estadoPrevision(await (await fetchConTiempo(`${ORIGEN}/prevision`, {}, TIEMPO.propia)).json().catch(() => null));
   salida(`## Vigía de páginas (${new Date().toISOString().slice(0, 16)} UTC)`);
   salida(`- Páginas del sitemap: ${urls.length}. Fallan a la primera: ${dudosas.length}. Fallan también al repetir: **${fallos.length}**.`);
   for (const [k, n] of agrupar(fallos)) salida(`  - ${k}: ${n}`);

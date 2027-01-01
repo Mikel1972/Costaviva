@@ -150,9 +150,9 @@ jobs:
           done
           if [ -z "$ok" ]; then echo "::error::ninguna /webcam/<slug> devolvió 200"; exit 1; fi
 
-      - name: Proxy de Open-Meteo /meteo responde y no es un proxy abierto
+      - name: Proxy de datos meteorológicos /meteo responde y no es un proxy abierto
         # Coordenada fija (Mundaka) para que la respuesta salga de la caché del
-        # edge casi siempre: no gasta cuota de Open-Meteo en cada ejecución.
+        # edge casi siempre.
         run: |
           # Europe/Madrid a propósito: Mundaka, y así sale de la caché del edge.
           code=$(curl -sS -o /tmp/meteo.json -w "%{http_code}" --max-time 15 \
@@ -382,7 +382,7 @@ jobs:
             -d "{\"p_grupo_id\":\"$grupo_id\"}"
 
           restante=$(curl -sS "$SUPABASE_URL/rest/v1/grupos?id=eq.$grupo_id&select=id" \
-            -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY")
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY")
           if [ "$restante" != "[]" ]; then
             echo "::error::El grupo de prueba $grupo_id no se borró del todo (¿falta aplicar la migración eliminar_grupo? ver supabase/migrations/20260915120000_eliminar_grupo.sql): $restante"
             exit 1

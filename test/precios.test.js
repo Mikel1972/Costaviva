@@ -125,7 +125,7 @@ test("PRECIOS.md y resumen se generan sin red", () => {
 });
 
 test("el % de ahorro no está escrito a mano en ningún texto", () => {
-  for (const f of ["suscripcion.html", "assets/i18n/es.js", "assets/i18n/en.js", "assets/i18n/pt.js", "terminos.html", "empieza.html"]) {
+  for (const f of ["suscripcion.html", "assets/i18n/es.js", "assets/i18n/en.js", "assets/i18n/pt.js", "terminos.html", "en/terms.html", "pt/termos.html", "empieza.html"]) {
     const t = readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
     assert.doesNotMatch(t, /(Ahorra|Save|Poupe)( un)? \d+ ?%/, f);
   }

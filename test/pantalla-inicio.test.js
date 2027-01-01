@@ -136,17 +136,17 @@ test("iOS: imágenes de arranque generadas para cada iPhone y declaradas en inde
   assert.ok(nuevo.startsWith('<head>\n<meta name="theme-color" content="#0B1E3F" />\n<!-- arranque-ios -->'));
 });
 
-test("manifest y caché: fondo y tema en --mar, /assets/inicio/* con una semana de caché", () => {
+test("manifest y caché: fondo y tema en --cromo (alias --mar), /assets/inicio/* con una semana de caché", () => {
   const m = JSON.parse(leer("manifest.json"));
-  const mar = leer("assets/css/costaviva.css").match(/--mar: (#[0-9A-Fa-f]{6});/)[1];
+  const mar = leer("assets/css/tokens.css").match(/--cromo: (#[0-9A-Fa-f]{6});/)[1];
   assert.equal(m.background_color.toUpperCase(), mar.toUpperCase());
   assert.equal(m.theme_color.toUpperCase(), mar.toUpperCase());
   assert.match(leer("_headers"), /^\/assets\/inicio\/\*\n\s+Cache-Control: public, max-age=604800$/m);
 });
 
-test("pantalla de inicio: 3,5 s más la primera vez de la sesión y salida suave", () => {
+test("pantalla de inicio: 1,5 s más la primera vez de la sesión y salida suave", () => {
   const js = readFileSync(new URL("../assets/js/pantalla-inicio.js", import.meta.url), "utf8");
-  assert.match(js, /const EXTRA_MS = 3500;/);
+  assert.match(js, /const EXTRA_MS = 1500;/);
   assert.match(js, /sessionStorage/);
   for (const f of ["admin", "alarma", "diario", "grupos", "index", "suscripcion"]) {
     const h = readFileSync(new URL(`../${f}.html`, import.meta.url), "utf8");

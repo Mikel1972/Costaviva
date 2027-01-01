@@ -1,0 +1,30 @@
+{
+ "descripcion": "Qué especies se buscaban en una salida del diario cuando no se rellenó «¿Qué buscabas?» (2026-12-04, regla de Mikel). Se deduce de la técnica y del cebo o señuelo apuntados; la matriz de momentos lo marca como objetivo_origen «deducido». Si no hay técnica, ni cebo, ni nada: «desconocido» (los momentos sin captura no cuentan como intento fallido de ninguna especie). Lo usa assets/js/objetivo-salida.js; test en test/objetivo-salida.test.js. Listas de Claude a partir de la práctica habitual de cada técnica (sin fuente citable todavía): REVISAR con Mikel. Solo especies de España y Portugal; en Nueva Zelanda todavía no deduce nada.",
+ "solo_temporada_descripcion": "Con solo_temporada: true, si se conoce el spot, el mes y la modalidad, se queda solo con las especies que la ficha del spot da como de temporada (VA.especiesDeTemporada); si el cruce sale vacío, se usa la lista entera.",
+ "tecnicas": {
+  "Eging": { "especies": ["calamar", "sepia", "pulpo"], "solo_temporada": false },
+  "Spinning": { "grupos": ["depredadores_costeros"], "especies": ["jurel", "caballa", "abadejo", "bacoreta", "llampuga"], "solo_temporada": true },
+  "Popping": { "especies": ["lubina", "medregal", "pez_limon", "anjova", "bicuda", "llampuga", "atun_rojo", "bacoreta"], "solo_temporada": true },
+  "Jigging": { "especies": ["abadejo", "jurel", "caballa", "denton", "medregal", "pez_limon", "bacoreta", "merluza", "besugo", "sama", "chicharro_canario", "abade"], "solo_temporada": true },
+  "Curricán": { "especies": ["bonito_norte", "atun_rojo", "bacoreta", "llampuga", "caballa", "lubina", "medregal", "pez_limon", "anjova", "bicuda"], "solo_temporada": true },
+  "Surfcasting": { "especies": ["dorada", "sargo", "lubina", "mojarra", "herrera", "lenguado", "corvina", "urta", "raya", "pintarroja", "chopa", "salmonete", "rodaballo", "raspallon", "anjova"], "solo_temporada": true },
+  "Fondo": { "especies": ["dorada", "sargo", "congrio", "faneca", "maragota", "breca", "besugo", "aligote", "cabracho", "rascacio", "salmonete", "pintarroja", "raya", "lenguado", "rodaballo", "gallo", "merluza", "abade", "cabrilla", "vieja", "chopa", "mojarra", "sargo_picudo", "oblada", "sama", "corvina", "urta"], "solo_temporada": true },
+  "Flotador/Corcheo": { "especies": ["lisa", "sargo", "oblada", "salema", "chopa", "lubina", "mojarra", "sargo_picudo", "raspallon", "jurel", "caballa", "herrera"], "solo_temporada": true },
+  "Submarina: espera": { "especies": ["lubina", "sargo", "dorada", "corvina", "denton", "lisa", "sargo_picudo", "chopa", "medregal", "pez_limon", "abadejo"], "solo_temporada": true },
+  "Submarina: agachón": { "especies": ["lubina", "sargo", "dorada", "corvina", "denton", "sargo_picudo", "chopa", "sama", "urta", "salema", "oblada", "lisa"], "solo_temporada": true },
+  "Submarina: rececho": { "especies": ["lubina", "sargo", "dorada", "corvina", "sargo_picudo", "maragota", "vieja", "abadejo", "mero", "urta", "sama"], "solo_temporada": true }
+ },
+ "cebos": [
+  { "palabras": ["potera", "poteras", "totanera", "toneira", "toneiras", "squid jig"], "especies": ["calamar"] },
+  { "palabras": ["jibionera", "jibioneras"], "especies": ["sepia"] },
+  { "palabras": ["egi", "egis", "jibionero"], "especies": ["calamar", "sepia", "pulpo"] },
+  { "palabras": ["pulpera", "pulperas"], "especies": ["pulpo"] },
+  { "palabras": ["quisquilla", "camaron", "gamba"], "especies": ["lubina", "sargo", "dorada", "salmonete"] },
+  { "palabras": ["cangrejo", "carramarro", "nécora", "necora"], "especies": ["sargo", "dorada", "maragota", "urta", "lubina"] },
+  { "palabras": ["navaja", "lombriz", "gusana", "coreano", "americano", "tita", "rosca"], "especies": ["dorada", "sargo", "lenguado", "mojarra", "herrera", "salmonete", "lubina", "corvina", "breca"] },
+  { "palabras": ["sardina", "chicharrillo"], "especies": ["congrio", "lubina", "corvina", "bonito_norte", "pintarroja", "raya"] },
+  { "palabras": ["pan", "masilla", "engodo de pan"], "especies": ["lisa", "salema", "oblada", "sargo"] },
+  { "palabras": ["vinilo", "paseante", "minnow", "jerkbait", "stickbait"], "especies": ["lubina", "anjova", "bicuda", "palometa", "medregal"] },
+  { "palabras": ["plumilla", "pluma", "rapala"], "especies": ["bonito_norte", "caballa", "jurel", "bacoreta", "llampuga"] }
+ ]
+}

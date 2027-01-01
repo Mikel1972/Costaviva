@@ -7,12 +7,15 @@ name: Fuentes gratuitas (MET Norway, Copernicus) y comparativa
 # cambiar nada en producción (ver CLAUDE.md, "Fuentes gratuitas"). Sin IA.
 #
 # Cuatro partes:
-#   atmosfera   cada 3 h: instantánea de MET Norway Locationforecast para los
+#   atmosfera   cada 3 h (desde el 2026-12-01 la rehace
+#               prevision-precalculada.yml, que sí corre; aquí solo a mano): instantánea de MET Norway Locationforecast para los
 #               spots y una rejilla de 1° -> Supabase Storage
 #               fuentes-gratuitas/atmosfera/todos.json
 #   mar         1 vez al día (tras la pasada de las 02:00 UTC de IBI):
 #               modelo IBI de Copernicus Marine para spots y boyas ->
 #               fuentes-gratuitas/mar/spots.json y mar/celdas/*.json
+#               + agua de cada día de los spots -> agua-diaria/es/<mes>.json
+#               (avisos del agua, 2026-12-09; climatología: climatologia-agua.yml)
 #               + franja costera de España y Portugal (fase 2) ->
 #               mar/celdas/*.json, y capas del mapa de clorofila (satélite)
 #               y temperatura del agua -> capas/*.json; 〰 frentes y
@@ -22,19 +25,31 @@ name: Fuentes gratuitas (MET Norway, Copernicus) y comparativa
 #               Google, SIN cuenta) para el diario de días pasados ->
 #               pasado/<fecha>/<caja>.json (fase 2)
 #   capas_nz    1 vez al día (16:53 UTC, de madrugada en NZ) y a mano:
-#               capas del mar de Nueva Zelanda con Copernicus GLOBAL ->
+#               mar de los spots de NZ (olas, mar de fondo, agua, corriente)
+#               con Copernicus GLOBAL -> mar/nz/spots.json y mar/celdas/
+#               (2026-12-05), agua de cada día agua-diaria/nz/ (2026-12-09)
+#               y capas del mar de Nueva Zelanda ->
 #               capas/nz/*.json (NZ activa desde el 2026-10-11, PR #176)
 #   historico_frentes  solo a mano (workflow_dispatch): histórico hacia atrás
 #               de 〰 Frentes para el aprendizaje, un fichero por día
 #               capas/historico/frentes-AAAA-MM-DD.json con el mismo cálculo
 #               (descargar-capas.py --desde/--hasta); salta los días que ya
 #               están en el bucket; como mucho `max_dias` por ejecución
+#   rachas      2 veces al día (09:13 y 21:13 UTC, ~1 h después de que ECMWF
+#               publique las ejecuciones de 00 y 12 UTC) y a mano: rachas de
+#               viento a 10 m de ECMWF Open Data (IFS 0,25°, 10fg/10fg3, CC BY
+#               4.0) en las celdas de los spots de España, Portugal y NZ ->
+#               atmosfera/rachas-es.json y atmosfera/rachas-nz.json
+#               (2026-12-06; MET Norway no da rachas fuera de Escandinavia).
+#               Sin cuenta ni clave; ~28 MB y ~2-3 min por pasada; si la
+#               última ejecución ya está subida, no baja nada.
 #   comparativa 1 vez al día: archiva lo que prevé cada fuente para las
 #               boyas y compara lo archivado con lo medido ->
 #               datos-robots/fuentes/COMPARATIVA.md (commit en main)
 #
-# NADA DE ESTO CAMBIA LO QUE VE EL USUARIO: la app sigue en Open-Meteo hasta
-# que se pongan FUENTE_ATMOSFERA / FUENTE_MAR (o por grupo) en Cloudflare.
+# La app usa solo estas fuentes (MET Norway, ERA5, ECMWF y Copernicus
+# Marine); nunca Open-Meteo (2026-12-14).
+# Si estas instantáneas faltan o caducan, la web se queda sin ese dato.
 #
 # Activación: los `schedule` solo hacen algo con la variable de repositorio
 # FUENTES_GRATUITAS=true (Settings -> Secrets and variables -> Actions ->
@@ -52,15 +67,16 @@ name: Fuentes gratuitas (MET Norway, Copernicus) y comparativa
 
 on:
   schedule:
-    - cron: "23 */3 * * *"   # atmosfera
     - cron: "47 4 * * *"     # mar
     - cron: "37 6 * * *"     # comparativa
     - cron: "13 8 * * *"     # pasado
     - cron: "53 16 * * *"    # capas_nz (≈ 5-6 h de la mañana en NZ)
+    - cron: "13 9 * * *"     # rachas (ejecución de 00 UTC de ECMWF)
+    - cron: "13 21 * * *"    # rachas (ejecución de 12 UTC de ECMWF)
   workflow_dispatch:
     inputs:
       parte:
-        description: "atmosfera, mar, pasado, comparativa, todo, historico_frentes o capas_nz (estos dos solo a mano y nunca con todo)"
+        description: "atmosfera, mar, pasado, rachas, comparativa, todo, historico_frentes o capas_nz (estos dos solo a mano y nunca con todo)"
         required: true
         default: "todo"
       dias_pasado:
@@ -89,10 +105,14 @@ concurrency:
 
 jobs:
   atmosfera:
+    # Solo a mano desde el 2026-12-01: el cron `23 */3` se saltaba muchas
+    # pasadas (trampa 15 de comun). La programada la hace
+    # prevision-precalculada.yml (pg_cron, cada 30 min) cuando la instantánea
+    # pasa de 2 h 45 min. Mismo script y mismo resultado: si coinciden, gana
+    # la última subida, que es igual de válida.
     if: >-
-      vars.AUTOMATION_PAUSED != 'true' && (
-        (github.event_name == 'schedule' && github.event.schedule == '23 */3 * * *' && vars.FUENTES_GRATUITAS == 'true') ||
-        (github.event_name == 'workflow_dispatch' && (inputs.parte == 'atmosfera' || inputs.parte == 'todo')))
+      vars.AUTOMATION_PAUSED != 'true' &&
+        github.event_name == 'workflow_dispatch' && (inputs.parte == 'atmosfera' || inputs.parte == 'todo')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -103,6 +123,9 @@ jobs:
       - name: Instantánea de MET Norway
         env:
           METNO_CONTACTO: ${{ vars.METNO_CONTACTO }}
+          # Florida (2026-12-24, región oculta): atmosfera/us.json solo con la
+          # variable de repositorio USA_ACTIVO = true.
+          USA_ACTIVO: ${{ vars.USA_ACTIVO }}
         run: |
           mkdir -p /tmp/instantanea/atmosfera
           node scripts/fuentes/instantanea-met.mjs /tmp/instantanea/atmosfera/todos.json
@@ -141,6 +164,17 @@ jobs:
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node scripts/fuentes/subir-storage.mjs /tmp/instantanea
+      # Agua de cada día de los spots (2026-12-09, avisos del agua): media de
+      # cada día UTC ya pasado de la temperatura de IBI que se acaba de bajar,
+      # fusionada con lo guardado -> agua-diaria/es/<AAAA-MM>.json. Solo
+      # Copernicus (sin Open-Meteo); la compara assets/js/avisos-agua.js con
+      # climatologia-agua/ (climatologia-agua.yml). Sin IA, ~20 kB por mes.
+      - name: Agua de cada día (avisos del agua)
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          node scripts/fuentes/agua-diaria.mjs --spots /tmp/instantanea/mar/spots.json --region es --salida /tmp/agua-diaria
+          node scripts/fuentes/subir-storage.mjs /tmp/agua-diaria
       # Las capas van aparte (otro directorio y otra subida): si fallan, el
       # job sale en rojo pero los datos de mar de los spots ya están subidos.
       # Clorofila y temperatura se escriben antes que 〰 Frentes: si los
@@ -188,6 +222,46 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node scripts/fuentes/subir-storage.mjs /tmp/pasado
 
+
+  rachas:
+    # Rachas de ECMWF Open Data (2026-12-06, pedido de Mikel). Sin IA, sin
+    # cuenta. Condiciones de ECMWF (www.ecmwf.int/en/forecasts/datasets/
+    # open-data): CC BY 4.0 + ECMWF Terms of Use, uso comercial permitido con
+    # atribución; el portal limita las conexiones simultáneas, así que el
+    # script usa UNA a la vez, con pausa, y solo baja el campo de racha de
+    # cada paso (HTTP Range sobre el .grib2, con el .index). Si un cron se
+    # salta (trampa 15 de comun), la instantánea anterior sigue valiendo
+    # hasta 36 h (instantaneas.js); pasarlo a pg_cron si pasa a menudo.
+    if: >-
+      vars.AUTOMATION_PAUSED != 'true' && (
+        (github.event_name == 'schedule' && (github.event.schedule == '13 9 * * *' || github.event.schedule == '13 21 * * *') && vars.FUENTES_GRATUITAS == 'true') ||
+        (github.event_name == 'workflow_dispatch' && (inputs.parte == 'rachas' || inputs.parte == 'todo')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar ecCodes (versión fija)
+        run: pip install --quiet -r scripts/fuentes/requirements-rachas.txt
+      - name: Rachas de ECMWF Open Data para los spots
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: |
+          node scripts/fuentes/puntos.mjs > /tmp/puntos-es.json
+          node scripts/fuentes/puntos.mjs --region nz > /tmp/puntos-nz.json
+          python -I scripts/fuentes/descargar-rachas-ecmwf.py --puntos-es /tmp/puntos-es.json --puntos-nz /tmp/puntos-nz.json \
+            --salida /tmp/rachas --anterior-url https://imncbmizxkorotpeisic.supabase.co/storage/v1/object/public/fuentes-gratuitas
+      - name: Subir a Supabase Storage
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ ! -d /tmp/rachas/atmosfera ]; then echo "Nada nuevo que subir."; exit 0; fi
+          node scripts/fuentes/subir-storage.mjs /tmp/rachas
 
   historico_frentes:
     # Histórico hacia atrás de 〰 Frentes (2026-10-09): solo a mano. Lanzar
@@ -243,7 +317,7 @@ jobs:
         (github.event_name == 'schedule' && github.event.schedule == '53 16 * * *' && vars.FUENTES_GRATUITAS == 'true') ||
         (github.event_name == 'workflow_dispatch' && inputs.parte == 'capas_nz'))
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -254,7 +328,46 @@ jobs:
           python-version: "3.11"
       - name: Instalar el toolbox de Copernicus Marine
         run: pip install --quiet -r scripts/fuentes/requirements.txt
+      # Mar de los spots de NZ (2026-12-05: sin Open-Meteo, la previsión
+      # de olas, agua y corriente de NZ sale de aquí; mar/nz/spots.json y
+      # celdas de la costa en mar/celdas/). Va antes que las capas y se sube
+      # aparte: si fallan las capas, el mar ya está subido.
+      - name: Mar de los spots de NZ (Copernicus GLOBAL)
+        env:
+          PYTHONUNBUFFERED: "1"
+          COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_USERNAME }}
+          COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_PASSWORD }}
+        run: |
+          node scripts/fuentes/puntos.mjs --region nz > /tmp/puntos-nz.json
+          python -I scripts/fuentes/descargar-ibi.py --region nz --puntos /tmp/puntos-nz.json --salida /tmp/mar-nz
+          du -sh /tmp/mar-nz/mar
+      - name: Subir el mar de NZ a Supabase Storage
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/fuentes/subir-storage.mjs /tmp/mar-nz
+      # Agua de cada día de los spots de NZ (avisos del agua, 2026-12-09):
+      # agua-diaria/nz/<AAAA-MM>.json desde la temperatura de GLOBAL.
+      - name: Agua de cada día de NZ (avisos del agua)
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          node scripts/fuentes/agua-diaria.mjs --spots /tmp/mar-nz/mar/nz/spots.json --region nz --salida /tmp/agua-diaria-nz
+          node scripts/fuentes/subir-storage.mjs /tmp/agua-diaria-nz
+      # Florida (EE. UU., 2026-12-24, región OCULTA): mar/us/spots.json solo
+      # con la variable de repositorio USA_ACTIVO = true; apagada, ni se pide.
+      - name: Mar de los spots de Florida (Copernicus GLOBAL)
+        if: ${{ vars.USA_ACTIVO == 'true' }}
+        env:
+          PYTHONUNBUFFERED: "1"
+          COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_USERNAME }}
+          COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_PASSWORD }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          node scripts/fuentes/puntos.mjs --region us > /tmp/puntos-us.json
+          python -I scripts/fuentes/descargar-ibi.py --region us --puntos /tmp/puntos-us.json --salida /tmp/mar-us
+          node scripts/fuentes/subir-storage.mjs /tmp/mar-us
       - name: Capas de NZ (Copernicus GLOBAL)
+        if: ${{ !cancelled() }}
         env:
           PYTHONUNBUFFERED: "1"
           COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_USERNAME }}
@@ -273,7 +386,7 @@ jobs:
   comparativa:
     needs: [mar]
     # Corre aunque `mar` se haya saltado (otra hora de cron) o haya fallado:
-    # la comparativa de Open-Meteo frente a MET Norway no depende de él.
+    # la comparativa de MET Norway contra las boyas no depende de él.
     if: >-
       always() && vars.AUTOMATION_PAUSED != 'true' && (
         (github.event_name == 'schedule' && github.event.schedule == '37 6 * * *' && vars.FUENTES_GRATUITAS == 'true') ||
@@ -290,22 +403,29 @@ jobs:
       - name: Archivar pronósticos y comparar con las boyas
         env:
           METNO_CONTACTO: ${{ vars.METNO_CONTACTO }}
-          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
         run: node scripts/fuentes/comparar-boyas.mjs ambos --dias 14
       # Periodo de la mar de fondo calibrado con las boyas (2026-11-19):
       # functions/_lib/periodo-boyas-datos.js solo cambia si algún cociente
       # se mueve más de un 3 %. Si falla, la comparativa se guarda igual.
       - name: Aprender el periodo de la mar de fondo con las boyas
         continue-on-error: true
-        env:
-          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
         run: node scripts/fuentes/periodo-boyas.mjs
+      # Módulo del viento (2027-01-01, CAD): benchmark fuera de muestra,
+      # fiabilidad diaria y campeón/aspirante contra los anemómetros de las
+      # boyas (datos-robots/viento/). Sin IA. Solo los domingos (o a mano
+      # con parte=comparativa): ~26 peticiones a Portus, < 10 s. Si falla,
+      # la comparativa se guarda igual.
+      - name: Módulo del viento (domingos)
+        continue-on-error: true
+        run: |
+          if [ "$(date -u +%u)" != 7 ] && [ "${{ github.event_name }}" != workflow_dispatch ]; then echo "Hoy no toca (solo los domingos)."; exit 0; fi
+          node scripts/viento/benchmark.mjs
       - name: Guardar la comparativa en el repo
         run: |
           git config user.name "Costaviva (comparativa de fuentes)"
           git config user.email "noreply@anthropic.com"
           HAY=0
-          git add datos-robots/fuentes
+          git add datos-robots/fuentes datos-robots/viento
           if ! git diff --cached --quiet; then git commit -qm "Comparativa de fuentes contra boyas [skip ci]"; HAY=1; fi
           # El periodo va en un commit aparte SIN [skip ci]: tiene que desplegar.
           git add functions/_lib/periodo-boyas-datos.js

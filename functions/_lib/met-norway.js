@@ -19,19 +19,23 @@
 //     a punto, leen la instantánea que deja el workflow fuentes-gratuitas.yml.
 //
 // Variables (inventario de lo que usa la app, PROXY_PERMITIDO de
-// open-meteo.js y las llamadas de servidor):
+// proxy-meteo.js y las llamadas de servidor):
 //   windspeed_10m / wind_speed_10m   <- wind_speed (m/s, se pasa a la unidad pedida)
 //   winddirection_10m / wind_direction_10m <- wind_from_direction (°)
 //   pressure_msl                     <- air_pressure_at_sea_level (hPa)
 //   cloudcover / cloud_cover         <- cloud_area_fraction (%)
 //   temperature_2m                   <- air_temperature (°C)
 //   precipitation                    <- next_1_hours.precipitation_amount de la
-//        hora ANTERIOR: en Open-Meteo `precipitation` es la suma de la hora
+//        hora ANTERIOR: en el formato de la app `precipitation` es la suma de la hora
 //        precedente; en MET, next_1_hours es la hora siguiente.
 // Las horas que MET no da (más allá de ~60 h solo da cada 6 h, y nada del
-// pasado) salen como null: nunca se interpola ni se inventa.
+// pasado) salen como null: nunca se interpola ni se inventa. Excepción
+// (2026-12-09, vista de tabla: «hay muchas celdas vacías»): la LLUVIA de
+// esos pasos de 6 h es un total (next_6_hours) y se reparte a partes iguales
+// entre sus 6 horas, así la suma es la de MET y no queda en blanco.
 
 import { ejeHorario, ventanaDeConsulta, etiquetaConDesfase, horaUTC, HORA_MS } from "./eje-horario.js";
+import { fetchConTiempo, TIEMPO } from "./fetch-con-tiempo.js";
 
 export const ATRIBUCION_MET_NORWAY = "Datos meteorológicos: MET Norway (CC BY 4.0)";
 export const ATRIBUCION_MET_NORWAY_HTML =
@@ -51,8 +55,14 @@ const VARIABLES = {
   cloudcover: "c", cloud_cover: "c",
   temperature_2m: "t",
   precipitation: "pr1",
+  // Rachas (2026-12-05): Locationforecast solo da wind_speed_of_gust en
+  // Escandinavia (comprobado en /complete para Bizkaia y Auckland). Se
+  // devuelven null con su unidad para no romper la forma; no cuentan como
+  // cubiertas. Desde el 2026-12-06 salen de ECMWF Open Data
+  // (rachas-ecmwf.js; fuentes.js).
+  wind_gusts_10m: "g",
 };
-export const VARIABLES_MET_NORWAY = new Set(Object.keys(VARIABLES));
+export const VARIABLES_MET_NORWAY = new Set(Object.keys(VARIABLES).filter((v) => VARIABLES[v] !== "g"));
 
 // Contacto del proyecto (Mikel, 2026-10-08): dirección de Costaviva, no
 // personal; llega al buzón del proyecto por Cloudflare Email Routing.
@@ -99,6 +109,7 @@ export function serieDesdeMet(json) {
       ws: d.wind_speed ?? null,
       wd: d.wind_from_direction ?? null,
       pr: e.data?.next_1_hours?.details?.precipitation_amount ?? null,
+      pr6: e.data?.next_1_hours ? null : e.data?.next_6_hours?.details?.precipitation_amount ?? null,
     });
   }
   if (!filas.length) return { inicio: null, horas: 0, ...Object.fromEntries(COLUMNAS_MET.map((k) => [k, []])) };
@@ -109,6 +120,15 @@ export function serieDesdeMet(json) {
     const i = Math.round((f.ms - inicio) / HORA_MS);
     if (i < 0 || i >= horas) continue;
     for (const k of COLUMNAS_MET) serie[k][i] = f[k];
+  }
+  // Total de 6 h repartido (solo en huecos: nunca pisa una hora con dato).
+  for (const f of filas) {
+    if (!Number.isFinite(f.pr6)) continue;
+    const i = Math.round((f.ms - inicio) / HORA_MS);
+    for (let k = 0; k < 6; k++) {
+      if (i + k >= horas) break;
+      if (serie.pr[i + k] === null) serie.pr[i + k] = Math.round((f.pr6 / 6) * 100) / 100;
+    }
   }
   return serie;
 }
@@ -121,15 +141,15 @@ function valorEn(serie, col, ms) {
   return v === undefined ? null : v;
 }
 
-const FACTOR_VIENTO = { kmh: 3.6, ms: 1, kn: 1.943844, mph: 2.236936 };
-const UNIDAD_VIENTO = { kmh: "km/h", ms: "m/s", kn: "kn", mph: "mp/h" };
+export const FACTOR_VIENTO = { kmh: 3.6, ms: 1, kn: 1.943844, mph: 2.236936 };
+export const UNIDAD_VIENTO = { kmh: "km/h", ms: "m/s", kn: "kn", mph: "mp/h" };
 const UNIDADES = { p: "hPa", t: "°C", c: "%", wd: "°", pr1: "mm" };
 
 const red1 = (v) => (v === null || v === undefined ? null : Math.round(v * 10) / 10);
 
 function valorVariable(serie, variable, ms, unidadViento) {
   const col = VARIABLES[variable];
-  if (!col) return null;
+  if (!col || col === "g") return null;
   if (col === "pr1") return red1(valorEn(serie, "pr", ms - HORA_MS));
   const v = valorEn(serie, col, ms);
   if (v === null) return null;
@@ -140,7 +160,7 @@ function valorVariable(serie, variable, ms, unidadViento) {
 
 function unidadDe(variable, unidadViento) {
   const col = VARIABLES[variable];
-  return col === "ws" ? UNIDAD_VIENTO[unidadViento] : UNIDADES[col] ?? "";
+  return col === "ws" || col === "g" ? UNIDAD_VIENTO[unidadViento] : UNIDADES[col] ?? "";
 }
 
 // Serie compacta + consulta (URLSearchParams) -> objeto con la forma de
@@ -186,7 +206,7 @@ export function serieAOpenMeteo(serie, sp, { lat, lon, elevacion = null, hourly 
 // origen propio de la petición (la Cache API de Cloudflare solo guarda
 // claves de su propio dominio). Sin cache/origen, pide siempre.
 // Devuelve el JSON de MET tal cual.
-export async function pedirMetNorway(lat, lon, { env = {}, fetchImpl = fetch, cache = null, origen = "", ahora = Date.now() } = {}) {
+export async function pedirMetNorway(lat, lon, { env = {}, fetchImpl = (url, opts) => fetchConTiempo(url, opts, TIEMPO.datos), cache = null, origen = "", ahora = Date.now() } = {}) {
   const url = urlMetNorway(lat, lon);
   const ua = userAgentMetNorway(env);
   const clave = cache && origen ? new Request(`${origen}/_cache/metno?lat=${r2(lat)}&lon=${r2(lon)}`) : null;

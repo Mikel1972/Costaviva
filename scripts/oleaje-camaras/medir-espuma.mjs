@@ -3,8 +3,9 @@
 // camaras.mjs), la convierte en metros de ola en el spot con la calibración
 // (calibracion.mjs) y la guarda (2026-10-08, "Si hay cámara, utiliza
 // nuestro cálculo"). Lo corre .github/workflows/espuma-camaras.yml cada 30
-// min con luz. SIN IA y sin API de pago: streams y fotos públicas, Open-Meteo
-// (con OPEN_METEO_API_KEY si existe) y las boyas de Copernicus Marine In Situ
+// min con luz. SIN IA y sin API de pago: streams y fotos públicas, el
+// oleaje de Copernicus Marine (IBI y GLOBAL, functions/_lib/fuentes.js;
+// nunca Open-Meteo) y las boyas de Copernicus Marine In Situ
 // (boyas-copernicus.py, fichero --boyas).
 //
 // Qué deja:
@@ -37,18 +38,18 @@ import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readd
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { medirEspuma, medirEspumaDinamica, huella, similitud, SIMILITUD_MINIMA } from "./espuma.mjs";
+import { medirEspuma, medirEspumaDinamica, huellaEncuadre, elegirEncuadre, similitud, SIMILITUD_MINIMA } from "./espuma.mjs";
 import { CAMARAS, camarasConLuz } from "./camaras.mjs";
 import {
   calibrarTodo, estimarAltura, claveCalibracion, emparejarEtiquetaSpot, elevacionSolar, ELEVACION_MINIMA, ERROR_MINIMO_POCOS_DATOS,
   ruidoCamara, camaraSustituyeModelo, etiquetasClaudeParaCalibrar,
-  muestrasCoefCosta, correlacionFondo,
+  muestrasCoefCosta, correlacionFondo, etiquetasClaudeSoloCoefCosta,
 } from "./calibracion.mjs";
 import { CAMARAS_OLEAJE, BANDAS_OLA, FUENTE_POR_SPOT } from "../../functions/_lib/oleaje-camaras.js";
 import { aprenderCoefCosta, coefCostaDe, verificarCoefCosta } from "../../functions/_lib/coef-costa.js";
 import { aprenderRelaciones } from "../../functions/_lib/coherencia-vecinos.js";
 import { verdades, parear, aprenderSesgo } from "./sesgo-plazo.mjs";
-import { SPOTS, factorOleaje } from "../../functions/prevision.js";
+import { SPOTS } from "../../functions/prevision.js";
 import { pedirDatosMeteo, fuenteDeVariable } from "../../functions/_lib/fuentes.js";
 import { coeficienteAbrigo } from "../../functions/_lib/oleaje-costero.js";
 
@@ -141,25 +142,26 @@ export function jpegDeFrame(rgb) {
 }
 
 const huellasRef = new Map();
-function huellaReferencia(ref) {
-  if (!huellasRef.has(ref)) {
-    const [rgb] = framesDeFichero(join(RAIZ, "scripts", "oleaje-camaras", "referencias", `${ref}.jpg`));
-    huellasRef.set(ref, rgb ? huella(rgb, ANCHO, ALTO) : null);
+function huellaReferencia(e) {
+  const clave = `${e.ref}|${JSON.stringify(e.zonaHuella || null)}`;
+  if (!huellasRef.has(clave)) {
+    const [rgb] = framesDeFichero(join(RAIZ, "scripts", "oleaje-camaras", "referencias", `${e.ref}.jpg`));
+    huellasRef.set(clave, rgb ? huellaEncuadre(rgb, ANCHO, ALTO, e) : null);
   }
-  return huellasRef.get(ref);
+  return huellasRef.get(clave);
 }
 
 // Encuadre al que pertenece un fotograma: el de mayor similitud, si pasa el
-// umbral y gana al segundo por MARGEN_SIMILITUD.
+// umbral y gana al segundo por MARGEN_SIMILITUD (elegirEncuadre, espuma.mjs).
+// Cada encuadre compara con SU huella (por zona estable o la de siempre).
 function encuadreDeFrame(rgb, cam, umbral) {
-  if (!cam.encuadres.length) return { encuadre: null, similitud: -1 };
-  const h = huella(rgb, ANCHO, ALTO);
-  const sims = cam.encuadres
-    .map((e) => ({ e, s: similitud(huellaReferencia(e.ref), h) ?? -1 }))
-    .sort((a, b) => b.s - a.s);
-  const [mejor, segundo] = sims;
-  const ok = mejor.s >= umbral && (!segundo || mejor.s - segundo.s >= MARGEN_SIMILITUD);
-  return { encuadre: ok ? mejor.e : null, similitud: +mejor.s.toFixed(3) };
+  const cache = new Map();
+  const simDe = (e) => {
+    const k = JSON.stringify(e.zonaHuella || null);
+    if (!cache.has(k)) cache.set(k, huellaEncuadre(rgb, ANCHO, ALTO, e));
+    return similitud(huellaReferencia(e), cache.get(k));
+  };
+  return elegirEncuadre(cam.encuadres, simDe, umbral, MARGEN_SIMILITUD);
 }
 
 function resumir(porEncuadre, extra = {}) {
@@ -168,7 +170,7 @@ function resumir(porEncuadre, extra = {}) {
     const usar = ok.length ? ok : d.medidas;
     const estado = ok.length
       ? "ok"
-      : ["orilla", "sin_luz", "otro_encuadre", "dudosa"].find((e) => d.medidas.some((m) => m.estado === e)) || "dudosa";
+      : ["saturada", "orilla", "sin_luz", "otro_encuadre", "dudosa"].find((e) => d.medidas.some((m) => m.estado === e)) || "dudosa";
     // Fotograma para la miniatura: el de espuma mediana entre los usados.
     const orden = usar.map((m) => ({ m, i: d.medidas.indexOf(m) })).sort((a, b) => (a.m.espuma ?? 0) - (b.m.espuma ?? 0));
     const elegido = orden[Math.floor(orden.length / 2)];
@@ -199,7 +201,8 @@ export async function medirHls(id, cam) {
   let mejorSim = -1;
   let ultimoError = null;
   try {
-    for (let intento = 1; intento <= INTENTOS; intento++) {
+    const intentos = cam.intentos || INTENTOS;
+    for (let intento = 1; intento <= intentos; intento++) {
       let frames = [];
       try {
         const ts = join(dir, `s${intento}.ts`);
@@ -215,7 +218,7 @@ export async function medirHls(id, cam) {
         mejorSim = Math.max(mejorSim, s);
         if (encuadre) {
           const d = (porEncuadre[encuadre.id] ||= { medidas: [], frames: [], similitud: s });
-          d.medidas.push(medirEspuma(f, ANCHO, ALTO, encuadre.roi));
+          d.medidas.push(medirEspuma(f, ANCHO, ALTO, encuadre.roi, { guardaSaturada: cam.region === "es" && !encuadre.sinGuardaSaturada }));
           d.frames.push(f);
           d.similitud = Math.max(d.similitud, s);
         } else if (cam.dinamico) {
@@ -226,9 +229,11 @@ export async function medirHls(id, cam) {
           }
         }
       }
-      const completos = cam.encuadres.length > 0 && cam.encuadres.every((e) => (porEncuadre[e.id]?.medidas.length || 0) >= MIN_FRAMES_ENCUADRE);
+      const conFrames = (e) => (porEncuadre[e.id]?.medidas.length || 0) >= MIN_FRAMES_ENCUADRE;
+      // Ronda larga (Donostia, 2027-01-01): basta con haber medido un plano.
+      const completos = cam.encuadres.length > 0 && (cam.bastaUnEncuadre ? cam.encuadres.some(conFrames) : cam.encuadres.every(conFrames));
       if (completos) break;
-      if (intento < INTENTOS) await espera(INTERVALO_MS);
+      if (intento < intentos) await espera(INTERVALO_MS);
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -283,20 +288,18 @@ export async function medirImagen(id, cam) {
     }
     const { encuadre, similitud: s } = encuadreDeFrame(rgb, cam, SIMILITUD_IMAGEN_FIJA);
     if (!encuadre) return [{ encuadre: cam.encuadres[0].id, espuma: null, estado: "otro_encuadre", similitud: s, fechaFoto, frames: 1 }];
-    return resumir({ [encuadre.id]: { medidas: [medirEspuma(rgb, ANCHO, ALTO, encuadre.roi)], frames: [rgb], similitud: s } }, { fechaFoto });
+    return resumir({ [encuadre.id]: { medidas: [medirEspuma(rgb, ANCHO, ALTO, encuadre.roi, { guardaSaturada: cam.region === "es" && !encuadre.sinGuardaSaturada })], frames: [rgb], similitud: s } }, { fechaFoto });
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 }
 
-// Entorno para pedir el mar de una región: en NZ siempre Open-Meteo (las
-// fuentes gratuitas de mar son Copernicus IBI, que no cubre NZ) y sin
-// sea_level_height_msl (la marea de NZ es la de LINZ).
-export function envMarRegion(region, env = process.env) {
-  if (region !== "nz") return env;
-  const e = { ...env, FUENTE_MAR: "openmeteo" };
-  delete e.FUENTE_OLEAJE; delete e.FUENTE_TEMP_AGUA; delete e.FUENTE_MAREA; delete e.FUENTE_CORRIENTE;
-  return e;
+// Entorno para pedir el mar de una región: el mismo en España y NZ (Copernicus
+// IBI y GLOBAL, functions/_lib/fuentes.js elige la instantánea por la
+// latitud). En NZ sin sea_level_height_msl (la marea es la de LINZ). Antes del
+// 2026-12-14 NZ forzaba Open-Meteo; ya no.
+export function envMarRegion(region, env = process.env) { // eslint-disable-line no-unused-vars
+  return env;
 }
 
 // Mar abierto del modelo en la hora actual en los spots de las cámaras
@@ -333,7 +336,7 @@ async function marAbiertoRegion(ids, region) {
     if (!h || idx < 0) return;
     const hs = h.wave_height?.[idx] ?? null;
     const dir = h.wave_direction?.[idx] ?? null;
-    const hsCorregida = hs === null ? null : +(hs * factorOleaje(s.lat, s.lon, fuente)).toFixed(2);
+    const hsCorregida = hs === null ? null : +hs.toFixed(2);
     // Coeficiente PREVIO del sitio que ve la cámara: 1 si la zona medida es
     // expuesta (Berria aunque el spot sea la bahía de Santoña); si no, el
     // de oleaje-costero.js (1 si el spot no está en la tabla).
@@ -408,21 +411,26 @@ async function archivarPrevisionDia(ahora = Date.now()) {
     const datos = await pedirDatosMeteo("marine",
       `latitude=${spots.map((x) => x.lat).join(",")}&longitude=${spots.map((x) => x.lon).join(",")}&hourly=wave_height,wave_period,wave_direction&timezone=UTC&forecast_days=3`, { env });
     const lista = Array.isArray(datos) ? datos : [datos];
-    const fuente = fuenteDeVariable("marine", "wave_height", env);
     ids.forEach((id, i) => {
       const h = lista[i]?.hourly, sp = spots[i];
       if (!h?.time) return;
       const orilla = new Array(72).fill(null);
+      // Mar de fuera previsto (2027-01-01): con él se puntúa la previsión por
+      // plazo del modelo físico frente a la tradicional (aprender-ola-rompiente).
+      const hsF = new Array(72).fill(null), tF = new Array(72).fill(null), dF = new Array(72).fill(null);
       h.time.forEach((t, j) => {
         const k = Math.round((Date.parse(`${t}:00Z`) - desde) / 3600e3);
         const hs = h.wave_height?.[j];
         if (k < 0 || k >= 72 || !Number.isFinite(hs)) return;
-        const hsC = hs * factorOleaje(sp.lat, sp.lon, fuente);
+        const hsC = hs;
         const ap = coefCostaDe(COEF_COSTA, id, hsC, h.wave_period?.[j] ?? null);
         const coef = ap ? ap.coef : CAMARAS_OLEAJE[id].expuesta ? 1 : coeficienteAbrigo(sp.slug, h.wave_direction?.[j] ?? null);
         orilla[k] = +(hsC * coef).toFixed(2);
+        hsF[k] = +hs.toFixed(2);
+        if (Number.isFinite(h.wave_period?.[j])) tF[k] = +h.wave_period[j].toFixed(1);
+        if (Number.isFinite(h.wave_direction?.[j])) dF[k] = Math.round(h.wave_direction[j]);
       });
-      camaras[id] = { spot: sp.slug, orilla };
+      camaras[id] = { spot: sp.slug, orilla, hs: hsF, periodo: tF, dir: dF };
     });
   }
   mkdirSync(DIR_PRONOSTICOS, { recursive: true });
@@ -534,7 +542,9 @@ function escribirRelaciones(etiquetas) {
 }
 
 function escribirCalibracion(fecha, historial, etiquetas, calibracion) {
-  escribirCoefCosta(historial, etiquetas);
+  // Más las de Claude de fotogramas `saturada` (solo para el coeficiente de
+  // costa: la banda vale, la espuma no). 2027-01-01.
+  escribirCoefCosta(historial, [...etiquetas, ...etiquetasClaudeSoloCoefCosta(leerJsonl(FICHERO_ETIQUETAS_CLAUDE), BANDAS_OLA.map((b) => b.id))]);
   escribirRelaciones(etiquetas);
   const sesgo = escribirSesgoPlazo(historial, etiquetas);
   writeFileSync(join(dirname(SALIDA), "calibracion.json"), JSON.stringify({

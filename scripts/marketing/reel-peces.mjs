@@ -23,14 +23,17 @@ import { regionPorCoordenadas as regionDeCoordenadas, REGIONES as REGIONES_APP }
 // render.mjs (Playwright) se importa solo al montar: los tests no lo tienen instalado.
 import { mejorTramo } from "./pieza-datos.mjs";
 import * as VA from "../../assets/js/ventana-actividad.js";
+import "../../assets/js/caudal-nivel.js";
+import "../../assets/datos/caudal-normal.js";
 import { instanteMadrid, campanaDePieza, MARCA_ENLACE, piezaAPreparar, apuntarGenerada } from "./calendario.mjs";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const RAIZ_REPO = join(__dirname, "..", "..");
 const PLANTILLA = pathToFileURL(join(__dirname, "plantillas", "reel-peces.html")).href;
 const DURACION = 13; // segundos
 const FPS = 30;
-// Río de cada spot (copia de RIOS[].spotCosta de index.html para los que tienen caudal real).
+// Río de cada spot (subconjunto de assets/datos/rios.json: los del reel, con caudal real).
 const RIO_SPOT = { ribadesella: ["sella", "Sella"], suances: ["besaya", "Besaya"], santander: ["pas", "Pas"], santona: ["ason", "Asón"], ribadeo: ["eo", "Eo"], cullera: ["jucar", "Júcar"], valencia: ["turia", "Turia"], burriana: ["mijares", "Mijares"] };
 
 // Argumentos --nombre valor; en el workflow llegan por variables de entorno.
@@ -64,9 +67,12 @@ export function indiceDeEspecie(datos, horas, spot, horaISO, id) {
   return { puntuacion, nivel: globalThis.NivelIndice.nivelPesca(puntuacion), especie: especie.nombres.es, mejorTramo: mejorTramo(barras) };
 }
 
-export function textoCaudal(c) {
+export function textoCaudal(c, clave = null, fecha = null) {
   if (!c || typeof c.caudal !== "number") return null;
-  const nivel = c.umbralAlto && c.caudal >= c.umbralAlto ? "crecido" : c.umbralBajo && c.caudal < c.umbralBajo ? "caudal bajo" : "caudal normal";
+  // assets/js/caudal-nivel.js: frente al caudal normal histórico del mes y
+  // sus niveles oficiales. Sin ninguna referencia, sin calificativo.
+  const k = globalThis.CaudalNivel.clasificar(c, { clave, fecha });
+  const nivel = k.grado === "riada" ? "riada" : k.nivel === "alto" ? "crecido" : k.nivel === "bajo" ? "caudal bajo" : k.nivel === "normal" ? "caudal normal" : "caudal actual";
   return { val: `${num(c.caudal)} m³/s`, sub: nivel };
 }
 
@@ -79,7 +85,7 @@ async function datosDeSpot(slug, fecha, hora, prevision, especiesDatos) {
   const spot = prevision.spots.find((s) => s.slug === slug);
   if (!spot) throw new Error(`No está ${slug} en /prevision`);
   const bloque = [...spot.bloques].sort((a, b) => Math.abs(new Date(a.horaISO) - new Date(horaISO)) - Math.abs(new Date(b.horaISO) - new Date(horaISO)))[0];
-  const caudal = rio ? textoCaudal(prevision.caudales?.[rio[0]]) : null;
+  const caudal = rio ? textoCaudal(prevision.caudales?.[rio[0]], rio[0], fecha) : null;
   const { horas } = await resumenDeSpot(slug, especiesDatos, horaISO);
   const resumen = indiceDeEspecie(especiesDatos, horas, spot, horaISO, ESPECIE);
   const dia = horas.filter((h) => h.hora.startsWith(fecha) && typeof h.nivelMar === "number");
@@ -175,7 +181,7 @@ async function main() {
 
   // Spot: el forzado o el siguiente de la rotación en el que haya todos los
   // datos y la lubina esté de temporada.
-  const prevision = await (await fetch(`${BASE_URL}/prevision`)).json();
+  const prevision = await (await fetchConTiempo(`${BASE_URL}/prevision`, {}, TIEMPO.propia)).json();
   const especiesDatos = leerEspecies();
   const forzado = arg("spot", "");
   const candidatos = forzado ? [forzado] : ordenRotacion(spotsEspana(), rotacion.historial || (rotacion.ultimoSpot ? [{ slug: rotacion.ultimoSpot, fecha: (rotacion.fecha || "").slice(0, 10) }] : []), fecha);
@@ -196,7 +202,7 @@ async function main() {
     ola: { val: `${num(bloque.altura[0])}–${num(bloque.altura[1])} m`, sub: `periodo ${bloque.periodo} s · ${bloque.dirOla.split(" ")[0]}` },
     agua: { val: `${num(bloque.tempAgua)} °C`, sub: `viento ${bloque.viento} km/h ${bloque.dirViento}` },
     indice: { puntuacion: resumen.puntuacion, nivel: resumen.nivel, especie: resumen.especie, tramo: resumen.mejorTramo ? `Mejores horas: ${resumen.mejorTramo.texto}` : "" },
-    credito: `${creditoVideo} · Datos: Open-Meteo (CC BY 4.0)${rio ? " · Confederación Hidrográfica" : ""}`,
+    credito: `${creditoVideo} · Datos: MET Norway (CC BY 4.0) · E.U. Copernicus Marine Service${rio ? " · Confederación Hidrográfica" : ""}`,
   };
   console.log(JSON.stringify({ ...datos, marea: { ...datos.marea, serie: `${dia.length} horas` } }, null, 1));
 
@@ -257,7 +263,7 @@ async function main() {
     `🔗 Mareas, olas, cámaras e índice de pesca en tiempo real, 14 días gratis: ${MARCA_ENLACE}`,
     "",
     "El índice es una orientación con reglas públicas, no una garantía.",
-    `${creditoVideo} · Datos: Open-Meteo (CC BY 4.0)`,
+    `${creditoVideo} · Datos: MET Norway (CC BY 4.0) · E.U. Copernicus Marine Service`,
     "",
     // Pocos y con público (2026-11-19): Instagram recomienda unos 5. #pesca
     // (~3,7 M publicaciones) y #surfcasting (~280 mil); fuera #spinning, que

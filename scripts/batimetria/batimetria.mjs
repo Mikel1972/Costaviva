@@ -22,6 +22,7 @@ export const UA = "Costaviva-batimetria/1.0 (+https://costaviva.org; datos@costa
 import {
   EMODNET_WCS, M_POR_GRADO, valorRejilla, latFila, lonCol, parsearWcsTexto, urlWcs,
 } from "../../assets/js/batimetria-calculo.js";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 // Lo puro vive en assets/js/batimetria-calculo.js (lo usa también el navegador).
 export {
   EMODNET_WCS, valorRejilla, latFila, lonCol, parsearWcsTexto, urlWcs,
@@ -53,7 +54,7 @@ async function pedir(url, intentos = 4) {
   let ultimo;
   for (let k = 0; k < intentos; k++) {
     try {
-      const r = await fetch(url, { headers: { "User-Agent": UA } });
+      const r = await fetchConTiempo(url, { headers: { "User-Agent": UA } }, TIEMPO.descarga);
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return await r.text();
     } catch (e) {

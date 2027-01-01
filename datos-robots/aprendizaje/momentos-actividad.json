@@ -1,10 +1,32 @@
 {
- "generado_en": "2026-11-30T16:10:22.036Z",
- "semana": "2026-W49",
+ "generado_en": "2026-12-28T13:41:26.474Z",
+ "semana": "2026-W53",
  "nota": "Momentos de actividad: cada picada (picadas_pesca, con marea y condiciones de esa hora) y cada captura con hora, contados por marea (subiendo/bajando), franja de 3 h, fase de luna y tendencia de la presión. Solo grupos de 3 personas distintas o más; nunca lugar ni fecha. Código: scripts/aprendizaje/momentos.mjs.",
- "total_momentos": 12,
- "grupos": [],
- "grupos_retenidos": 21,
+ "total_momentos": 28,
+ "grupos": [
+  {
+   "variable": "luna",
+   "valor": "Menguante",
+   "picadas": 9,
+   "capturas": 10,
+   "personas": 3
+  },
+  {
+   "variable": "presion",
+   "valor": "estable",
+   "picadas": 12,
+   "capturas": 13,
+   "personas": 3
+  },
+  {
+   "variable": "solunar",
+   "valor": "ninguno",
+   "picadas": 12,
+   "capturas": 11,
+   "personas": 3
+  }
+ ],
+ "grupos_retenidos": 37,
  "por_especie": [],
- "especies_retenidas": 5
+ "especies_retenidas": 7
 }

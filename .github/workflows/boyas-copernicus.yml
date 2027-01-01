@@ -46,7 +46,7 @@ jobs:
       - name: Últimas medidas de las boyas
         run: |
           mkdir -p /tmp/boyas
-          python3 scripts/oleaje-camaras/boyas-copernicus.py --salida /tmp/boyas/copernicus.json --horas 6
+          python3 scripts/oleaje-camaras/boyas-copernicus.py --salida /tmp/boyas/copernicus.json --horas 6 --salida-serie /tmp/boyas/serie-24h.json --serie-horas 24
       - name: Subir a Supabase Storage (bucket fuentes-gratuitas)
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

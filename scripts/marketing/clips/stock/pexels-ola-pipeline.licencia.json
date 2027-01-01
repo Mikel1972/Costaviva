@@ -1,0 +1,16 @@
+{
+  "clip": "2026-12-28-cuanto-mide-esta-ola.mp4 (assets/marketing/reels/datos)",
+  "origen": "https://www.pexels.com/video/ocean-waves-crashing-exuberantly-38954428/",
+  "licencia": "Licencia de Pexels: uso gratuito, también comercial, sin atribución obligatoria (https://www.pexels.com/license/)",
+  "personas": "Dos surfistas a contraluz y lejos; sin cara reconocible.",
+  "persona_identificable": false,
+  "edicion": "Recorte 1200x2133 (x 660, y 1120) de 2160x3840, 1080x1920, cámara lenta x2 con interpolación, congelados, barridos y tabla de datos de Costaviva.",
+  "musica": {
+    "tema": "How Does it Feel",
+    "autor": "Michael Ramir C.",
+    "origen": "https://assets.mixkit.co/music/954/954.mp3",
+    "licencia": "Mixkit Stock Music Free License (https://mixkit.co/license/#musicFree): uso comercial en vídeo, sin atribución obligatoria",
+    "edicion": "Desde el segundo 8, 25,4 s, normalizada a -16 LUFS con fundido final"
+  },
+  "fecha": "2026-12-28"
+}

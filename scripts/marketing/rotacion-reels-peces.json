@@ -1,7 +1,7 @@
 {
-  "ultimoSpot": "aguarda",
-  "ultimoClip": "pexels-dorada.mp4",
-  "fecha": "2026-11-27T17:14:40.507Z",
+  "ultimoSpot": "alboraya",
+  "ultimoClip": "pexels-jureles-azules-roca.mp4",
+  "fecha": "2026-12-18T17:14:48.240Z",
   "historial": [
     {
       "slug": "acoruna",
@@ -10,6 +10,14 @@
     {
       "slug": "aguarda",
       "fecha": "2026-11-28"
+    },
+    {
+      "slug": "aguilas",
+      "fecha": "2026-12-12"
+    },
+    {
+      "slug": "alboraya",
+      "fecha": "2026-12-19"
     }
   ]
 }

@@ -72,7 +72,7 @@ async function piezaDelReelNZ(tipo, objetivo) {
       caption: [`Worth heading to ${nombre} at 7am? Fishing index ${resumen.puntuacion}/100, top species: ${resumen.especie}.`,
         ...(resumen.avisoOla ? [resumen.avisoOla] : []), "", CLAIMS_EN[0],
         "The index is a guide built on public rules, not a guarantee.", `🔗 Try it free for 14 days: ${MARCA_ENLACE}`, "",
-        "Data: Open-Meteo (CC BY 4.0) · Tides: sourced from LINZ data (CC BY 4.0)", "", `${HASHTAGS_NZ} ${hashtagZona(zona)}`.trim()],
+        "Data: MET Norway (CC BY 4.0) · E.U. Copernicus Marine Service · Tides: sourced from LINZ data (CC BY 4.0)", "", `${HASHTAGS_NZ} ${hashtagZona(zona)}`.trim()],
       nombre: `condiciones-${slug}`,
     };
   }

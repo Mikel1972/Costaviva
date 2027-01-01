@@ -45,8 +45,21 @@ const CAMARAS_ES = {
     ],
   },
   donostia: {
-    tipo: "hls", url: DIPU("GIP_zurriola_169"), boyas: BOYA_GIPUZKOA,
+    // Ronda de ~8 planos que se repite cada ~5 min (fotogramas del
+    // 2027-01-01 11:40-11:55 UTC): por eso mira hasta 16 segmentos (~5,5 min)
+    // y para en cuanto mide un plano (`bastaUnEncuadre`).
+    tipo: "hls", url: DIPU("GIP_zurriola_169"), boyas: BOYA_GIPUZKOA, intentos: 16, bastaUnEncuadre: true,
     encuadres: [
+      // (2027-01-01) Hacia Ulia con el edificio acristalado abajo a la
+      // derecha: el plano más reconocible de la ronda (huella 0,99 entre sus
+      // fotogramas, 0,70 el siguiente). Huella solo del monte, los edificios
+      // y el acristalado (zonaHuella, espuma.mjs), nunca del mar. ROI: la
+      // rompiente de la izquierda, por encima de la orilla curva.
+      {
+        id: "kiosko", ref: "donostia-kiosko", similitudMinima: 0.95,
+        zonaHuella: [{ x0: 0, y0: 0.08, x1: 1, y1: 0.45 }, { x0: 0.72, y0: 0.45, x1: 1, y1: 0.95 }],
+        roi: { x0: 0.0, y0: 0.47, x1: 0.45, y1: 0.6 },
+      },
       // Hacia Ulia: solo un trozo de mar a la derecha (poco fiable, se deja).
       { id: "principal", ref: "donostia", roi: { x0: 0.8, y0: 0.38, x1: 1.0, y1: 0.44 } },
       // De frente al mar: la zona de rompientes, sin la orilla (y > 0,5).
@@ -57,7 +70,18 @@ const CAMARAS_ES = {
     // El 2026-10-08 el stream de Orio daba 404 en la chunklist todo el día:
     // se deja configurada; si sigue caída, simplemente no hay lectura.
     tipo: "hls", url: DIPU("GIP_orio_169"), boyas: BOYA_GIPUZKOA,
-    encuadres: [{ id: "principal", ref: "orio", roi: { x0: 0.5, y0: 0.55, x1: 1.0, y1: 0.63 } }],
+    encuadres: [
+      { id: "principal", ref: "orio", roi: { x0: 0.5, y0: 0.55, x1: 1.0, y1: 0.63 } },
+      // (2027-01-01) El mismo monte, como se ve ahora (la ronda pasa por él
+      // con varios zooms: solo vale el de la referencia, umbral 0,97). Huella
+      // del monte y su pie, sin el mar; con temporal la espuma llenaba la
+      // mitad inferior y la huella de siempre no pasaba de 0,6.
+      {
+        id: "monte", ref: "orio-monte", similitudMinima: 0.97,
+        zonaHuella: [{ x0: 0, y0: 0.1, x1: 0.75, y1: 0.5 }],
+        roi: { x0: 0.45, y0: 0.56, x1: 0.95, y1: 0.65 },
+      },
+    ],
   },
   zarautz: {
     // Barre la playa sin repetir plano (15 planos en 7 minutos el
@@ -97,7 +121,19 @@ const CAMARAS_ES = {
   },
   mutriku: {
     tipo: "hls", url: DIPU("GIP_mutrikukaia_169"), boyas: BOYA_GIPUZKOA,
-    encuadres: [{ id: "principal", ref: "mutriku", roi: { x0: 0.6, y0: 0.37, x1: 1.0, y1: 0.44 } }],
+    encuadres: [
+      { id: "principal", ref: "mutriku", roi: { x0: 0.6, y0: 0.37, x1: 1.0, y1: 0.44 } },
+      // (2027-01-01) El paseo del puerto tal como sale ahora: el dique llega
+      // hasta x≈0,72 (en la referencia de octubre acababa en 0,55) y el ROI
+      // antiguo caería en su muro. Huella del dique, los edificios y el
+      // horizonte, sin el suelo del paseo (las sombras con sol lo cambian) ni
+      // el mar. ROI: el mar abierto al final del dique.
+      {
+        id: "paseo", ref: "mutriku-paseo", similitudMinima: 0.93,
+        zonaHuella: [{ x0: 0, y0: 0.3, x1: 1, y1: 0.36 }, { x0: 0, y0: 0.36, x1: 0.72, y1: 0.55 }],
+        roi: { x0: 0.8, y0: 0.385, x1: 1.0, y1: 0.425 },
+      },
+    ],
   },
   mundaka: {
     // KOSTASystem (AZTI / Diputación de Bizkaia): mira a la barra de la ría
@@ -110,14 +146,28 @@ const CAMARAS_ES = {
     // Isurki (Diputación de Bizkaia). Rompiente exterior arriba a la
     // derecha; la playa queda a la izquierda de x≈0,6 (más con bajamar).
     tipo: "imagen", url: "https://pyscada.isurki.com/static/pyscada/sirena/aditu/BakioNAS/last/bakio.1.snap.last.thumb.jpeg", boyas: BOYA_BIZKAIA,
-    encuadres: [{ id: "principal", ref: "bakio", roi: { x0: 0.75, y0: 0.22, x1: 1.0, y1: 0.45 } }],
+    // Imagen velada: todo el recorte es claro y sin color también sin
+    // temporal, así que la regla de «zona llena de espuma» (espuma.mjs,
+    // `saturada`) no le vale: la referencia de octubre ya saldría saturada.
+    encuadres: [{ id: "principal", ref: "bakio", sinGuardaSaturada: true, roi: { x0: 0.75, y0: 0.22, x1: 1.0, y1: 0.45 } }],
   },
   sopelana: {
     // Detectia/AZTI (imagen fija cada ~15 min). La app enseña el vídeo de
     // IPCamLive (Atxabiribil), que tiene gotas y el acantilado delante; para
     // medir se usa esta, que ve toda la rompiente.
     tipo: "imagen", url: "https://detectia.net/img/webcam-sopelana-azti3.webp", boyas: BOYA_BIZKAIA,
-    encuadres: [{ id: "principal", ref: "sopelana", roi: { x0: 0.12, y0: 0.3, x1: 0.5, y1: 0.44 } }],
+    encuadres: [
+      { id: "principal", ref: "sopelana", roi: { x0: 0.12, y0: 0.3, x1: 0.5, y1: 0.44 } },
+      // (2027-01-01) Plano más cerrado e inclinado, sin la arena (el de las
+      // 15:04 de «Etiquetas de Claude» en CLAUDE.md): la mitad de las fotos
+      // desde el 10/12. Huella de la vegetación de abajo; ROI en la
+      // rompiente de la derecha, por encima de la vegetación.
+      {
+        id: "cerrado", ref: "sopelana-cerrado", similitudMinima: 0.9,
+        zonaHuella: [{ x0: 0, y0: 0.4, x1: 0.5, y1: 1 }, { x0: 0.5, y0: 0.75, x1: 1, y1: 1 }],
+        roi: { x0: 0.5, y0: 0.34, x1: 1.0, y1: 0.6 },
+      },
+    ],
   },
   berria: {
     // Playa de Berria (Santoña), IPCamLive "webcamberria". Es la playa
@@ -209,7 +259,7 @@ export const NO_SIRVEN_NZ = {
   // comun); para medirlas haría falta además su referencia y su ROI.
   "nz-hauraki-whangamata-beach": "solo ENLACE sin permiso escrito de Destination Hauraki Coromandel (petición en cola); no se analiza",
   "nz-raglan-bar": "solo ENLACE: directo de YouTube del Raglan Sport Fishing Club, sin permiso escrito; no se analiza",
-  "nz-castlepoint-lighthouse": "directo de YouTube embebido con permiso escrito (2026-11-07), nunca analizado (condiciones de YouTube); además no ve rompiente (fotograma del 2026-10-12)",
+  "nz-castlepoint-lighthouse": "directo de YouTube, solo enlace desde el 2026-12-17 (cookies de YouTube; había permiso escrito del 2026-11-07 para embeber), nunca analizado (condiciones de YouTube); además no ve rompiente (fotograma del 2026-10-12)",
   "nz-gw-beacon-hill": "solo ENLACE sin permiso escrito de Greater Wellington (petición en cola); no se analiza",
   "nz-nelson-harbour": "solo ENLACE sin permiso escrito de Nelson City Council; además puerto en calma, sin rompiente",
   "nz-southloop-ocean-beach": "solo ENLACE (repaso del 2026-10-12): sin referencia ni ROI; costa rocosa sin rompiente libre",
@@ -224,6 +274,10 @@ export const NO_SIRVEN_NZ = {
   "nz-windy-taylors-mistake": "solo ENLACE a windy.com (sin permiso para analizar)",
   "nz-windy-westport": "solo ENLACE a windy.com (sin permiso para analizar)",
   "nz-bowentown-bar": "solo ENLACE a la página de Waihi Beach Coastguard (sin permiso para analizar)",
+  // 2026-12-01: del buscador (Issue #679).
+  "nz-windy-muriwai": "solo el reproductor de Windy (sin permiso para analizar)",
+  "nz-livenzcams-caroline-bay": "directo de YouTube: solo ENLACE y nunca analizado (condiciones de YouTube)",
+  "nz-oamaru-sumpter-wharf": "directo de YouTube: solo ENLACE y nunca analizado (condiciones de YouTube); además apunta a la colonia del muelle, sin rompiente",
   // DESCARTADAS en el repaso de día del 2026-10-12 (07:30-07:50 NZDT): no
   // están en camaras-nz.js (clave nz-descartada-<id>). No se rodea ningún
   // bloqueo; si cambian, se revisan otra vez.
