@@ -475,7 +475,7 @@ const usuario = sesionInicial.session.user;
 let estadoPlan = null;
 try {
   const { data: estado, error } = await supabase.rpc("mi_estado_suscripcion");
-  if (!error && estado) estadoPlan = estado;
+  if (!error && estado) { estadoPlan = estado; window.estadoPlan = estado; } // «Hoy voy a por…» lo lee
 } catch (e) {
   console.error("mi_estado_suscripcion falló, se deja ver todo:", e);
 }

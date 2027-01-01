@@ -74,3 +74,39 @@ test("mapa: «Hoy voy a por…» → especie → mejores spots de hoy y su ficha
     await ctx.close();
   }
 });
+
+test("cuenta gratis: solo el mejor spot de hoy, y «con Premium ves N más»", async () => {
+  const ctx = await navegador.newContext(MOVIL);
+  await prepararContexto(ctx);
+  await ctx.route("https://imncbmizxkorotpeisic.supabase.co/rest/v1/rpc/mi_estado_suscripcion", (r) => r.fulfill({
+    status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" },
+    body: JSON.stringify(r.request().method() === "OPTIONS" ? {} : { estado: "sin_suscripcion", plan: "gratis", con_acceso: false, premium: false, ambito: null, spot_gratis: null, spot_gratis_ofrecido: false }),
+  }));
+  await ctx.route(`${ORIGEN}/hoy-especie*`, (route) => {
+    const q = new URL(route.request().url()).searchParams;
+    const n = NOTAS[q.get("spot")] ?? 30;
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
+      spot: { slug: q.get("spot"), nombre: q.get("spot")[0].toUpperCase() + q.get("spot").slice(1) },
+      indice: { puntuacion: n - 10, nivel: "medio" }, mejorHora: { dia: "hoy", hora: "07:00", puntuacion: n, nivel: n >= 60 ? "bueno" : "medio" },
+    }) });
+  });
+  try {
+    const { pagina, errores } = await abrir(ctx, "/");
+    await pagina.waitForFunction(() => window.estadoPlan?.plan === "gratis", null, { timeout: 20000 });
+    await pagina.evaluate(() => { map.setView([43.42, -2.75], 11); });
+    await pagina.locator("#btnVoyAPor").waitFor({ state: "visible", timeout: 20000 });
+    await pagina.locator("#btnVoyAPor").click();
+    await pagina.locator('.vap-rejilla button').first().waitFor({ timeout: 15000 });
+    await pagina.locator(".vap-todas").click();
+    await pagina.locator('.vap-rejilla button[data-especie="lubina"]').click();
+    await pagina.locator(".vap-spot").first().waitFor({ timeout: 15000 });
+    assert.equal(await pagina.locator(".vap-spot").count(), 1);
+    assert.match(await pagina.textContent(".vap-spot"), /Mundaka[\s\S]*Mejor hora: 07:00 \(74\/100\)/);
+    assert.match(await pagina.textContent(".vap-premium"), /Con Premium ves 2 spots más con su hora/);
+    assert.equal(await pagina.getAttribute(".vap-premium", "href"), "/suscripcion?desde=voy-a-por");
+    if (CARPETA) await pagina.screenshot({ path: join(CARPETA, "3-gratis.png") });
+    assert.deepEqual(errores, []);
+  } finally {
+    await ctx.close();
+  }
+});

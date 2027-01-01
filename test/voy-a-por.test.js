@@ -116,3 +116,14 @@ test("la vista: sin on*=, sin IA, una llamada a /hoy-especie por spot y textos e
     assert.match(html, /montarVoyAPor\(/, pagina);
   }
 });
+
+test("cuenta gratis: el mejor spot de hoy; Premium: la lista entera", () => {
+  const m = [{ slug: "a" }, { slug: "b" }, { slug: "c" }];
+  assert.deepEqual(V.recortarPorPlan(m, true), { visibles: m, ocultos: 0 });
+  assert.deepEqual(V.recortarPorPlan(m, false), { visibles: [m[0]], ocultos: 2 });
+  assert.deepEqual(V.recortarPorPlan([], false), { visibles: [], ocultos: 0 });
+  const vista = readFileSync(new URL("../assets/js/voy-a-por-vista.js", import.meta.url), "utf8");
+  assert.match(vista, /import \{ premiumEn \} from "\.\/plan\.js"/);
+  assert.match(vista, /V\.recortarPorPlan\(res\.mejores, premium\(\)\)/);
+  assert.match(vista, /\/suscripcion\?desde=voy-a-por/);
+});

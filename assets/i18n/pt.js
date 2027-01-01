@@ -2071,6 +2071,8 @@
   "voyapor.especie_hoy": "{especie} hoje",
   "voyapor.buscando": "A procurar os melhores pesqueiros de hoje…",
   "voyapor.mejores": {"one": "O melhor pesqueiro hoje, com a melhor hora:", "other": "Os {n} melhores pesqueiros hoje, com a melhor hora:"},
+  "voyapor.mejor_gratis": {"one": "O melhor pesqueiro hoje, com a melhor hora:", "other": "O melhor pesqueiro hoje, com a melhor hora:"},
+  "voyapor.premium_mas": {"one": "⭐ Com o Premium vê mais {n} pesqueiro com a hora →", "other": "⭐ Com o Premium vê mais {n} pesqueiros com a hora →"},
   "voyapor.ahora": "agora {v}",
   "voyapor.fuera_zona": "{especie}: fora de época na sua zona agora.",
   "voyapor.sin_datos": "Sem dados de hoje para estes pesqueiros neste momento. Tente daqui a pouco.",

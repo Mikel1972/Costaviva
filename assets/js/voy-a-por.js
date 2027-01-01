@@ -118,3 +118,13 @@ export function fichaPractica(especie, { region, centro = null, mes, modalidad =
     veda: region ? VA.vedaActiva(especie, region, mes) : null,
   };
 }
+
+// Cuenta gratis / Premium (nuevo plan gratis, 2027-01-03): con la cuenta
+// gratis se ve el MEJOR spot de hoy (con su mejor hora); con Premium, la
+// lista entera. premium: true/false (Plan.premiumEn de la región).
+//   → { visibles, ocultos } (ocultos = cuántos más vería con Premium)
+export function recortarPorPlan(mejores, premium) {
+  const lista = Array.isArray(mejores) ? mejores : [];
+  if (premium) return { visibles: lista, ocultos: 0 };
+  return { visibles: lista.slice(0, 1), ocultos: Math.max(0, lista.length - 1) };
+}

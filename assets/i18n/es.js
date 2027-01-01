@@ -2069,6 +2069,8 @@
   "voyapor.especie_hoy": "{especie} hoy",
   "voyapor.buscando": "Buscando los mejores spots de hoy…",
   "voyapor.mejores": {"one": "El mejor spot hoy, con su mejor hora:", "other": "Los {n} mejores spots hoy, con su mejor hora:"},
+  "voyapor.mejor_gratis": {"one": "El mejor spot hoy, con su mejor hora:", "other": "El mejor spot hoy, con su mejor hora:"},
+  "voyapor.premium_mas": {"one": "⭐ Con Premium ves {n} spot más con su hora →", "other": "⭐ Con Premium ves {n} spots más con su hora →"},
   "voyapor.ahora": "ahora {v}",
   "voyapor.fuera_zona": "{especie}: fuera de temporada en tu zona ahora.",
   "voyapor.sin_datos": "Sin datos de hoy para estos spots ahora mismo. Inténtalo en un rato.",

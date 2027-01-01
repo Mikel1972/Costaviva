@@ -5,6 +5,7 @@
 // la caché de 30 min del edge) + cebos, técnicas y talla mínima.
 // Sin on*= (CSP): todo con addEventListener. Textos en es/en/pt (voyapor.*).
 import * as V from "./voy-a-por.js";
+import { premiumEn } from "./plan.js";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -69,6 +70,7 @@ function css() {
     .vap-veda { background: var(--peligro-fondo, #FDECEC); border: 1px solid var(--peligro-borde, #F3B8B8); color: var(--peligro-texto, #8A1C1C); border-radius: 8px; padding: 6px 8px; }
     .vap-legal { font-size: 11px; color: var(--tinta-2, #42585F); margin-top: 10px; }
     .vap-ficha { display: inline-block; margin-top: 8px; font-size: 12.5px; }
+    .vap-premium { display: block; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--tinta, #0F2A8F); color: inherit; font-size: 13px; font-weight: 600; text-decoration: none; }
   `;
   document.head.appendChild(s);
 }
@@ -80,7 +82,9 @@ function css() {
 //   modalidad()    "costa" | "embarcacion" | "submarina"
 //   spots()        [{ slug, nombre, lat, lon }] o null (entonces /prevision)
 //   alAbrirSpot(slug)  opcional; si no, va a /?spot=<slug>
-export function montarVoyAPor({ boton, I18n = globalThis.I18n, centro = () => null, modalidad = () => "costa", spots = () => null, alAbrirSpot = null } = {}) {
+//   premium()      ¿ve la lista entera? Por defecto Plan.premiumEn con
+//                  window.estadoPlan en España y Portugal (sin estado, sí).
+export function montarVoyAPor({ boton, I18n = globalThis.I18n, centro = () => null, modalidad = () => "costa", spots = () => null, alAbrirSpot = null, premium = () => premiumEn(globalThis.estadoPlan ?? null, "es") } = {}) {
   if (!boton || !I18n) return;
   const t = (k, v) => I18n.t(k, v);
   let datos = null, tabla = null;
@@ -177,8 +181,10 @@ export function montarVoyAPor({ boton, I18n = globalThis.I18n, centro = () => nu
         estado.textContent = t(res.fueraTemporada ? "voyapor.fuera_zona" : "voyapor.sin_datos", { especie: nombre });
         return;
       }
-      estado.textContent = t("voyapor.mejores", { n: res.mejores.length });
-      ul.innerHTML = res.mejores.map((x, k) => {
+      // Cuenta gratis: el mejor spot de hoy; Premium: todos (2027-01-03).
+      const { visibles, ocultos } = V.recortarPorPlan(res.mejores, premium());
+      estado.textContent = t(ocultos ? "voyapor.mejor_gratis" : "voyapor.mejores", { n: visibles.length });
+      ul.innerHTML = visibles.map((x, k) => {
         const m = x.mejorHora;
         const cuando = m ? t(m.dia === "manana" ? "empieza.indice.mejor_hora_manana" : "empieza.indice.mejor_hora", { hora: m.hora, v: m.puntuacion }) : "";
         const ahora = x.ahora ? t("voyapor.ahora", { v: x.ahora.puntuacion }) : "";
@@ -189,6 +195,7 @@ export function montarVoyAPor({ boton, I18n = globalThis.I18n, centro = () => nu
           <span class="vap-nota" data-nivel="${esc(nivel)}">${esc(String(x.nota))}<small>${esc(nivel ? t(`empieza.indice.${nivel}`) : "")}</small></span>
         </a></li>`;
       }).join("");
+      if (ocultos) ul.insertAdjacentHTML("afterend", `<a class="vap-premium" href="/suscripcion?desde=voy-a-por">${esc(t("voyapor.premium_mas", { n: ocultos }))}</a>`);
       if (alAbrirSpot) {
         ul.querySelectorAll("[data-spot]").forEach((a) => a.addEventListener("click", (ev) => { ev.preventDefault(); cerrar(); alAbrirSpot(a.dataset.spot); }));
       }

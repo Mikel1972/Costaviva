@@ -37,7 +37,9 @@ detectes, no lo dejes para luego.
   en NZ/Florida). `/hoy-especie` no recibe la modalidad: la nota es la de
   costa. Lógica pura `assets/js/voy-a-por.js`, hoja `voy-a-por-vista.js`.
   Tests: `test/voy-a-por.test.js`, `test/navegador/voy-a-por.test.mjs`
-  (`CAPTURAS_VOY_A_POR=<carpeta>`).
+  (`CAPTURAS_VOY_A_POR=<carpeta>`). Cuenta gratis: solo el mejor spot (con
+  su hora) y «Con Premium ves N más»; Premium, la lista entera
+  (`recortarPorPlan`, `Plan.premiumEn` con `window.estadoPlan`).
 
 ## Vigía del alta: un alta de prueba cada día por cada entrada (2026-12-31, Mikel: «un agente que, todos los días, intente un alta por cada uno de los sitios posibles»)
 
