@@ -1017,6 +1017,16 @@
     box-shadow: 0 4px 12px rgba(9,26,102,0.22); opacity: 0; transition: opacity 0.2s ease-out;
   }
   .modalidad-nombre.visible { opacity: 1; }
+  /* «Hoy voy a por…» (2027-01-01): debajo de la píldora de modalidad. */
+  .voy-a-por-btn {
+    position: absolute; top: 60px; left: 56px; z-index: 600;
+    padding: 9px 14px; border: 0; border-radius: 999px; cursor: pointer;
+    background: var(--degradado-fuerte); color: var(--sobre-acento);
+    font-family: var(--f-texto); font-size: 13.5px; font-weight: 700;
+    box-shadow: 0 6px 16px rgba(9,26,102,0.28);
+  }
+  .voy-a-por-btn:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+  .voy-a-por-btn[hidden] { display: none; }
   .mod-desc { font-size: 11px; color: var(--tinta-2); margin: 6px 2px 0; line-height: 1.4; }
   .mod-normativa li { margin-bottom: 4px; }
   .mod-normativa ul { margin: 4px 0 6px; padding-left: 18px; }
@@ -1489,6 +1499,8 @@
       <button type="button" role="radio" id="modPill-submarina" data-modalidad="submarina" aria-checked="false" tabindex="-1" aria-label="Submarina" title="Submarina" data-i18n-aria-label="va.mod.submarina" data-i18n-title="va.mod.submarina"><span aria-hidden="true">🤿</span></button>
       <span class="modalidad-nombre" id="modalidadNombre" aria-hidden="true"></span>
     </div>
+    <!-- «Hoy voy a por…» (2027-01-01): empezar por el pez (assets/js/voy-a-por-vista.js). -->
+    <button type="button" class="voy-a-por-btn" id="btnVoyAPor" hidden data-i18n="voyapor.boton">🎯 Hoy voy a por…</button>
     <button class="leyenda-toggle" id="toggleLeyenda" title="¿Qué significan los colores del mapa?" aria-label="Mostrar/ocultar leyenda" data-i18n-aria-label="mapa.leyenda.boton_aria" data-i18n-title="mapa.leyenda.boton_title">ⓘ</button>
     <!-- Tarjetas de abajo del mapa (assets/js/tarjetas-mapa.js): rayos, lluvia
          (la mete lluvia-animada.js), clorofila / temperatura, viento y la
@@ -8183,6 +8195,24 @@ else window.addEventListener("supabase-listo", arrancar, { once: true });
 </script>
 <script src="/assets/js/vista-inicio.js"></script>
 <script type="module" src="/assets/js/buzon.js"></script>
+<script type="module">
+// «Hoy voy a por…» (2027-01-01): la zona es la del centro del mapa; al tocar
+// un spot, se abre su ficha aquí mismo.
+import { montarVoyAPor } from "/assets/js/voy-a-por-vista.js";
+const vap = montarVoyAPor({
+  boton: document.getElementById("btnVoyAPor"),
+  centro: () => { const c = map.getCenter(); return { lat: c.lat, lon: c.lng }; },
+  modalidad: () => (typeof vaEstado !== "undefined" && vaEstado.modalidad) || "costa",
+  spots: () => SPOTS,
+  alAbrirSpot: (slug) => {
+    const s = SPOTS.find((x) => x.slug === slug);
+    if (!s) { window.location.href = `/?spot=${encodeURIComponent(slug)}`; return; }
+    map.setView([s.lat, s.lon], Math.max(map.getZoom(), 11));
+    abrirPanel(s);
+  },
+});
+map.on("moveend", () => vap?.actualizar());
+</script>
 <!-- Aviso de temporal al entrar: quitado el 2026-12-24 (Mikel: «Tienes que quitar el aviso de temporal»). -->
 <script type="module" src="/assets/js/guia-botones.js"></script>
 <!-- Hoja de previsión del spot (2026-11-19, assets/js/hoja-prevision.js). -->
