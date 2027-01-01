@@ -19,6 +19,8 @@ import { GUIONES_ZONAS, ZONAS_REEL, tiemposCostaCanon, rotulos, masDe, puntoEje,
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const leer = (r) => readFileSync(join(RAIZ, r), "utf8");
 const zona = (id) => JSON.parse(leer(`assets/vacia-el-mar/zonas/${id}.json`));
+const NZ_VACIA = ["hauraki", "kaikoura", "cook-strait"];
+const PT_VACIA = ["nazare", "setubal"];
 
 test("cifra del nivel: menos de verdad y punto de miles", () => {
   assert.equal(fmtNivel(0), "0 m");
@@ -40,7 +42,13 @@ test("la zona de la página solo puede ser una de la lista (nunca una ruta)", ()
   assert.equal(zonaDePagina(undefined), "vasco");
   assert.equal(zonaDePagina("hauraki"), "hauraki");
   assert.equal(zonaDePagina("../../functions/x"), "vasco");
-  assert.deepEqual(PAGINAS_VACIA.map((p) => p.zona).sort(), [...ZONAS].sort(), "una página por zona");
+  assert.deepEqual([...new Set(PAGINAS_VACIA.map((p) => p.zona))].sort(), [...ZONAS].sort(), "páginas de todas las zonas y solo de ellas");
+  // Espejo de idiomas (2027-01-01): cada zona en español, inglés y portugués, con la misma dirección final.
+  for (const z of ZONAS) {
+    const v = PAGINAS_VACIA.filter((p) => p.zona === z);
+    assert.deepEqual(v.map((p) => p.idioma).sort(), ["en", "es", "pt"], `${z}: una página por idioma`);
+    assert.equal(new Set(v.map((p) => p.ruta.split("/").pop())).size, 1, `${z}: el mismo slug en los tres idiomas`);
+  }
 });
 
 test("/vacia-el-mar y ?zona= del prototipo redirigen (301) a la página de la zona", () => {
@@ -136,12 +144,20 @@ for (const p of PAGINAS_VACIA) {
     assert.ok(html.includes(`<html lang="${p.idioma}"`) && html.includes(`data-zona="${p.zona}"`));
     assert.ok(existsSync(join(RAIZ, p.og.slice(1))), `imagen OG ${p.og}`);
     assert.match(html, /Copernicus DEM/);
-    assert.match(html, p.idioma === "en" ? /GEBCO/ : /EMODnet/);
+    // Los créditos van por el país de la zona, no por el idioma de la página.
+    const pais = NZ_VACIA.includes(p.zona) ? "nz" : PT_VACIA.includes(p.zona) ? "pt" : "es";
+    assert.match(html, pais === "nz" ? /GEBCO/ : /EMODnet/);
     if (p.zona === "vasco") assert.match(html, /EMODnet[\s\S]*SHOM[\s\S]*MAPA|MAPA[\s\S]*SHOM/);
-    if (p.idioma === "es") assert.match(html, /Instituto Geográfico Nacional/);
+    if (pais === "es") assert.match(html, /Instituto Geográfico Nacional/);
     if (p.zona === "vasco") assert.match(html, /Licence Ouverte/);
-    if (p.idioma === "en") assert.match(html, /LINZ[\s\S]*CC BY 4\.0/);
-    if (p.idioma === "pt") assert.match(html, /Direção-Geral do Território[\s\S]*CC BY 4\.0/);
+    if (pais === "nz") assert.match(html, /LINZ[\s\S]*CC BY 4\.0/);
+    if (pais === "pt") assert.match(html, /Direção-Geral do Território[\s\S]*CC BY 4\.0/);
+    // hreflang de las tres versiones y enlaces a las otras dos.
+    for (const v of PAGINAS_VACIA.filter((x) => x.zona === p.zona)) {
+      assert.ok(html.includes(`hreflang="${v.idioma === "pt" ? "pt-PT" : v.idioma}" href="https://costaviva.org${v.ruta}"`), `hreflang ${v.ruta}`);
+      if (v !== p) assert.ok(html.includes(`<a href="${v.ruta}" hreflang=`), `enlace a ${v.ruta}`);
+    }
+    assert.match(html, /hreflang="x-default" href="https:\/\/costaviva\.org\/vacia-el-mar\//);
     assert.match(html, { es: /No sirve para navegar/, en: /Not for navigation/, pt: /Não serve para navegar/ }[p.idioma]);
     assert.match(html.match(/<script\b[^>]*>/g).find((x) => !/application\/json/.test(x)), /errores-navegador\.js/, "errores-navegador.js el primero");
     assert.doesNotMatch(html, /\son[a-z]+=/i);
@@ -598,7 +614,8 @@ for (const p of PAGINAS_VACIA) {
   test(`página ${p.ruta}: llamada al alta con su campaña, su idioma y el centro de la zona`, () => {
     const html = leer(p.archivo);
     const campana = campanaVacia(p.ruta);
-    assert.match(campana, p.idioma === "en" ? /^vacia-nz-/ : p.idioma === "pt" ? /^vacia-pt-/ : /^vacia-[a-z]/);
+    // Inglés: «nz-» solo en las zonas de Nueva Zelanda (precios en NZD en /empieza); las demás, «en-».
+    assert.match(campana, p.idioma === "en" ? (NZ_VACIA.includes(p.zona) ? /^vacia-nz-/ : /^vacia-en-/) : p.idioma === "pt" ? /^vacia-pt-/ : /^vacia-(?!nz-|pt-|en-)[a-z]/);
     const href = hrefAlta(p);
     assert.equal(href, `/empieza?${p.idioma === "es" ? "" : `lang=${p.idioma}&`}utm_source=vacia&utm_campaign=${campana}`);
     const enlaces = [...html.matchAll(/<a class="boton-alta" href="([^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"));
@@ -842,4 +859,23 @@ test("Rías Baixas: reel de pesca con la cámara por la ría y carteles de nuest
   const p = portadaPescaMs("rias-baixas") / 1000;
   assert.ok(p > momentoEtiqueta("rias-baixas", c.marcas[1], D.min_m) && p < T.gancho[1] - 0.3);
   for (const t of c.ocultar) assert.ok(D.etiquetas.some((e) => e.texto === t), t);
+});
+
+// Espejo de idiomas (2027-01-01): las páginas en otro idioma que el JSON de la
+// zona traen sus etiquetas traducidas (vacia-el-mar.js las cambia al pintarlas).
+test("espejo de idiomas: etiquetas del relieve y texto de compartir en el idioma de la página", () => {
+  const js = leer("assets/js/vacia-el-mar.js");
+  assert.match(js, /txt\.textContent = traducir\(et\.texto\)/);
+  assert.match(js, /s\.textContent = traducir\(et\.sub\)/);
+  assert.match(js, /text: T\.compartirTexto \|\| D\.texto_compartir/);
+  for (const p of PAGINAS_VACIA) {
+    const D = zona(p.zona);
+    if (D.idioma === p.idioma) { assert.equal(p.textos.etiquetas, undefined, p.ruta); continue; }
+    const E = p.textos.etiquetas;
+    assert.ok(E && p.textos.compartirTexto, `${p.ruta}: etiquetas y texto de compartir`);
+    for (const k of Object.keys(E)) assert.ok(D.etiquetas.some((e) => e.texto === k || e.sub === k), `${p.ruta}: «${k}» ya no está en la zona`);
+    // Todo subtexto (la explicación) está traducido; los nombres propios pueden quedarse.
+    for (const e of D.etiquetas) if (e.sub) assert.ok(e.sub in E, `${p.ruta}: falta traducir «${e.sub}»`);
+    assert.ok(leer(p.archivo).includes(JSON.stringify(p.textos).replace(/</g, "\\u003c")), `${p.ruta}: textos en la página`);
+  }
 });
