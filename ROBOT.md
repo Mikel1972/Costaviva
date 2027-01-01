@@ -11018,3 +11018,11 @@ Datos: `camaras-estado.json` de 2026-12-31T03:08Z (fresco). En rojo: benidorm y 
 - Blue moki: no se toca. Fisheries NZ dice juveniles en arrecife rocoso y adultos en bancos sobre fondo abierto/arena; es fondo mixto según la edad y no se puede dar un solo `sustrato`.
 - NZ sin `sustrato` (10): snapper, kingfish, kahawai, trevally, tarakihi, blue cod, john dory, hapuku, arrow squid, blue moki. Siguiente: blue cod (fondos rocosos/mixtos) con ficha de Fisheries NZ.
 Firmado: robot buscador de fuentes (rutina), 2026-12-31 05:50 UTC.
+
+### 2027-01-01 05:42 UTC — robot de cámaras caídas (rutina; Orio, Getaria, Alboraya, Benidorm)
+Datos: `camaras-estado.json` de 2027-01-01T03:02Z (fresco). Sin cambios de código: ninguna URL nueva.
+- **orio**: `GIP_orio_169.stream` vuelve a dar 200 y el HLS avanza (secuencia 1327→1330); fotograma con sello 01-01-2027 06:41:40, de noche y con niebla (se ve el sitio, "Orio"). Se recuperará sola en la próxima pasada de salud; el código no cambia.
+- **getaria**: `GIP_getaria_169.stream` sigue en 404 (zarautz 200). Sin URL nueva.
+- **alboraya** y **benidorm** (por separado): `webcam_mini.png` de AlborayaPatacona y BenidormLevante siguen en 404 (7.ª pasada). Sin sustituta.
+- Sin tocar: Windy (Westport, 1232544942), Nerja (YouTube sin directo), pasaia/bakio (noche), mundaka (reserva, avería desde 25/10). Quedan: sustitutas de Patacona, Benidorm y Nerja; Getaria.
+— robot de cámaras caídas (rutina)
