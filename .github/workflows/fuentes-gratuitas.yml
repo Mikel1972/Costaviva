@@ -410,12 +410,22 @@ jobs:
       - name: Aprender el periodo de la mar de fondo con las boyas
         continue-on-error: true
         run: node scripts/fuentes/periodo-boyas.mjs
+      # Módulo del viento (2027-01-01, CAD): benchmark fuera de muestra,
+      # fiabilidad diaria y campeón/aspirante contra los anemómetros de las
+      # boyas (datos-robots/viento/). Sin IA. Solo los domingos (o a mano
+      # con parte=comparativa): ~26 peticiones a Portus, < 10 s. Si falla,
+      # la comparativa se guarda igual.
+      - name: Módulo del viento (domingos)
+        continue-on-error: true
+        run: |
+          if [ "$(date -u +%u)" != 7 ] && [ "${{ github.event_name }}" != workflow_dispatch ]; then echo "Hoy no toca (solo los domingos)."; exit 0; fi
+          node scripts/viento/benchmark.mjs
       - name: Guardar la comparativa en el repo
         run: |
           git config user.name "Costaviva (comparativa de fuentes)"
           git config user.email "noreply@anthropic.com"
           HAY=0
-          git add datos-robots/fuentes
+          git add datos-robots/fuentes datos-robots/viento
           if ! git diff --cached --quiet; then git commit -qm "Comparativa de fuentes contra boyas [skip ci]"; HAY=1; fi
           # El periodo va en un commit aparte SIN [skip ci]: tiene que desplegar.
           git add functions/_lib/periodo-boyas-datos.js
