@@ -41,6 +41,22 @@ detectes, no lo dejes para luego.
   su hora) y «Con Premium ves N más»; Premium, la lista entera
   (`recortarPorPlan`, `Plan.premiumEn` con `window.estadoPlan`).
 
+## Muro del grupo con reacciones (2027-01-01, PENDIENTE del sí de Mikel para el SQL)
+
+En grupos.html, cada captura compartida del grupo lleva un «👏» con su
+contador: una reacción por persona, captura y grupo; a las propias solo se ve
+el contador. Tabla `reacciones_captura_grupo`
+(`supabase/migrations/20270101120000_reacciones_grupo.sql`): PK
+(grupo_id, captura_id, user_id), FK a `miembros_grupo` (al salir del grupo se
+borran tus reacciones) y a `capturas` (cascade). RLS: ver e insertar solo si
+`captura_visible_en_grupo()` (security definer; es miembro y la captura sigue
+compartida en ESE grupo, el mismo filtro que `obtener_capturas_grupo`);
+insertar solo con `user_id = auth.uid()`; borrar solo la propia; sin UPDATE;
+anon nada. Sin textos ni comentarios. Mientras la migración no esté aplicada
+(PGRST205/42P01), el muro sale como antes, sin botones. Lógica pura
+`assets/js/muro-grupo.js`; tests `test/muro-grupo.test.js` y
+`test/navegador/muro-grupo.test.mjs` (`CAPTURAS_MURO=<carpeta>`).
+
 ## Vigía del alta: un alta de prueba cada día por cada entrada (2026-12-31, Mikel: «un agente que, todos los días, intente un alta por cada uno de los sitios posibles»)
 
 El 19/12 el alta se rompió sin avisar: días con 0 altas mientras /empieza
@@ -495,6 +511,41 @@ la visita, el clic y los pasos ya se cuentan con la campaña sin SQL nuevo.
   (`CAPTURA_EMPIEZA_REEL`, `CAPTURA_EMPIEZA_REEL_ENTERA`, `CAPTURA_EMPIEZA_ALTA`,
   `CAPTURA_EMPIEZA_ALTA_APP`, `CAPTURA_EMPIEZA_BIO`, `CAPTURA_DSF`) y
   `test/navegador/embudo-alta.test.mjs` (Google y email desde /empieza).
+## Nuevo plan gratis (2027-01-03, Mikel: «sí»; lanzamiento el domingo 3/1)
+
+**Cuenta gratuita, para siempre (sin prueba):** mapa, mareas, condiciones
+básicas, índice de mar, radar y rayos; **diario de pesca, grupos, escamas y
+ranking, y el índice de pesca con su ventana de actividad en UN spot** (el
+spot gratis de abajo). **Premium** («más potente y especializado, para quien
+pesca de verdad»): índice y ventana en todos los spots, 7 días, webcams, capas
+del mar, alarma SOS e identificación por foto. Precios sin cambios.
+
+- **Regla de palabras de Mikel (hay quien pagó):** nunca decir ni insinuar
+  que algo «pasa a ser gratis», «ahora es gratis», «antes de pago», «ya no
+  hace falta pagar». Sí: «muchas más funcionalidades gratis», «Con tu cuenta
+  gratuita tienes: …» (presente), novedades y mejoras, sin comparar con lo de
+  antes. Vale para costa, barco y pesca submarina.
+- `diario.html` y `grupos.html` ya no mandan a /suscripcion (la RLS nunca
+  miró el plan). `alarma.html` (SOS) sigue siendo Premium.
+- **Spot gratis encendido por defecto**: `spotGratisActivo(env)` es true
+  salvo `SPOT_GRATIS_ACTIVO="false"` (freno, con redeploy). Con ello salen
+  solos el email del día 14 y el recordatorio de los 30 días.
+- **Oferta en la app a toda cuenta del plan gratis** (`ofertaSpotGratis` ya
+  no mira `spot_gratis_ofrecido`). La función SQL solo deja elegir a quien
+  «se le ofreció» (`spot_gratis_email_en`), así que, sin SQL nuevo, antes de
+  elegir la app llama a **`POST /spot-gratis-ofrecer`**
+  (`functions/spot-gratis-ofrecer.js`): con la sesión, comprueba
+  `spot_gratis_en_plan_gratis()` y marca `marcar_spot_gratis_email()` solo
+  para esa cuenta. Quien elija en la app antes de su email del día 14 ya no
+  lo recibe.
+- La **alarma de mar bueno** sigue abierta a quien la active (no se ha
+  pasado a Premium: haría falta filtrar en `avisar-mar-bueno.js` o SQL).
+- Textos (es/en/pt): `prec.gratis_incluye`, `prec.premium_incluye`,
+  `empieza.letra(_nz)`, `mapa.bienvenida.texto`, términos (es/en/pt), email
+  del día 10 (`consejos-prueba.js`), día 14 y envío único
+  (`spot-gratis.js`) y la línea de fin de prueba de `dato-spot.js`.
+  Tests: `test/plan-gratis.test.js`, `test/navegador/spot-gratis.test.mjs`.
+
 ## Plan gratis: tu spot gratis para siempre (2026-12-24, Mikel: «sí» a las 4 decisiones; APAGADO hasta que lo encienda)
 
 Al acabar la prueba sin pagar, el plan gratuito incluye además UN spot con su

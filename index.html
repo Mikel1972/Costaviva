@@ -1922,7 +1922,7 @@
 <div class="modal-estacion" id="modalBienvenida">
   <div class="modal-estacion-contenido">
     <h3 data-i18n="mapa.bienvenida.titulo">🐟 ¡Bienvenido a Costaviva!</h3>
-    <p data-i18n-html="mapa.bienvenida.texto">Tienes <b>14 días de Premium gratis</b>, sin tarjeta. Cuando terminen pasas al plan gratuito (mapa, mareas y condiciones básicas) sin que se te cobre nada, y tus datos se guardan. Puedes suscribirte cuando quieras desde tu perfil, en <b>«Mi suscripción»</b>; te avisaremos 3 días antes.</p>
+    <p data-i18n-html="mapa.bienvenida.texto">Tienes <b>14 días de Premium gratis</b>, sin tarjeta. Después sigues con tu cuenta gratuita, sin cobros y con tus datos guardados: mapa, mareas, condiciones básicas, índice de mar, diario de pesca, grupos, escamas y el índice de pesca en tu spot. Puedes suscribirte cuando quieras desde tu perfil, en <b>«Mi suscripción»</b>; te avisaremos 3 días antes.</p>
     <div class="botones-bienvenida">
       <button type="button" class="primario" id="btnVerPlanesBienvenida" data-i18n="mapa.bienvenida.ver_planes">Ver los planes</button>
       <button type="button" class="secundario" id="btnCerrarBienvenida" data-i18n="mapa.bienvenida.entendido">Entendido, ¡a pescar!</button>
@@ -4284,7 +4284,7 @@ function aplicarPlanPanel(s) {
   if (aviso) document.getElementById("panelPremiumAvisoTexto").textContent = (suyo ? I18n.t("plan.spot_gratis_suyo") : textoAvisoPremium(aviso)) + " ";
   pintarOfertaSpotGratis(s, aviso);
 }
-// Oferta del spot gratis en la ficha (solo a quien se le ofreció por email).
+// Oferta del spot gratis en la ficha: a toda cuenta en el plan gratis (2027-01-03).
 function nombreSpotGratis() {
   const sg = window.estadoPlan?.spot_gratis;
   if (!sg) return "";
@@ -4321,6 +4321,13 @@ async function elegirSpotGratisPanel() {
   const btn = document.getElementById("panelSpotGratisBtn");
   btn.disabled = true;
   try {
+    // Nuevo plan gratis (2027-01-03): si no le llegó el email de la oferta,
+    // el servidor la marca antes (functions/spot-gratis-ofrecer.js).
+    if (!window.estadoPlan?.spot_gratis_ofrecido) {
+      const { data: ses } = await sb.auth.getSession();
+      const token = ses?.session?.access_token;
+      if (token) await fetch("/spot-gratis-ofrecer", { method: "POST", headers: { Authorization: `Bearer ${token}` } }).catch(() => null);
+    }
     const { data, error } = await sb.rpc("elegir_mi_spot_gratis", s.esUsuario ? { p_ubicacion: s.slug } : { p_slug: s.slug });
     if (error || !data?.ok) {
       avisoSpotGratis(I18n.t(data?.motivo === "espera" ? "plan.spot_gratis_espera" : "plan.spot_gratis_error"));

@@ -1,5 +1,5 @@
 {
- "actualizado": "2027-01-01T10:39:53.064Z",
+ "actualizado": "2027-01-01T12:10:21.840Z",
  "dias": 7,
  "repetidos": [
   {
@@ -20,15 +20,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "bajo",
-   "horaISO": "2026-12-25T12:00",
-   "antes": 0.5,
-   "referencia": null,
-   "visto": "2026-12-25T10:40:32.487Z"
-  },
   {
    "slug": "castrourdiales",
    "camara": "castrourdiales",
