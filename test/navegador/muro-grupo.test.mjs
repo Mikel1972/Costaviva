@@ -38,7 +38,7 @@ async function contexto({ conTabla }) {
     const json = (body, status = 200) => route.fulfill({ status, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify(body) });
     if (req.method() === "OPTIONS") return json({});
     if (u.pathname === "/rest/v1/miembros_grupo") {
-      return json([{ grupo_id: G, user_id: USUARIO.id, compartir_capturas: true, compartir_capturas_costa: true, compartir_capturas_embarcacion: true, compartir_capturas_submarinismo: true, compartir_ubicaciones: false, compartir_calendario: false, grupos: { id: G, nombre: "Cuadrilla de Bakio" } }]);
+      return json([{ grupo_id: G, user_id: USUARIO.id, compartir_capturas: true, compartir_capturas_costa: true, compartir_capturas_embarcacion: true, compartir_capturas_submarinismo: true, compartir_ubicaciones: false, compartir_calendario: false, grupos: { id: G, nombre: "Amigos de Bakio" } }]);
     }
     if (u.pathname === "/rest/v1/rpc/obtener_capturas_grupo") return json(CAPTURAS);
     if (u.pathname === "/rest/v1/reacciones_captura_grupo") {
