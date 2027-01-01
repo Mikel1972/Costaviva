@@ -10,7 +10,6 @@ import * as PREV from "../functions/prevision.js";
 import { revisarVecinos } from "../functions/_lib/coherencia-vecinos.js";
 import { aplicarCamarasASpots } from "../functions/_lib/oleaje-camaras.js";
 import { capturas } from "../scripts/oleaje-camaras/examen-olas.mjs";
-import { oleajeCostero } from "../functions/_lib/oleaje-costero.js";
 
 const I = globalThis.IndiceMar;
 const NI = globalThis.NivelIndice;
@@ -115,7 +114,7 @@ test("/prevision, Bakio 20/12 con la física: 2–3 m rompiendo (Mikel), no el m
   assert.equal(NI.nivelMar(I.desdeBloque(b)), "nosalgas");
 });
 
-test("/prevision, Plentzia y Donostia con la física; Castro con techo; Pasaia con su abrigo", () => {
+test("/prevision, Plentzia y Donostia con la física; un spot con techo; Pasaia con el abrigo de la batimetría", () => {
   const p = temporal("plentzia", 7.55).bloques[0];
   assert.equal(p.orillaEstimada, true);
   assert.ok(centro(p.altura) > 1 && centro(p.altura) < 3, `Plentzia ${p.altura}`);
@@ -129,9 +128,11 @@ test("/prevision, Plentzia y Donostia con la física; Castro con techo; Pasaia c
   const d = temporal("donostia", 6.35).bloques[0];
   assert.equal(d.fuenteOrilla, "fisica");
   assert.ok(centro(d.altura) >= 1 && centro(d.altura) <= 2.2, `Donostia ${d.altura}`);
+  // Pasaia (etapa 2): el abrigo del puerto sale de la batimetría (solo abierto
+  // al N por la bocana), no del coeficiente escrito a mano.
   const ps = temporal("pasaia", 6.35).bloques[0];
-  assert.equal(ps.orillaFiable, false);
-  assert.deepEqual(ps.altura, oleajeCostero("pasaia", 6.35, 315).altura);
+  assert.equal(ps.fuenteOrilla, "fisica");
+  assert.ok(centro(ps.altura) < 0.3 * 6.35, `Pasaia ${ps.altura}`);
 });
 
 test("el techo no alimenta la regla de vecinos ni la corrección por cámara ni el examen", () => {

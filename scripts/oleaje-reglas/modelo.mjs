@@ -182,8 +182,9 @@ export function benchmarkMd(titulo, b, nMuestras, nota = "") {
 
 // Serie diaria de fiabilidad (% de estimaciones con error ≤ 0,5 m frente a la
 // verdad de ese día), nuestra (fuera de muestra) y la tradicional (Hs del
-// modelo tal cual). Con menos de MIN_DIA puntos un día, ventana de 7 días.
-export const MIN_DIA = 5;
+// modelo tal cual). Con menos de MIN_DIA puntos un día, ventana de 7 días (con 5 etiquetas de un
+// día de temporal, un 0 % diario no dice nada).
+export const MIN_DIA = 20;
 export function fiabilidadDiaria(ms, pred, base, { solo = (m) => m.origen !== "camara" } = {}) {
   const porDia = new Map();
   ms.forEach((m, i) => { if (solo(m) && Number.isFinite(pred[i]) && Number.isFinite(base[i])) (porDia.get(m.dia) || porDia.set(m.dia, []).get(m.dia)).push(i); });
