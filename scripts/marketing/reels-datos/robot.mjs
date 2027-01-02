@@ -38,7 +38,7 @@ import { RUTA_METRICAS, RUTA_REGISTRO, RUTA_APRENDIZAJE, leerJson } from "./metr
 import { extraerPieza } from "../pieza-issue.mjs";
 import { planComun, diaComun, MERCADOS_SECUENCIA } from "./secuencia.mjs";
 import { conAvisoMusica, esDeAce, leerInformeMusica } from "../musica-ace/aviso.mjs";
-import { FRESCURA, datosHastaDe, comprobarFrescura, lineaFechaDatos, conFechaDatos } from "../frescura-datos.mjs";
+import { FRESCURA, diasVentana, datosHastaDe, comprobarFrescura, lineaFechaDatos, conFechaDatos } from "../frescura-datos.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, "..", "..", "..");
@@ -163,7 +163,9 @@ async function preparar() {
     const previa = f.cadaDias ? registro.filter((p) => p.formato === f.id && (p.mercado || "es") === z.mercado && p.fecha).map((p) => p.fecha).sort().at(-1) : null;
     if (previa) desde = Math.max(desde, diasEntre(hoyZ, previa) + f.cadaDias);
     const primero = proponerHueco({ mercado: z.mercado, ocupadas, desde }).fecha;
-    return elegirFranja({ formato: f.id, nombreFormato: f.nombre?.es || f.id, mercado: z.mercado, desde: primero, dias: f.disparador ? 1 : 7, ocupadas, aprendido, fecha: fechaFija, hora: horaFija });
+    // Ventana recortada a lo que aguantan los datos (frescura-datos.mjs): sin
+    // eso elegía la mejor franja de 7 días y los datos caducaban (#1030).
+    return elegirFranja({ formato: f.id, nombreFormato: f.nombre?.es || f.id, mercado: z.mercado, desde: primero, dias: f.disparador ? 1 : diasVentana(f.id, diasEntre(hoyZ, primero)), ocupadas, aprendido, fecha: fechaFija, hora: horaFija });
   };
   const bloqueados = bloqueadosPorRevision(leerJson(RUTA_REVISION, []).filter((x) => (x.mercado || "es") === mercado), fechaLocal(new Date(), ZONA_HORARIA[mercado]));
   const ultimaZona = registro.at(-1)?.zona ?? null;
@@ -384,7 +386,7 @@ function plan() {
     return proponerHueco({ mercado: m, ocupadas, desde }).fecha;
   };
   // El día común: la mejor franja aprendida para el formato en el mercado guía (franjas.mjs).
-  const dia = diaComun({ formato: f.id, nombreFormato: f.nombre?.es || f.id, mercados: p.piezas.map((x) => x.mercado), desdeDe, ocupadas, aprendido });
+  const dia = diaComun({ formato: f.id, nombreFormato: f.nombre?.es || f.id, mercados: p.piezas.map((x) => x.mercado), desdeDe, ocupadas, aprendido, dias: diasVentana(f.id, f.antelacionDias ?? 2) });
   const fecha = dia.fecha;
   console.log(`  ${dia.motivo}`);
   const include = p.piezas.map((x) => ({ mercado: x.mercado, formato: p.formato, candidatas: x.candidatas.join(","), fecha }));

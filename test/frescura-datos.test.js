@@ -31,7 +31,7 @@ test("caso real #1030: la SST hasta el 21/12 no vale para el 2/1 a las 18:30", (
   assert.equal(F.comprobarFrescura({ formato: "sst", datosHasta: "2027-01-02", publicacion: pub("2027-01-05T17:30:00Z") }).ok, true);
 });
 
-test("pluma y afloramiento: 72 h; previsiones: desde que se emitieron", () => {
+test("pluma: último día con pluma; previsiones: desde que se emitieron", () => {
   assert.equal(F.datosHastaDe("pluma", { fechas: ["2026-12-01", "2026-12-30"], ultimo: { fecha: "2026-12-28" } }), "2026-12-28");
   assert.equal(F.comprobarFrescura({ formato: "pluma", datosHasta: "2026-12-28", publicacion: pub("2027-01-05T17:30:00Z") }).ok, false);
   const ahora = new Date("2027-01-02T08:00:00Z");
@@ -39,6 +39,16 @@ test("pluma y afloramiento: 72 h; previsiones: desde que se emitieron", () => {
   assert.equal(F.datosHastaDe("viento", { ejecucion: "2027-01-01T12:00" }), "2027-01-01T12:00");
   assert.equal(F.comprobarFrescura({ formato: "temporal", datosHasta: ahora.toISOString(), publicacion: pub("2027-01-04T10:00:00Z") }).ok, true);
   assert.equal(F.comprobarFrescura({ formato: "temporal", datosHasta: ahora.toISOString(), publicacion: pub("2027-01-06T10:00:00Z") }).ok, false);
+});
+
+test("la ventana para elegir el día se recorta a lo que aguantan los datos", () => {
+  assert.equal(F.diasVentana("sst", 2), 1, "datos de ayer: solo pasado mañana");
+  assert.equal(F.diasVentana("temporal", 2), 1);
+  assert.equal(F.diasVentana("vacia", 2), 7, "perenne: la ventana de siempre");
+  assert.equal(F.diasVentana("sst", 9), 1, "nunca menos de un día (la guarda decide)");
+  const robot = readFileSync(new URL("../scripts/marketing/reels-datos/robot.mjs", import.meta.url), "utf8");
+  assert.match(robot, /diasVentana\(f\.id, diasEntre\(hoyZ, primero\)\)/);
+  assert.match(robot, /dias: diasVentana\(f\.id, f\.antelacionDias \?\? 2\)/);
 });
 
 test("perennes (vacía el mar, faros) no caducan; un formato de datos sin fecha no vale", () => {

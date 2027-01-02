@@ -10640,9 +10640,12 @@ Crédito en pantalla: «Datos: Copernicus Marine Service (E.U.)».
   salió «más clara que el 95 % de sus días» el 21/12, en pleno temporal. El
   texto decía «lectura del viernes 1/1» con lecturas del 31/12.
 - `scripts/marketing/frescura-datos.mjs` (puro, `test/frescura-datos.test.js`):
-  `FRESCURA` por formato (SST, frentes, bonito 96 h desde el mediodía del
-  último día de satélite; pluma y afloramiento 72 h; previsiones 72 h desde
-  que se emiten; visibilidad 36 h; vacía y faros, perennes). `robot.mjs`
+  `FRESCURA` por formato (satélite —SST, frentes, bonito, pluma,
+  afloramiento— 96 h desde el mediodía del último día con dato; previsiones
+  72 h desde que se emiten; visibilidad 36 h; vacía y faros, perennes). La
+  ventana de `elegirFranja` (y la de `diaComun`) se recorta con
+  `diasVentana` a los días que aguantan los datos (con datos de ayer, solo
+  pasado mañana), en vez de la mejor franja de 7 días. `robot.mjs`
   descarta la zona (sin borrador) si al publicar los datos superarían el
   umbral (en un ensayo solo avisa), apunta `datosHasta`/`datosTipo`/
   `datosMaxHoras` en la PIEZA y mete «📅 Datos hasta el D/M/AAAA» (o

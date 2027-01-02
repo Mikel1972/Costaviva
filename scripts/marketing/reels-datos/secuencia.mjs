@@ -60,8 +60,9 @@ export function fechaComun({ mercados, desdeDe, ocupadas = [] }) {
 // el primer día posible en todos los mercados, el de mejor franja para el
 // formato en el mercado guía (franjas.mjs), libre en todos. Cada mercado
 // elige luego su hora dentro de ese día (robot.mjs preparar --fecha).
-export function diaComun({ formato, nombreFormato, mercados, desdeDe, ocupadas = [], aprendido = {}, guia = mercados[0] }) {
+// dias: ventana de días (recortada por la frescura de los datos, frescura-datos.mjs).
+export function diaComun({ formato, nombreFormato, mercados, desdeDe, ocupadas = [], aprendido = {}, guia = mercados[0], dias }) {
   const desde = mercados.map(desdeDe).sort().at(-1);
   const todas = ocupadas.filter((o) => mercados.includes(o.mercado || "es")).map((o) => ({ fecha: o.fecha, mercado: guia }));
-  return elegirFranja({ formato, nombreFormato, mercado: guia, desde, ocupadas: todas, aprendido });
+  return elegirFranja({ formato, nombreFormato, mercado: guia, desde, ocupadas: todas, aprendido, ...(Number.isFinite(dias) ? { dias } : {}) });
 }

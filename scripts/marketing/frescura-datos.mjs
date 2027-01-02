@@ -33,9 +33,10 @@ export const FRESCURA = {
   sst: { tipo: "observacion", maxHoras: 96 },
   frentes: { tipo: "observacion", maxHoras: 96 },
   bonito: { tipo: "observacion", maxHoras: 96 },
-  // Sucesos que cambian en días: pluma de un río, afloramiento.
-  pluma: { tipo: "observacion", maxHoras: 72 },
-  afloramiento: { tipo: "observacion", maxHoras: 72 },
+  // Pluma de un río y afloramiento: duran días; el L3 de color del agua se
+  // compone con hasta 4 días sin nubes, así que tampoco aguanta más.
+  pluma: { tipo: "observacion", maxHoras: 96 },
+  afloramiento: { tipo: "observacion", maxHoras: 96 },
   // Previsiones: más de 72 h desde que se emitió ya no es la que verá la gente.
   temporal: { tipo: "prevision", maxHoras: 72 },
   viento: { tipo: "prevision", maxHoras: 72 },
@@ -45,6 +46,17 @@ export const FRESCURA = {
   vacia: { tipo: "perenne" },
   faros: { tipo: "perenne" },
 };
+
+// Días de ventana para elegir la fecha de publicación (elegirFranja): con los
+// datos de ayer (observación) o de ahora (previsión), hasta qué día desde
+// `desde` siguen valiendo a una hora de tarde. Perennes: la ventana de siempre.
+export function diasVentana(formato, desde = 2, max = 7) {
+  const r = FRESCURA[formato];
+  if (!r || r.tipo === "perenne") return max;
+  const retraso = r.tipo === "prevision" ? 0 : 36; // dato de ayer a mediodía -> ahora
+  const ultimoDia = Math.floor((r.maxHoras - retraso - 12) / 24);
+  return Math.max(1, Math.min(max, ultimoDia - desde + 1));
+}
 
 const ultima = (x) => (Array.isArray(x) && x.length ? String(x[x.length - 1]) : null);
 
