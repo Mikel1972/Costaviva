@@ -123,12 +123,26 @@ export function resumir(reels, rechazos = []) {
   return { referencias: ref, reels: puntuados, rechazos: descartes, formatos: f, combos: cerrar(combos), ganchos: cerrar(ganchos), vetados };
 }
 
+// Empujón suave de efectos.mjs («qué reels funcionan», lunes): el
+// `prior_robot` de aprendizaje-reels.json (½ del efecto en vistas, ya
+// encogido y acotado a ±0,5). Solo reordena lo que el robot elige solo: con
+// formato o zona pedidos a mano no cuenta, y no toca la exploración (30 %).
+export function empujon(efectos, formato, zona, forzar = {}) {
+  if (!efectos || forzar.formato || forzar.zona) return 0;
+  const v = (efectos.formato?.[formato] ?? 0) + (efectos.zona?.[zona] ?? 0);
+  return Number.isFinite(v) ? Math.max(-0.5, Math.min(0.5, v)) : 0;
+}
+
 // Preferencias de gancho de un formato para el guion: { cambio: 0.3, ... }
+// (+ el empujón del gancho de efectos.mjs si lo hay).
 export function preferenciasGancho(resumen, formato) {
   const out = {};
   for (const [k, g] of Object.entries(resumen?.ganchos || {})) {
     const [f, gancho] = k.split(":");
     if (f === formato) out[gancho] = g.puntuacion;
+  }
+  for (const [gancho, v] of Object.entries(resumen?.efectos?.gancho || {})) {
+    if (gancho in out && Number.isFinite(v)) out[gancho] = +(out[gancho] + v).toFixed(3);
   }
   return out;
 }
@@ -212,7 +226,7 @@ export function elegir({ formatos, zonas, mercado, resumen = {}, historial = [],
       const prior = f.prior ?? 0;
       const base = g ? g.puntuacion + (prior * ENCOGER) / (g.n + ENCOGER) : prior;
       // Sin datos de la combinación, vale lo que su formato (encogido).
-      const valor = combo ? (combo.puntuacion * combo.n + base * ENCOGER) / (combo.n + ENCOGER) : base;
+      const valor = (combo ? (combo.puntuacion * combo.n + base * ENCOGER) / (combo.n + ENCOGER) : base) + empujon(resumen.efectos, f.id, z.id, forzar);
       cands.push({ formato: f.id, zona: z.id, idioma: z.idioma, mercado: z.mercado, valor: +valor.toFixed(3), usos: usos(f.id, z.id), cuando: cuando(z.id) });
     }
   }

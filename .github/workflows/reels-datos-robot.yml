@@ -183,6 +183,27 @@ jobs:
           GH_TOKEN: ${{ github.token }}  # Issues de borradores cerrados como «not planned» = descartados
         run: node scripts/marketing/reels-datos/metricas.mjs
 
+      # «Qué reels funcionan» (efectos.mjs, 2027-01-02, CBD; Mikel lo aprobó
+      # el 2/1): una vez por semana, el lunes en el vigía de las 05:17 UTC,
+      # justo después de medir. Sin IA; lee el PIEZA de los Issues
+      # `marketing` y escribe aprendizaje-reels.json y APRENDIZAJE_REELS.md
+      # (los comitean los pasos de abajo con el resto de datos-robots/marketing).
+      # A mano o si aún no existe, también. Si falla, el robot sigue sin él.
+      - name: Qué reels funcionan (los lunes)
+        if: ${{ github.event_name != 'pull_request' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENTO: ${{ github.event_name }}
+          PROGRAMA: ${{ github.event.schedule }}
+        run: |
+          if [ "$EVENTO" = "workflow_dispatch" ] || [ ! -f datos-robots/marketing/aprendizaje-reels.json ] \
+             || { [ "$(date -u +%u)" = "1" ] && [ "$PROGRAMA" = "17 5 * * *" ]; }; then
+            node scripts/marketing/reels-datos/aprender-efectos.mjs
+          else
+            echo "Hoy no toca (solo los lunes a las 05:17 UTC o a mano)."
+          fi
+
       - name: Preparar el reel
         id: preparar
         env:

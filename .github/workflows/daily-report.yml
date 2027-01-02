@@ -617,11 +617,18 @@ jobs:
           # «Que el robot aprenda»): los lunes, mejor y peor franja de
           # publicación y formato, con números (franjas.mjs, sin IA).
           APRENDIZAJE_REELS=""
+          EFECTOS_REELS=""
           if [ "$(date -u +%u)" = "1" ] && [ -f datos-robots/marketing/reels-aprendizaje.json ]; then
             APRENDIZAJE_REELS=$(node --input-type=module -e '
               import { readFileSync } from "node:fs";
               import { lineaSemanal } from "./scripts/marketing/reels-datos/franjas.mjs";
               console.log(lineaSemanal(JSON.parse(readFileSync("datos-robots/marketing/reels-aprendizaje.json", "utf8"))));
+            ' 2>/dev/null || echo "")
+            # Y qué rasgos funcionan, con su intervalo (efectos.mjs, 2027-01-02).
+            EFECTOS_REELS=$(node --input-type=module -e '
+              import { readFileSync } from "node:fs";
+              import { lineaSemanal } from "./scripts/marketing/reels-datos/efectos.mjs";
+              console.log(lineaSemanal(JSON.parse(readFileSync("datos-robots/marketing/aprendizaje-reels.json", "utf8"))));
             ' 2>/dev/null || echo "")
           fi
           {
@@ -631,6 +638,7 @@ jobs:
             echo "  - Posts publicados (24h): $PUBLICADOS_24H"
             echo "  - Borradores esperando aprobación: $PENDIENTES"
             [ -n "$APRENDIZAJE_REELS" ] && echo "  - $APRENDIZAJE_REELS"
+            [ -n "$EFECTOS_REELS" ] && echo "  - $EFECTOS_REELS"
             if [ -n "$METRICAS_24H" ]; then
               echo "  - Métricas medidas (24h):"
               echo "$METRICAS_24H"

@@ -1,0 +1,3202 @@
+{
+ "actualizado": "2027-01-02T12:09:12.892Z",
+ "nota": "Efecto de cada rasgo del reel (efectos.mjs, sin IA): ridge bayesiana en log2 (1 = el doble) con base por mercado y tendencia semanal sin encoger; el resto encogido hacia 0 con λ por validación cruzada. claro = intervalo 95 % sin el 0 y n ≥ 3. Medida a 72-120 h (franjas.mjs). Solo números de nuestros propios reels públicos.",
+ "muestra": {
+  "reels": 68,
+  "con_pieza": 68,
+  "usados": 62,
+  "fuera": {
+   "jovenes": 2,
+   "borrados": 4,
+   "sinMedida": 0
+  }
+ },
+ "salidas": {
+  "vistas": "log2(reproducciones + 10)",
+  "guardados": "log2((guardados + 0,5) / (alcance + 50) × 1000)",
+  "compartidos": "log2((compartidos + 0,5) / (alcance + 50) × 1000)"
+ },
+ "no_medible": [
+  "altas y visitas por reel: el embudo del repo no guarda la campaña (solo la fuente por hora) y las altas no van al repo público",
+  "seguidores: Meta casi nunca los da por reel"
+ ],
+ "modelos": {
+  "vistas": {
+   "n": 62,
+   "lambda": 32,
+   "errorLoo": 3.837,
+   "sigma": 1.781,
+   "gradosLibertad": 8.023,
+   "efectos": [
+    {
+     "tipo": "base",
+     "rasgo": "mercado_idioma",
+     "valor": "es",
+     "n": 49,
+     "efecto": 8.726,
+     "intervalo95": [
+      7.513,
+      9.939
+     ],
+     "claro": null,
+     "indicio": null
+    },
+    {
+     "tipo": "base",
+     "rasgo": "mercado_idioma",
+     "valor": "nz",
+     "n": 13,
+     "efecto": 6.052,
+     "intervalo95": [
+      4.576,
+      7.529
+     ],
+     "claro": null,
+     "indicio": null
+    },
+    {
+     "tipo": "tendencia",
+     "rasgo": "semana",
+     "valor": "por semana",
+     "n": 62,
+     "efecto": 0.544,
+     "intervalo95": [
+      0.339,
+      0.748
+     ],
+     "claro": null,
+     "indicio": null
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "acierto",
+     "n": 4,
+     "efecto": -0.138,
+     "intervalo95": [
+      -0.725,
+      0.449
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "agua-dulce",
+     "n": 1,
+     "efecto": 0.105,
+     "intervalo95": [
+      -0.505,
+      0.714
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "archivo",
+     "n": 20,
+     "efecto": 0.047,
+     "intervalo95": [
+      -0.528,
+      0.622
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "black",
+     "n": 3,
+     "efecto": -0.1,
+     "intervalo95": [
+      -0.697,
+      0.496
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "calamar",
+     "n": 1,
+     "efecto": -0.017,
+     "intervalo95": [
+      -0.625,
+      0.591
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "especie",
+     "n": 4,
+     "efecto": 0.011,
+     "intervalo95": [
+      -0.579,
+      0.601
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "estrecho",
+     "n": 1,
+     "efecto": 0.027,
+     "intervalo95": [
+      -0.582,
+      0.636
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "faros",
+     "n": 1,
+     "efecto": 0.024,
+     "intervalo95": [
+      -0.585,
+      0.633
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "finde",
+     "n": 2,
+     "efecto": -0.07,
+     "intervalo95": [
+      -0.671,
+      0.531
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "fondo",
+     "n": 1,
+     "efecto": 0.023,
+     "intervalo95": [
+      -0.586,
+      0.631
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "galicia",
+     "n": 1,
+     "efecto": -0.02,
+     "intervalo95": [
+      -0.629,
+      0.588
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "hauraki",
+     "n": 1,
+     "efecto": -0.078,
+     "intervalo95": [
+      -0.687,
+      0.53
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "normas",
+     "n": 3,
+     "efecto": -0.031,
+     "intervalo95": [
+      -0.625,
+      0.563
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "noticia",
+     "n": 1,
+     "efecto": -0.024,
+     "intervalo95": [
+      -0.633,
+      0.585
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "ola-pixeles",
+     "n": 1,
+     "efecto": -0.017,
+     "intervalo95": [
+      -0.626,
+      0.592
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "region",
+     "n": 2,
+     "efecto": -0.136,
+     "intervalo95": [
+      -0.736,
+      0.464
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "snapper",
+     "n": 1,
+     "efecto": 0.055,
+     "intervalo95": [
+      -0.554,
+      0.664
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "sst",
+     "n": 2,
+     "efecto": 0.079,
+     "intervalo95": [
+      -0.523,
+      0.682
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "temporal",
+     "n": 4,
+     "efecto": 0.222,
+     "intervalo95": [
+      -0.369,
+      0.814
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "temporal-perenne",
+     "n": 1,
+     "efecto": -0.035,
+     "intervalo95": [
+      -0.644,
+      0.574
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "vacia",
+     "n": 6,
+     "efecto": 0.163,
+     "intervalo95": [
+      -0.422,
+      0.748
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "visibilidad",
+     "n": 1,
+     "efecto": -0.09,
+     "intervalo95": [
+      -0.698,
+      0.518
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "cambio",
+     "n": 2,
+     "efecto": 0.079,
+     "intervalo95": [
+      -0.523,
+      0.682
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "costa",
+     "n": 1,
+     "efecto": 0.076,
+     "intervalo95": [
+      -0.533,
+      0.685
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "faros",
+     "n": 1,
+     "efecto": 0.024,
+     "intervalo95": [
+      -0.585,
+      0.633
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "lubina",
+     "n": 1,
+     "efecto": 0.115,
+     "intervalo95": [
+      -0.494,
+      0.724
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "noticia",
+     "n": 2,
+     "efecto": 0.081,
+     "intervalo95": [
+      -0.522,
+      0.684
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "pico",
+     "n": 2,
+     "efecto": 0.031,
+     "intervalo95": [
+      -0.572,
+      0.633
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "pregunta",
+     "n": 1,
+     "efecto": -0.017,
+     "intervalo95": [
+      -0.626,
+      0.592
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "vaciar",
+     "n": 6,
+     "efecto": 0.163,
+     "intervalo95": [
+      -0.422,
+      0.748
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "asturias",
+     "n": 1,
+     "efecto": 0.041,
+     "intervalo95": [
+      -0.567,
+      0.65
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "baleares",
+     "n": 1,
+     "efecto": -0.093,
+     "intervalo95": [
+      -0.702,
+      0.516
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "cantabria",
+     "n": 1,
+     "efecto": 0.094,
+     "intervalo95": [
+      -0.515,
+      0.703
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "cap-de-creus",
+     "n": 1,
+     "efecto": -0.062,
+     "intervalo95": [
+      -0.671,
+      0.547
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "costa-da-morte",
+     "n": 1,
+     "efecto": 0.024,
+     "intervalo95": [
+      -0.585,
+      0.633
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "costa-norte",
+     "n": 1,
+     "efecto": 0.076,
+     "intervalo95": [
+      -0.533,
+      0.685
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "costa-norte-lubina",
+     "n": 1,
+     "efecto": 0.115,
+     "intervalo95": [
+      -0.494,
+      0.724
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "costa-vasca",
+     "n": 2,
+     "efecto": 0.087,
+     "intervalo95": [
+      -0.516,
+      0.69
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "euskadi",
+     "n": 1,
+     "efecto": 0.152,
+     "intervalo95": [
+      -0.457,
+      0.761
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "galicia-rias-baixas",
+     "n": 1,
+     "efecto": 0.124,
+     "intervalo95": [
+      -0.485,
+      0.733
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "golfo-bizkaia",
+     "n": 1,
+     "efecto": 0.069,
+     "intervalo95": [
+      -0.54,
+      0.678
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "nz-canterbury",
+     "n": 1,
+     "efecto": -0.024,
+     "intervalo95": [
+      -0.633,
+      0.585
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "nz-hauraki",
+     "n": 1,
+     "efecto": 0.01,
+     "intervalo95": [
+      -0.599,
+      0.619
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "nz-norte",
+     "n": 1,
+     "efecto": -0.024,
+     "intervalo95": [
+      -0.633,
+      0.585
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "nz-wellington",
+     "n": 1,
+     "efecto": -0.038,
+     "intervalo95": [
+      -0.647,
+      0.571
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "banda",
+     "valor": "madrugada",
+     "n": 2,
+     "efecto": 0.007,
+     "intervalo95": [
+      -0.594,
+      0.608
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "banda",
+     "valor": "mañana",
+     "n": 38,
+     "efecto": -0.193,
+     "intervalo95": [
+      -0.733,
+      0.347
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "banda",
+     "valor": "mediodía",
+     "n": 11,
+     "efecto": 0.111,
+     "intervalo95": [
+      -0.448,
+      0.67
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "banda",
+     "valor": "noche",
+     "n": 3,
+     "efecto": 0.078,
+     "intervalo95": [
+      -0.516,
+      0.672
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "banda",
+     "valor": "tarde",
+     "n": 8,
+     "efecto": -0.003,
+     "intervalo95": [
+      -0.573,
+      0.567
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "dia",
+     "valor": "dom",
+     "n": 9,
+     "efecto": 0.003,
+     "intervalo95": [
+      -0.56,
+      0.566
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "dia",
+     "valor": "jue",
+     "n": 12,
+     "efecto": -0.139,
+     "intervalo95": [
+      -0.69,
+      0.411
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "dia",
+     "valor": "lun",
+     "n": 6,
+     "efecto": 0.001,
+     "intervalo95": [
+      -0.575,
+      0.577
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "dia",
+     "valor": "mar",
+     "n": 7,
+     "efecto": -0.063,
+     "intervalo95": [
+      -0.635,
+      0.509
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "dia",
+     "valor": "mié",
+     "n": 2,
+     "efecto": 0.011,
+     "intervalo95": [
+      -0.589,
+      0.611
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "dia",
+     "valor": "sáb",
+     "n": 16,
+     "efecto": 0.021,
+     "intervalo95": [
+      -0.523,
+      0.565
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "dia",
+     "valor": "vie",
+     "n": 10,
+     "efecto": 0.166,
+     "intervalo95": [
+      -0.394,
+      0.725
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "duracion",
+     "valor": "20-27 s",
+     "n": 7,
+     "efecto": 0.324,
+     "intervalo95": [
+      -0.256,
+      0.904
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "duracion",
+     "valor": "<20 s",
+     "n": 7,
+     "efecto": 0.202,
+     "intervalo95": [
+      -0.376,
+      0.781
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "duracion",
+     "valor": ">27 s",
+     "n": 6,
+     "efecto": -0.039,
+     "intervalo95": [
+      -0.623,
+      0.544
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "pregunta",
+     "valor": "no",
+     "n": 15,
+     "efecto": -0.123,
+     "intervalo95": [
+      -0.68,
+      0.434
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "pregunta",
+     "valor": "sí",
+     "n": 47,
+     "efecto": 0.123,
+     "intervalo95": [
+      -0.434,
+      0.68
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "cifra",
+     "valor": "no",
+     "n": 53,
+     "efecto": -0.05,
+     "intervalo95": [
+      -0.624,
+      0.523
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "cifra",
+     "valor": "sí",
+     "n": 9,
+     "efecto": 0.05,
+     "intervalo95": [
+      -0.523,
+      0.624
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "persona",
+     "valor": "con persona",
+     "n": 1,
+     "efecto": -0.02,
+     "intervalo95": [
+      -0.629,
+      0.588
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "persona",
+     "valor": "sin persona",
+     "n": 54,
+     "efecto": -0.072,
+     "intervalo95": [
+      -0.648,
+      0.503
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "portada",
+     "valor": "elegida",
+     "n": 17,
+     "efecto": 0.255,
+     "intervalo95": [
+      -0.321,
+      0.831
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "portada",
+     "valor": "sin elegir",
+     "n": 45,
+     "efecto": -0.255,
+     "intervalo95": [
+      -0.831,
+      0.321
+     ],
+     "claro": false,
+     "indicio": false
+    }
+   ]
+  },
+  "guardados": {
+   "n": 62,
+   "lambda": 8,
+   "errorLoo": 0.463,
+   "sigma": 0.591,
+   "gradosLibertad": 15.182,
+   "efectos": [
+    {
+     "tipo": "base",
+     "rasgo": "mercado_idioma",
+     "valor": "es",
+     "n": 49,
+     "efecto": 1.764,
+     "intervalo95": [
+      1.057,
+      2.47
+     ],
+     "claro": null,
+     "indicio": null
+    },
+    {
+     "tipo": "base",
+     "rasgo": "mercado_idioma",
+     "valor": "nz",
+     "n": 13,
+     "efecto": 1.938,
+     "intervalo95": [
+      1.187,
+      2.689
+     ],
+     "claro": null,
+     "indicio": null
+    },
+    {
+     "tipo": "tendencia",
+     "rasgo": "semana",
+     "valor": "por semana",
+     "n": 62,
+     "efecto": -0.076,
+     "intervalo95": [
+      -0.161,
+      0.009
+     ],
+     "claro": null,
+     "indicio": null
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "acierto",
+     "n": 4,
+     "efecto": 0.162,
+     "intervalo95": [
+      -0.188,
+      0.512
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "agua-dulce",
+     "n": 1,
+     "efecto": 0.033,
+     "intervalo95": [
+      -0.362,
+      0.429
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "archivo",
+     "n": 20,
+     "efecto": -0.039,
+     "intervalo95": [
+      -0.376,
+      0.297
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "black",
+     "n": 3,
+     "efecto": 0.059,
+     "intervalo95": [
+      -0.315,
+      0.434
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "calamar",
+     "n": 1,
+     "efecto": -0.024,
+     "intervalo95": [
+      -0.414,
+      0.365
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "especie",
+     "n": 4,
+     "efecto": -0.134,
+     "intervalo95": [
+      -0.495,
+      0.227
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "estrecho",
+     "n": 1,
+     "efecto": 0.002,
+     "intervalo95": [
+      -0.389,
+      0.393
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "faros",
+     "n": 1,
+     "efecto": 0.074,
+     "intervalo95": [
+      -0.32,
+      0.468
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "finde",
+     "n": 2,
+     "efecto": -0.037,
+     "intervalo95": [
+      -0.415,
+      0.341
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "fondo",
+     "n": 1,
+     "efecto": 0.079,
+     "intervalo95": [
+      -0.31,
+      0.468
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "galicia",
+     "n": 1,
+     "efecto": -0.031,
+     "intervalo95": [
+      -0.423,
+      0.361
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "hauraki",
+     "n": 1,
+     "efecto": -0.007,
+     "intervalo95": [
+      -0.399,
+      0.384
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "normas",
+     "n": 3,
+     "efecto": -0.079,
+     "intervalo95": [
+      -0.445,
+      0.286
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "noticia",
+     "n": 1,
+     "efecto": -0.026,
+     "intervalo95": [
+      -0.421,
+      0.368
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "ola-pixeles",
+     "n": 1,
+     "efecto": -0.003,
+     "intervalo95": [
+      -0.397,
+      0.391
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "region",
+     "n": 2,
+     "efecto": 0.065,
+     "intervalo95": [
+      -0.307,
+      0.437
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "snapper",
+     "n": 1,
+     "efecto": -0.11,
+     "intervalo95": [
+      -0.503,
+      0.284
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "sst",
+     "n": 2,
+     "efecto": -0.059,
+     "intervalo95": [
+      -0.442,
+      0.325
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "temporal",
+     "n": 4,
+     "efecto": -0.016,
+     "intervalo95": [
+      -0.382,
+      0.349
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "temporal-perenne",
+     "n": 1,
+     "efecto": -0.023,
+     "intervalo95": [
+      -0.415,
+      0.368
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "vacia",
+     "n": 6,
+     "efecto": 0.042,
+     "intervalo95": [
+      -0.322,
+      0.406
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "visibilidad",
+     "n": 1,
+     "efecto": 0.073,
+     "intervalo95": [
+      -0.316,
+      0.462
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "cambio",
+     "n": 2,
+     "efecto": -0.059,
+     "intervalo95": [
+      -0.442,
+      0.325
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "costa",
+     "n": 1,
+     "efecto": 0.002,
+     "intervalo95": [
+      -0.392,
+      0.395
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "faros",
+     "n": 1,
+     "efecto": 0.074,
+     "intervalo95": [
+      -0.32,
+      0.468
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "lubina",
+     "n": 1,
+     "efecto": 0.022,
+     "intervalo95": [
+      -0.372,
+      0.416
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "noticia",
+     "n": 2,
+     "efecto": 0.007,
+     "intervalo95": [
+      -0.377,
+      0.391
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "pico",
+     "n": 2,
+     "efecto": -0.04,
+     "intervalo95": [
+      -0.423,
+      0.343
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "pregunta",
+     "n": 1,
+     "efecto": -0.003,
+     "intervalo95": [
+      -0.397,
+      0.391
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "vaciar",
+     "n": 6,
+     "efecto": 0.042,
+     "intervalo95": [
+      -0.322,
+      0.406
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "asturias",
+     "n": 1,
+     "efecto": -0.114,
+     "intervalo95": [
+      -0.505,
+      0.277
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "baleares",
+     "n": 1,
+     "efecto": 0.002,
+     "intervalo95": [
+      -0.392,
+      0.395
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "cantabria",
+     "n": 1,
+     "efecto": 0.105,
+     "intervalo95": [
+      -0.286,
+      0.496
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "cap-de-creus",
+     "n": 1,
+     "efecto": 0.043,
+     "intervalo95": [
+      -0.35,
+      0.436
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "costa-da-morte",
+     "n": 1,
+     "efecto": 0.074,
+     "intervalo95": [
+      -0.32,
+      0.468
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "costa-norte",
+     "n": 1,
+     "efecto": 0.002,
+     "intervalo95": [
+      -0.392,
+      0.395
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "costa-norte-lubina",
+     "n": 1,
+     "efecto": 0.022,
+     "intervalo95": [
+      -0.372,
+      0.416
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "costa-vasca",
+     "n": 2,
+     "efecto": 0.031,
+     "intervalo95": [
+      -0.353,
+      0.414
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "euskadi",
+     "n": 1,
+     "efecto": 0.064,
+     "intervalo95": [
+      -0.328,
+      0.456
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "galicia-rias-baixas",
+     "n": 1,
+     "efecto": -0.041,
+     "intervalo95": [
+      -0.434,
+      0.352
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "golfo-bizkaia",
+     "n": 1,
+     "efecto": -0.024,
+     "intervalo95": [
+      -0.417,
+      0.369
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "nz-canterbury",
+     "n": 1,
+     "efecto": -0.031,
+     "intervalo95": [
+      -0.422,
+      0.361
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "nz-hauraki",
+     "n": 1,
+     "efecto": -0.034,
+     "intervalo95": [
+      -0.429,
+      0.36
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "nz-norte",
+     "n": 1,
+     "efecto": -0.026,
+     "intervalo95": [
+      -0.421,
+      0.368
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "nz-wellington",
+     "n": 1,
+     "efecto": -0.025,
+     "intervalo95": [
+      -0.416,
+      0.367
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "banda",
+     "valor": "madrugada",
+     "n": 2,
+     "efecto": -0.096,
+     "intervalo95": [
+      -0.472,
+      0.281
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "banda",
+     "valor": "mañana",
+     "n": 38,
+     "efecto": 0.222,
+     "intervalo95": [
+      -0.081,
+      0.525
+     ],
+     "claro": false,
+     "indicio": true
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "banda",
+     "valor": "mediodía",
+     "n": 11,
+     "efecto": 0.003,
+     "intervalo95": [
+      -0.319,
+      0.324
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "banda",
+     "valor": "noche",
+     "n": 3,
+     "efecto": -0.052,
+     "intervalo95": [
+      -0.417,
+      0.313
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "banda",
+     "valor": "tarde",
+     "n": 8,
+     "efecto": -0.077,
+     "intervalo95": [
+      -0.411,
+      0.257
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "dia",
+     "valor": "dom",
+     "n": 9,
+     "efecto": -0.027,
+     "intervalo95": [
+      -0.348,
+      0.293
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "dia",
+     "valor": "jue",
+     "n": 12,
+     "efecto": 0.278,
+     "intervalo95": [
+      -0.026,
+      0.583
+     ],
+     "claro": false,
+     "indicio": true
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "dia",
+     "valor": "lun",
+     "n": 6,
+     "efecto": 0.077,
+     "intervalo95": [
+      -0.26,
+      0.415
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "dia",
+     "valor": "mar",
+     "n": 7,
+     "efecto": 0.009,
+     "intervalo95": [
+      -0.323,
+      0.341
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "dia",
+     "valor": "mié",
+     "n": 2,
+     "efecto": -0.238,
+     "intervalo95": [
+      -0.611,
+      0.135
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "dia",
+     "valor": "sáb",
+     "n": 16,
+     "efecto": 0.021,
+     "intervalo95": [
+      -0.277,
+      0.318
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "dia",
+     "valor": "vie",
+     "n": 10,
+     "efecto": -0.12,
+     "intervalo95": [
+      -0.439,
+      0.198
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "duracion",
+     "valor": "20-27 s",
+     "n": 7,
+     "efecto": 0.019,
+     "intervalo95": [
+      -0.335,
+      0.372
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "duracion",
+     "valor": "<20 s",
+     "n": 7,
+     "efecto": -0.24,
+     "intervalo95": [
+      -0.589,
+      0.11
+     ],
+     "claro": false,
+     "indicio": true
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "duracion",
+     "valor": ">27 s",
+     "n": 6,
+     "efecto": 0.067,
+     "intervalo95": [
+      -0.286,
+      0.42
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "pregunta",
+     "valor": "no",
+     "n": 15,
+     "efecto": 0.039,
+     "intervalo95": [
+      -0.298,
+      0.375
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "pregunta",
+     "valor": "sí",
+     "n": 47,
+     "efecto": -0.039,
+     "intervalo95": [
+      -0.375,
+      0.298
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "cifra",
+     "valor": "no",
+     "n": 53,
+     "efecto": -0.163,
+     "intervalo95": [
+      -0.514,
+      0.187
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "cifra",
+     "valor": "sí",
+     "n": 9,
+     "efecto": 0.163,
+     "intervalo95": [
+      -0.187,
+      0.514
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "persona",
+     "valor": "con persona",
+     "n": 1,
+     "efecto": -0.031,
+     "intervalo95": [
+      -0.423,
+      0.361
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "persona",
+     "valor": "sin persona",
+     "n": 54,
+     "efecto": -0.09,
+     "intervalo95": [
+      -0.427,
+      0.247
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "portada",
+     "valor": "elegida",
+     "n": 17,
+     "efecto": -0.159,
+     "intervalo95": [
+      -0.514,
+      0.195
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "portada",
+     "valor": "sin elegir",
+     "n": 45,
+     "efecto": 0.159,
+     "intervalo95": [
+      -0.195,
+      0.514
+     ],
+     "claro": false,
+     "indicio": false
+    }
+   ]
+  },
+  "compartidos": {
+   "n": 62,
+   "lambda": 64,
+   "errorLoo": 1.248,
+   "sigma": 1.045,
+   "gradosLibertad": 5.895,
+   "efectos": [
+    {
+     "tipo": "base",
+     "rasgo": "mercado_idioma",
+     "valor": "es",
+     "n": 49,
+     "efecto": 1.66,
+     "intervalo95": [
+      1.106,
+      2.214
+     ],
+     "claro": null,
+     "indicio": null
+    },
+    {
+     "tipo": "base",
+     "rasgo": "mercado_idioma",
+     "valor": "nz",
+     "n": 13,
+     "efecto": 2.154,
+     "intervalo95": [
+      1.409,
+      2.898
+     ],
+     "claro": null,
+     "indicio": null
+    },
+    {
+     "tipo": "tendencia",
+     "rasgo": "semana",
+     "valor": "por semana",
+     "n": 62,
+     "efecto": -0.151,
+     "intervalo95": [
+      -0.261,
+      -0.041
+     ],
+     "claro": null,
+     "indicio": null
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "acierto",
+     "n": 4,
+     "efecto": 0.03,
+     "intervalo95": [
+      -0.22,
+      0.279
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "agua-dulce",
+     "n": 1,
+     "efecto": 0.032,
+     "intervalo95": [
+      -0.222,
+      0.286
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "archivo",
+     "n": 20,
+     "efecto": -0.016,
+     "intervalo95": [
+      -0.262,
+      0.23
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "black",
+     "n": 3,
+     "efecto": -0.002,
+     "intervalo95": [
+      -0.253,
+      0.25
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "calamar",
+     "n": 1,
+     "efecto": 0.017,
+     "intervalo95": [
+      -0.237,
+      0.271
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "especie",
+     "n": 4,
+     "efecto": -0.038,
+     "intervalo95": [
+      -0.288,
+      0.212
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "estrecho",
+     "n": 1,
+     "efecto": -0.043,
+     "intervalo95": [
+      -0.298,
+      0.211
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "faros",
+     "n": 1,
+     "efecto": -0.026,
+     "intervalo95": [
+      -0.281,
+      0.228
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "finde",
+     "n": 2,
+     "efecto": -0.001,
+     "intervalo95": [
+      -0.253,
+      0.252
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "fondo",
+     "n": 1,
+     "efecto": 0.013,
+     "intervalo95": [
+      -0.241,
+      0.267
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "galicia",
+     "n": 1,
+     "efecto": -0.005,
+     "intervalo95": [
+      -0.259,
+      0.249
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "hauraki",
+     "n": 1,
+     "efecto": 0.005,
+     "intervalo95": [
+      -0.249,
+      0.259
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "normas",
+     "n": 3,
+     "efecto": -0.022,
+     "intervalo95": [
+      -0.273,
+      0.229
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "noticia",
+     "n": 1,
+     "efecto": -0.004,
+     "intervalo95": [
+      -0.258,
+      0.25
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "ola-pixeles",
+     "n": 1,
+     "efecto": -0.038,
+     "intervalo95": [
+      -0.293,
+      0.216
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "region",
+     "n": 2,
+     "efecto": 0.018,
+     "intervalo95": [
+      -0.234,
+      0.271
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "snapper",
+     "n": 1,
+     "efecto": -0.021,
+     "intervalo95": [
+      -0.276,
+      0.233
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "sst",
+     "n": 2,
+     "efecto": -0.026,
+     "intervalo95": [
+      -0.279,
+      0.227
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "temporal",
+     "n": 4,
+     "efecto": 0.083,
+     "intervalo95": [
+      -0.167,
+      0.333
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "temporal-perenne",
+     "n": 1,
+     "efecto": 0.025,
+     "intervalo95": [
+      -0.23,
+      0.279
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "vacia",
+     "n": 6,
+     "efecto": 0.006,
+     "intervalo95": [
+      -0.242,
+      0.254
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "formato",
+     "valor": "visibilidad",
+     "n": 1,
+     "efecto": 0.015,
+     "intervalo95": [
+      -0.239,
+      0.269
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "cambio",
+     "n": 2,
+     "efecto": -0.026,
+     "intervalo95": [
+      -0.279,
+      0.227
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "costa",
+     "n": 1,
+     "efecto": 0.016,
+     "intervalo95": [
+      -0.238,
+      0.27
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "faros",
+     "n": 1,
+     "efecto": -0.026,
+     "intervalo95": [
+      -0.281,
+      0.228
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "lubina",
+     "n": 1,
+     "efecto": 0.041,
+     "intervalo95": [
+      -0.213,
+      0.295
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "noticia",
+     "n": 2,
+     "efecto": 0.028,
+     "intervalo95": [
+      -0.225,
+      0.281
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "pico",
+     "n": 2,
+     "efecto": 0.026,
+     "intervalo95": [
+      -0.227,
+      0.279
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "pregunta",
+     "n": 1,
+     "efecto": -0.038,
+     "intervalo95": [
+      -0.293,
+      0.216
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "gancho",
+     "valor": "vaciar",
+     "n": 6,
+     "efecto": 0.006,
+     "intervalo95": [
+      -0.242,
+      0.254
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "asturias",
+     "n": 1,
+     "efecto": -0.006,
+     "intervalo95": [
+      -0.26,
+      0.248
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "baleares",
+     "n": 1,
+     "efecto": 0.018,
+     "intervalo95": [
+      -0.236,
+      0.272
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "cantabria",
+     "n": 1,
+     "efecto": 0.023,
+     "intervalo95": [
+      -0.231,
+      0.277
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "cap-de-creus",
+     "n": 1,
+     "efecto": -0.015,
+     "intervalo95": [
+      -0.269,
+      0.24
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "costa-da-morte",
+     "n": 1,
+     "efecto": -0.026,
+     "intervalo95": [
+      -0.281,
+      0.228
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "costa-norte",
+     "n": 1,
+     "efecto": 0.016,
+     "intervalo95": [
+      -0.238,
+      0.27
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "costa-norte-lubina",
+     "n": 1,
+     "efecto": 0.041,
+     "intervalo95": [
+      -0.213,
+      0.295
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "costa-vasca",
+     "n": 2,
+     "efecto": -0.006,
+     "intervalo95": [
+      -0.259,
+      0.246
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "euskadi",
+     "n": 1,
+     "efecto": 0.014,
+     "intervalo95": [
+      -0.24,
+      0.269
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "galicia-rias-baixas",
+     "n": 1,
+     "efecto": 0.008,
+     "intervalo95": [
+      -0.246,
+      0.262
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "golfo-bizkaia",
+     "n": 1,
+     "efecto": -0.019,
+     "intervalo95": [
+      -0.273,
+      0.235
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "nz-canterbury",
+     "n": 1,
+     "efecto": -0.007,
+     "intervalo95": [
+      -0.261,
+      0.248
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "nz-hauraki",
+     "n": 1,
+     "efecto": -0.007,
+     "intervalo95": [
+      -0.261,
+      0.247
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "nz-norte",
+     "n": 1,
+     "efecto": -0.004,
+     "intervalo95": [
+      -0.258,
+      0.25
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "zona",
+     "valor": "nz-wellington",
+     "n": 1,
+     "efecto": -0.005,
+     "intervalo95": [
+      -0.259,
+      0.25
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "banda",
+     "valor": "madrugada",
+     "n": 2,
+     "efecto": -0.014,
+     "intervalo95": [
+      -0.266,
+      0.239
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "banda",
+     "valor": "mañana",
+     "n": 38,
+     "efecto": -0.013,
+     "intervalo95": [
+      -0.249,
+      0.224
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "banda",
+     "valor": "mediodía",
+     "n": 11,
+     "efecto": 0.083,
+     "intervalo95": [
+      -0.159,
+      0.325
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "banda",
+     "valor": "noche",
+     "n": 3,
+     "efecto": 0.023,
+     "intervalo95": [
+      -0.227,
+      0.274
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "banda",
+     "valor": "tarde",
+     "n": 8,
+     "efecto": -0.08,
+     "intervalo95": [
+      -0.325,
+      0.165
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "dia",
+     "valor": "dom",
+     "n": 9,
+     "efecto": -0.026,
+     "intervalo95": [
+      -0.269,
+      0.218
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "dia",
+     "valor": "jue",
+     "n": 12,
+     "efecto": 0.042,
+     "intervalo95": [
+      -0.198,
+      0.282
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "dia",
+     "valor": "lun",
+     "n": 6,
+     "efecto": 0.013,
+     "intervalo95": [
+      -0.233,
+      0.26
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "dia",
+     "valor": "mar",
+     "n": 7,
+     "efecto": -0.05,
+     "intervalo95": [
+      -0.296,
+      0.195
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "dia",
+     "valor": "mié",
+     "n": 2,
+     "efecto": -0.007,
+     "intervalo95": [
+      -0.26,
+      0.245
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "dia",
+     "valor": "sáb",
+     "n": 16,
+     "efecto": 0.023,
+     "intervalo95": [
+      -0.215,
+      0.262
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "dia",
+     "valor": "vie",
+     "n": 10,
+     "efecto": 0.005,
+     "intervalo95": [
+      -0.238,
+      0.247
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "duracion",
+     "valor": "20-27 s",
+     "n": 7,
+     "efecto": 0.023,
+     "intervalo95": [
+      -0.224,
+      0.27
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "duracion",
+     "valor": "<20 s",
+     "n": 7,
+     "efecto": -0.011,
+     "intervalo95": [
+      -0.258,
+      0.236
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "duracion",
+     "valor": ">27 s",
+     "n": 6,
+     "efecto": -0.004,
+     "intervalo95": [
+      -0.252,
+      0.244
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "pregunta",
+     "valor": "no",
+     "n": 15,
+     "efecto": 0.031,
+     "intervalo95": [
+      -0.209,
+      0.271
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "pregunta",
+     "valor": "sí",
+     "n": 47,
+     "efecto": -0.031,
+     "intervalo95": [
+      -0.271,
+      0.209
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "cifra",
+     "valor": "no",
+     "n": 53,
+     "efecto": -0.047,
+     "intervalo95": [
+      -0.292,
+      0.198
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "cifra",
+     "valor": "sí",
+     "n": 9,
+     "efecto": 0.047,
+     "intervalo95": [
+      -0.198,
+      0.292
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "persona",
+     "valor": "con persona",
+     "n": 1,
+     "efecto": -0.005,
+     "intervalo95": [
+      -0.259,
+      0.249
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "persona",
+     "valor": "sin persona",
+     "n": 54,
+     "efecto": 0.028,
+     "intervalo95": [
+      -0.219,
+      0.275
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "portada",
+     "valor": "elegida",
+     "n": 17,
+     "efecto": 0.02,
+     "intervalo95": [
+      -0.226,
+      0.265
+     ],
+     "claro": false,
+     "indicio": false
+    },
+    {
+     "tipo": "rasgo",
+     "rasgo": "portada",
+     "valor": "sin elegir",
+     "n": 45,
+     "efecto": -0.02,
+     "intervalo95": [
+      -0.265,
+      0.226
+     ],
+     "claro": false,
+     "indicio": false
+    }
+   ]
+  }
+ },
+ "tendencia": {
+  "vistas": {
+   "tipo": "tendencia",
+   "rasgo": "semana",
+   "valor": "por semana",
+   "n": 62,
+   "efecto": 0.544,
+   "intervalo95": [
+    0.339,
+    0.748
+   ],
+   "claro": null,
+   "indicio": null
+  },
+  "guardados": {
+   "tipo": "tendencia",
+   "rasgo": "semana",
+   "valor": "por semana",
+   "n": 62,
+   "efecto": -0.076,
+   "intervalo95": [
+    -0.161,
+    0.009
+   ],
+   "claro": null,
+   "indicio": null
+  },
+  "compartidos": {
+   "tipo": "tendencia",
+   "rasgo": "semana",
+   "valor": "por semana",
+   "n": 62,
+   "efecto": -0.151,
+   "intervalo95": [
+    -0.261,
+    -0.041
+   ],
+   "claro": null,
+   "indicio": null
+  }
+ },
+ "claros": [],
+ "indicios": [
+  {
+   "salida": "guardados",
+   "tipo": "rasgo",
+   "rasgo": "dia",
+   "valor": "jue",
+   "n": 12,
+   "efecto": 0.278,
+   "intervalo95": [
+    -0.026,
+    0.583
+   ],
+   "claro": false,
+   "indicio": true
+  },
+  {
+   "salida": "guardados",
+   "tipo": "rasgo",
+   "rasgo": "duracion",
+   "valor": "<20 s",
+   "n": 7,
+   "efecto": -0.24,
+   "intervalo95": [
+    -0.589,
+    0.11
+   ],
+   "claro": false,
+   "indicio": true
+  },
+  {
+   "salida": "guardados",
+   "tipo": "rasgo",
+   "rasgo": "banda",
+   "valor": "mañana",
+   "n": 38,
+   "efecto": 0.222,
+   "intervalo95": [
+    -0.081,
+    0.525
+   ],
+   "claro": false,
+   "indicio": true
+  }
+ ],
+ "no_claros": 204,
+ "recomendacion": {
+  "explotar": 0.8,
+  "explorar": 0.2,
+  "nota_exploracion": "De cada 10 borradores, ~8 con lo que mejor sale y ~2 con formatos poco probados (< 3 reels medidos) o nuevos. El robot de reels ya explora un 30 % (aprendizaje.mjs, EXPLOTAR = 0,7): cumple de sobra.",
+  "mejores": {
+   "formato": [
+    {
+     "valor": "temporal",
+     "n": 4,
+     "valor_compuesto": 0.26,
+     "claro": false,
+     "vistas_x": 1.166
+    },
+    {
+     "valor": "vacia",
+     "n": 6,
+     "valor_compuesto": 0.177,
+     "claro": false,
+     "vistas_x": 1.12
+    },
+    {
+     "valor": "sst",
+     "n": 2,
+     "valor_compuesto": 0.051,
+     "claro": false,
+     "vistas_x": 1.056
+    }
+   ],
+   "gancho": [
+    {
+     "valor": "vaciar",
+     "n": 6,
+     "valor_compuesto": 0.177,
+     "claro": false,
+     "vistas_x": 1.12
+    },
+    {
+     "valor": "noticia",
+     "n": 2,
+     "valor_compuesto": 0.097,
+     "claro": false,
+     "vistas_x": 1.058
+    },
+    {
+     "valor": "cambio",
+     "n": 2,
+     "valor_compuesto": 0.051,
+     "claro": false,
+     "vistas_x": 1.056
+    }
+   ],
+   "zona": [
+    {
+     "valor": "costa-vasca",
+     "n": 2,
+     "valor_compuesto": 0.092,
+     "claro": false,
+     "vistas_x": 1.062
+    }
+   ],
+   "banda": [
+    {
+     "valor": "mediodía",
+     "n": 11,
+     "valor_compuesto": 0.153,
+     "claro": false,
+     "vistas_x": 1.08
+    },
+    {
+     "valor": "noche",
+     "n": 3,
+     "valor_compuesto": 0.077,
+     "claro": false,
+     "vistas_x": 1.056
+    },
+    {
+     "valor": "madrugada",
+     "n": 2,
+     "valor_compuesto": -0.024,
+     "claro": false,
+     "vistas_x": 1.005
+    }
+   ],
+   "dia": [
+    {
+     "valor": "vie",
+     "n": 10,
+     "valor_compuesto": 0.139,
+     "claro": false,
+     "vistas_x": 1.122
+    },
+    {
+     "valor": "sáb",
+     "n": 16,
+     "valor_compuesto": 0.038,
+     "claro": false,
+     "vistas_x": 1.015
+    },
+    {
+     "valor": "lun",
+     "n": 6,
+     "valor_compuesto": 0.027,
+     "claro": false,
+     "vistas_x": 1.001
+    }
+   ],
+   "duracion": [
+    {
+     "valor": "20-27 s",
+     "n": 7,
+     "valor_compuesto": 0.34,
+     "claro": false,
+     "vistas_x": 1.252
+    },
+    {
+     "valor": "<20 s",
+     "n": 7,
+     "valor_compuesto": 0.137,
+     "claro": false,
+     "vistas_x": 1.15
+    },
+    {
+     "valor": ">27 s",
+     "n": 6,
+     "valor_compuesto": -0.024,
+     "claro": false,
+     "vistas_x": 0.973
+    }
+   ],
+   "pregunta": [
+    {
+     "valor": "sí",
+     "n": 47,
+     "valor_compuesto": 0.098,
+     "claro": false,
+     "vistas_x": 1.089
+    },
+    {
+     "valor": "no",
+     "n": 15,
+     "valor_compuesto": -0.098,
+     "claro": false,
+     "vistas_x": 0.918
+    }
+   ],
+   "cifra": [
+    {
+     "valor": "sí",
+     "n": 9,
+     "valor_compuesto": 0.114,
+     "claro": false,
+     "vistas_x": 1.035
+    },
+    {
+     "valor": "no",
+     "n": 53,
+     "valor_compuesto": -0.114,
+     "claro": false,
+     "vistas_x": 0.966
+    }
+   ],
+   "portada": [
+    {
+     "valor": "elegida",
+     "n": 17,
+     "valor_compuesto": 0.225,
+     "claro": false,
+     "vistas_x": 1.193
+    },
+    {
+     "valor": "sin elegir",
+     "n": 45,
+     "valor_compuesto": -0.225,
+     "claro": false,
+     "vistas_x": 0.838
+    }
+   ]
+  },
+  "formatos_poco_probados": [
+   {
+    "formato": "agua-dulce",
+    "n": 1
+   },
+   {
+    "formato": "calamar",
+    "n": 1
+   },
+   {
+    "formato": "estrecho",
+    "n": 1
+   },
+   {
+    "formato": "faros",
+    "n": 1
+   },
+   {
+    "formato": "fondo",
+    "n": 1
+   },
+   {
+    "formato": "galicia",
+    "n": 1
+   },
+   {
+    "formato": "hauraki",
+    "n": 1
+   },
+   {
+    "formato": "noticia",
+    "n": 1
+   },
+   {
+    "formato": "ola-pixeles",
+    "n": 1
+   },
+   {
+    "formato": "snapper",
+    "n": 1
+   },
+   {
+    "formato": "temporal-perenne",
+    "n": 1
+   },
+   {
+    "formato": "visibilidad",
+    "n": 1
+   },
+   {
+    "formato": "finde",
+    "n": 2
+   },
+   {
+    "formato": "region",
+    "n": 2
+   },
+   {
+    "formato": "sst",
+    "n": 2
+   }
+  ]
+ },
+ "prior_robot": {
+  "formato": {
+   "acierto": -0.069,
+   "agua-dulce": 0.053,
+   "archivo": 0.024,
+   "black": -0.05,
+   "calamar": -0.008,
+   "especie": 0.006,
+   "estrecho": 0.014,
+   "faros": 0.012,
+   "finde": -0.035,
+   "fondo": 0.012,
+   "galicia": -0.01,
+   "hauraki": -0.039,
+   "normas": -0.015,
+   "noticia": -0.012,
+   "ola-pixeles": -0.008,
+   "region": -0.068,
+   "snapper": 0.028,
+   "sst": 0.04,
+   "temporal": 0.111,
+   "temporal-perenne": -0.017,
+   "vacia": 0.082,
+   "visibilidad": -0.045
+  },
+  "zona": {
+   "asturias": 0.021,
+   "baleares": -0.046,
+   "cantabria": 0.047,
+   "cap-de-creus": -0.031,
+   "costa-da-morte": 0.012,
+   "costa-norte": 0.038,
+   "costa-norte-lubina": 0.058,
+   "costa-vasca": 0.044,
+   "euskadi": 0.076,
+   "galicia-rias-baixas": 0.062,
+   "golfo-bizkaia": 0.035,
+   "nz-canterbury": -0.012,
+   "nz-hauraki": 0.005,
+   "nz-norte": -0.012,
+   "nz-wellington": -0.019
+  },
+  "gancho": {
+   "cambio": 0.04,
+   "costa": 0.038,
+   "faros": 0.012,
+   "lubina": 0.058,
+   "noticia": 0.041,
+   "pico": 0.016,
+   "pregunta": -0.008,
+   "vaciar": 0.082
+  }
+ }
+}

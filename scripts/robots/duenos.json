@@ -24,7 +24,7 @@
     "CBD": {
       "ambito": "marketing, reels, Instagram, SEO, idiomas de las páginas públicas, KPIs de captación y mercado",
       "familias": {
-        "Instagram y reels": { "robots": ["metricas-instagram.yml", "publicar-con-veto.yml", "reels-datos-robot.yml", "reels-serie.yml", "robot-marketing-instagram.yml", "robot-reel-instagram.yml", "publicar-post-instagram.yml", "musica-reel.yml", "datos-reel-copernicus.yml", "datos-reel-sst.yml", "acierto-datos.yml", "comprobar-token-instagram.yml"] },
+        "Instagram y reels": { "algoritmos": "Qué reels funcionan (scripts/marketing/reels-datos/efectos.mjs, 2027-01-02): ridge bayesiana semanal, los lunes en el vigía de las 05:17 UTC de reels-datos-robot.yml → datos-robots/marketing/aprendizaje-reels.json y APRENDIZAJE_REELS.md; el robot lo lee como empujón suave. También aprendizaje.mjs (formatos) y franjas.mjs (día y hora).", "robots": ["metricas-instagram.yml", "publicar-con-veto.yml", "reels-datos-robot.yml", "reels-serie.yml", "robot-marketing-instagram.yml", "robot-reel-instagram.yml", "publicar-post-instagram.yml", "musica-reel.yml", "datos-reel-copernicus.yml", "datos-reel-sst.yml", "acierto-datos.yml", "comprobar-token-instagram.yml"] },
         "SEO": { "robots": ["indexacion-google.yml", "indexnow.yml", "espejo-semanal.yml", "fusion-robot-seo.yml"] },
         "KPIs e informes": { "robots": ["kpis.yml", "daily-report.yml"] },
         "Mercado y lonjas": { "robots": ["lonjas-galicia.yml", "lonjas-historico.yml"] }
