@@ -98,12 +98,12 @@ export async function montarVideo({ datos, clip, rutaRelativa, plantilla = PLANT
 // va a Nueva Zelanda (reel-acierto.mjs).
 // variante: el gancho usado (A/B del reel del acierto); llega hasta
 // posts-publicados.jsonl y la medida de las 48 h para compararlas.
-export function apuntarReel({ tipo, caption, rutaRelativa, baseUrl, fecha, hora, campana, clip, estado, clave, rotacionPropia, sinRotacionPeces = false, mercado = "es", idioma = "es", variante = null, portadaMs = null }) {
+export function apuntarReel({ tipo, caption, rutaRelativa, baseUrl, fecha, hora, campana, clip, estado, clave, rotacionPropia, sinRotacionPeces = false, mercado = "es", idioma = "es", variante = null, portadaMs = null, datos = null }) {
   writeFileSync(join(__dirname, "reel-pendiente.json"), JSON.stringify({
     tipo, esReel: true, caption, rutaRelativa, publicUrl: `${baseUrl}/${rutaRelativa}`,
     fecha, hora, dia: new Intl.DateTimeFormat("es-ES", { weekday: "long", timeZone: "UTC" }).format(new Date(`${fecha}T12:00:00Z`)),
     // clip null = reel sin vídeo de gancho (p. ej. el de la tabla, reel-tabla.mjs).
-    campana, mercado, idioma, ...(variante ? { variante } : {}), ...(Number.isFinite(portadaMs) ? { portadaMs } : {}), clip: clip ? { carpeta: "stock", fichero: clip.fichero, personaIdentificable: clip.licencia.persona_identificable === false ? false : true } : null,
+    campana, mercado, idioma, ...(variante ? { variante } : {}), ...(Number.isFinite(portadaMs) ? { portadaMs } : {}), ...(datos || {}), clip: clip ? { carpeta: "stock", fichero: clip.fichero, personaIdentificable: clip.licencia.persona_identificable === false ? false : true } : null,
   }, null, 2));
   if (!sinRotacionPeces && clip) {
     const rot = leerJson(RUTA_ROTACION_PECES);

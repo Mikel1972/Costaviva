@@ -190,6 +190,9 @@ async function main() {
     ...(pendiente.variante ? { variante: pendiente.variante } : {}),
     // Portada elegida (thumb_offset al publicar, publicar-pieza.mjs).
     ...(Number.isFinite(pendiente.portadaMs) ? { portadaMs: pendiente.portadaMs } : {}),
+    // Fecha de los datos (frescura-datos.mjs): publicar-pieza.mjs la vuelve a mirar al publicar.
+    ...(pendiente.datosHasta ? { datosHasta: pendiente.datosHasta, datosTipo: pendiente.datosTipo, datosMaxHoras: pendiente.datosMaxHoras } : {}),
+    ...(pendiente.validadaDosFuentes === true ? { validadaDosFuentes: true } : {}),
     // Reels: de qué clip sale el gancho (null = sin clip). Los posts no llevan.
     ...(pendiente.esReel ? { clip: pendiente.clip === undefined ? undefined : pendiente.clip } : {}),
     creationId, captionInstagram, captionFacebook, creadoEn: new Date().toISOString(),

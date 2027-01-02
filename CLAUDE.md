@@ -9553,6 +9553,7 @@ para mí»). Nunca se cita ni se nombra a quien lo escribió.
   visibilidad** (no se miden). Solo España y en español: NZ no tiene
   turbidez. Mismo flujo con veto de 12 h.
 - Test: `test/turbidez-visibilidad.test.js`.
+- **Parado desde el 2027-01-02** (Mikel vetó #1213): la lectura no es fiable; ver «Guarda de frescura y plausibilidad de los reels de datos».
 - **Línea «💧 Agua hoy» en las fichas públicas** (propuesta
   `costaviva-visibilidad-visible`, aceptada por Mikel el 2026-12-02):
   `functions/_lib/seo/agua-hoy.js` (puro, `test/agua-hoy.test.js`), dentro
@@ -10622,6 +10623,43 @@ observada (L4 sin huecos, `SST_ATL_SST_L4_NRT_OBSERVATIONS_010_025`, dataset
 en una caja del golfo de Bizkaia → NetCDF compacto como artefacto `sst-reel`
 (5 días). No escribe en Storage ni publica; el vídeo se monta fuera.
 Crédito en pantalla: «Datos: Copernicus Marine Service (E.U.)».
+
+## Guarda de frescura y plausibilidad de los reels de datos (2027-01-02, Mikel vetó #1030 y #1213)
+
+- **#1030** (SST del Algarve «del 28/9 al 21/12» fechado el sábado 2/1): el
+  robot preparó la pieza el 22/12 y la puso en el primer día libre de los tres
+  mercados (`diaComun`/`fechaComun`, hasta 30 días después); los datos se
+  congelan al preparar y nadie miraba su edad frente al día de publicación.
+- **#1213** (agua clara para bucear en Cangas, Mundaka, Baiona, Vinaròs): la
+  lectura del color del agua de las cámaras **no es fiable** (datos oct-dic):
+  Mundaka congelada desde el 25/10 (misma lectura 61 días seguidos; salió
+  2.ª); `medir-turbidez.mjs` promedia la saturación del 65 % de abajo del
+  encuadre (arena, rocas, edificios) en un solo fotograma: el tono medio cae
+  en azules/verdes de agua solo en el 3 % de los días en Baiona y el 11 % en
+  Vinaròs; de un día a otro cambia casi tanto como en 90 días (ruido); Cangas
+  salió «más clara que el 95 % de sus días» el 21/12, en pleno temporal. El
+  texto decía «lectura del viernes 1/1» con lecturas del 31/12.
+- `scripts/marketing/frescura-datos.mjs` (puro, `test/frescura-datos.test.js`):
+  `FRESCURA` por formato (SST, frentes, bonito 96 h desde el mediodía del
+  último día de satélite; pluma y afloramiento 72 h; previsiones 72 h desde
+  que se emiten; visibilidad 36 h; vacía y faros, perennes). `robot.mjs`
+  descarta la zona (sin borrador) si al publicar los datos superarían el
+  umbral (en un ensayo solo avisa), apunta `datosHasta`/`datosTipo`/
+  `datosMaxHoras` en la PIEZA y mete «📅 Datos hasta el D/M/AAAA» (o
+  «Previsión emitida el…»; EN/PT traducidos) antes de los créditos.
+  **Al publicar** (`publicar-pieza.mjs`, también a mano, y `veto.mjs`, aviso
+  `datos-viejos`) vuelve a mirarlo: un reel de datos caducado o sin
+  `datosHasta` (todos los anteriores al 2/1) no sale; hay que regenerarlo.
+  Umbral nuevo = una entrada en `FRESCURA`; formato nuevo sin ella, test rojo.
+- **Visibilidad parada**: `reel-visibilidad.mjs` exige que una segunda fuente
+  independiente (satélite: Kd490/SPM de Copernicus junto al spot) confirme
+  cada spot (`plausibilidadVisibilidad`, `SEGUNDA_FUENTE = null`): hoy no
+  sale nunca, ni forzado, y `frescuraAlPublicar` la rechaza sin
+  `validadaDosFuentes`. Además quita las cámaras sin señal o congeladas
+  (`camaras` de `/prevision`) y el texto lleva la fecha real de la lectura.
+  **La línea «💧 Agua» de la app y «💧 Agua hoy» de las fichas usan la misma
+  lectura y siguen encendidas**: pendiente de decidir con Mikel (no se quitan
+  funciones de la app sin decírselo).
 
 ## Robot de reels de datos: borradores sin IA que aprenden de las métricas (2026-12-12)
 
