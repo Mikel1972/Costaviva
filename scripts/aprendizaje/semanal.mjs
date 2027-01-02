@@ -59,6 +59,7 @@ import { indiceSpot } from "../../assets/js/ventana-actividad.js";
 import { muestrasTempAgua, evaluarSesgo, publicarSesgo, propuestasSesgo } from "./sesgo-temp-agua.mjs";
 import { muestrasCondiciones, sesgoCondiciones, publicarCondiciones, candidatosCorreccion } from "./sesgo-condiciones.mjs";
 import { agruparMomentos } from "./momentos.mjs";
+import { pesoCamaras } from "../senales/logica.mjs";
 import { catalogoEspecies, buscarEspecie } from "../../assets/js/especies-captura.js";
 import { muestrasTallaFoto, gruposTallaFoto, calibracionTallaFoto, CONFIG_TALLA_FOTO, muestrasPesoFoto, gruposPesoFoto, calibracionPesoFoto, confusionesEspecie } from "../../assets/js/talla-foto.js";
 import { evaluarSombra, publicarSombra, VARIABLES_SOMBRA, RADIO_KM, decodificarHistorico, rasgosCaso, contextosFrentesCasos } from "./frentes-sombra.mjs";
@@ -334,7 +335,10 @@ export function ejecutar(p) {
   const temporada = estacionalidad(datos, observaciones);
   let avisosVecinos = null;
   try { avisosVecinos = JSON.parse(readFileSync("datos-robots/oleaje-camaras/avisos-vecinos.json", "utf8")); } catch { avisosVecinos = null; }
-  const etiquetar = etiquetarCamaras(espuma, calibracionCamaras, { desde: ahora - 7 * 86400e3, avisosVecinos });
+  // Tablón de señales (scripts/senales/): qué cámaras interesan más; solo ordena.
+  let prioridadCamaras = null;
+  try { prioridadCamaras = pesoCamaras(JSON.parse(readFileSync("datos-robots/senales/prioridad-precision.json", "utf8")), new Date(ahora).toISOString().slice(0, 10)); } catch { prioridadCamaras = null; }
+  const etiquetar = etiquetarCamaras(espuma, calibracionCamaras, { desde: ahora - 7 * 86400e3, avisosVecinos, prioridad: prioridadCamaras });
 
   // 6. Propuestas (contrato de comun, estandares/aprendizaje.md). Evidencia
   // mínima de comun (L4): 20 casos o más y nunca una sola persona como fuente.

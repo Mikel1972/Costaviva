@@ -39,6 +39,7 @@ import { extraerPieza } from "../pieza-issue.mjs";
 import { planComun, diaComun, MERCADOS_SECUENCIA } from "./secuencia.mjs";
 import { conAvisoMusica, esDeAce, leerInformeMusica } from "../musica-ace/aviso.mjs";
 import { FRESCURA, diasVentana, datosHastaDe, comprobarFrescura, lineaFechaDatos, conFechaDatos } from "../frescura-datos.mjs";
+import { ajusteReels } from "../../senales/logica.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, "..", "..", "..");
@@ -48,6 +49,13 @@ const TMP = process.env.RUNNER_TEMP || tmpdir();
 // Borradores que no pasaron la revisión (revision.mjs): esa combinación
 // formato|zona no se vuelve a proponer en 60 días, salvo a mano.
 const RUTA_REVISION = join(RAIZ, "datos-robots", "marketing", "reels-revision-fallida.json");
+// Tablón de señales (scripts/senales/): «promocionables» del CAD, prior suave de zona.
+const RUTA_TABLON = join(RAIZ, "datos-robots", "senales", "tablon.json");
+const ajusteTablon = () => {
+  const aj = ajusteReels(leerJson(RUTA_TABLON, null), new Date().toISOString().slice(0, 10));
+  if (Object.keys(aj).length) console.log(`Tablón de señales: ${Object.entries(aj).map(([z, v]) => `${z} ${v > 0 ? "+" : ""}${v}`).join(", ")}`);
+  return aj;
+};
 const GUARDAR = 6;
 // Portada de los reels de video.py: a 1,5 s, con la pregunta, la cifra y el
 // mapa ya en movimiento (sin portada, Instagram usa el fotograma 0).
@@ -220,7 +228,7 @@ async function preparar() {
 
   // 2. Lo normal: el aprendizaje elige formato y zona.
   if (!elegido) {
-    eleccion = elegir({ formatos: FORMATOS, zonas: zonasJson.zonas, mercado, resumen: metricas.resumen, historial: registro, aleatorio: azar(semilla), forzar, hoy, bloqueados });
+    eleccion = elegir({ formatos: FORMATOS, zonas: zonasJson.zonas, mercado, resumen: metricas.resumen, historial: registro, aleatorio: azar(semilla), forzar, hoy, bloqueados, ajusteZona: ajusteTablon() });
     // Secuencia común: solo las zonas que eligió el plan, en su orden.
     if (candidatas) eleccion = { ...eleccion, modo: "secuencia", candidatos: candidatas.map((z) => eleccion.candidatos.find((c) => c.zona === z)).filter(Boolean) };
     console.log(`Elección (${eleccion.modo}, tirada ${eleccion.tirada ?? "-"}): ${eleccion.candidatos.slice(0, 5).map((c) => `${c.formato}/${c.zona}=${c.valor}`).join(", ")}`);
@@ -373,7 +381,7 @@ function plan() {
   const hoyDe = (m) => fechaLocal(new Date(), ZONA_HORARIA[m]);
   const aprendido = leerJson(RUTA_APRENDIZAJE, {});
   const bloqueados = bloqueadosPorRevision(leerJson(RUTA_REVISION, []), hoyDe("es"));
-  const p = planComun({ formatos: FORMATOS, zonas: zonasJson.zonas, resumen: metricas.resumen, historial: registro, aleatorio: azar(semilla), hoyDe, mercados, bloqueados });
+  const p = planComun({ formatos: FORMATOS, zonas: zonasJson.zonas, resumen: metricas.resumen, historial: registro, aleatorio: azar(semilla), hoyDe, mercados, bloqueados, ajusteZona: ajusteTablon() });
   console.log(`Formato del día: ${p.formato ?? "ninguno"} (${p.modo})`);
   for (const s of p.saltados) console.log(`  ${s.mercado}: se salta (${s.motivo})`);
   if (!p.piezas.length) { salida("matriz", JSON.stringify({ include: [] })); salida("hay", "false"); return; }

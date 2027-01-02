@@ -12222,3 +12222,43 @@ en/es/pt, spots y pueblos):
   (`SPOTS_CONVERSION_NZ` de `pesca-hoy-nz.js`, campañas
   `seo-nz-spot-<lugar>`). Kaiapoi sigue sin página (sin puerto de LINZ).
 - Test: `test/paua-nz.test.js` (en tests.yml).
+
+## Tablón de señales del comité (2027-01-02, aprobado por Mikel)
+
+Cada rol publica lo que aprende su algoritmo y lee lo de los otros, como la
+capa de integración del algoritmo del mar. Sin IA, gratis:
+`tablon-senales.yml` (lunes 10:37 UTC, tras el mapa de robots; familia
+«Tablón de señales» del Vicepresidente, que coordina) corre
+`scripts/senales/tablon.mjs` (lógica pura en `logica.mjs`,
+`test/tablon-senales.test.js`) y escribe `datos-robots/senales/`:
+`tablon.json` (esquema `version: 1`; cada señal con `de`, `para`, `fuente`,
+`fecha` de la fuente, `caduca` y `valores`), `prioridad-precision.json` y
+`TABLON.md`. Una fuente que falta se salta; una señal caducada se ignora y
+todo sigue como sin tablón.
+
+- **CBD → CAD, `prioridad_precision`** (14 días): impresiones de Search
+  Console por página de spot (`/spots`, `/mareas`, `/en/tides`…) + alcance de
+  los reels por zona (70/30), zonas de `reels-datos/zonas.json` (franja o,
+  sin ella, 100 km alrededor del `centro`); qué variables se buscan (mareas,
+  especies…) en %. Nunca el texto de las búsquedas. Lee
+  `aprendizaje-reels.json` si existe (otro robot): solo informa.
+- **CAD → CBD, `promocionables`** (14 días): fiabilidad por zona de los
+  BENCHMARK.md de ola (cámaras, ≥ 10 fotos etiquetadas, columna física),
+  agua y viento (boyas, ≥ 100 horas). Cuenta **lo que enseña hoy la app**:
+  si el BENCHMARK dice «La app aún no usa» (el agua), la fuente tal cual, no
+  la corrección. Promocionable: media ≥ 75 % y ningún módulo < 60 %; evitar:
+  media < 60 % o uno < 45 %; sin estaciones dentro, `sin_medida` (neutra).
+- **Diario → CAD, `diario_variables`** (21 días): solo el reparto en % de
+  `momentos-actividad.json` (ya público, grupos de 3 personas o más); ni
+  recuentos ni personas. Lo privado va a comun (`kpis/costaviva/`).
+- **Todos → CFO, `costes_robots`** (14 días): minutos de reloj de 30 días por
+  familia del `mapa.json` de vigia-robots (no facturados: repo público).
+- **Consumidores (priores suaves):** el elector de reels (`elegir` de
+  `reels-datos/aprendizaje.mjs`, `ajusteZona`) suma +0,25 a las
+  promocionables y −0,25 a las de evitar; «explorar» (30 %) sigue por
+  novedad y a mano no cuenta. El aprendizaje semanal (`etiquetarCamaras`)
+  ordena qué cámara etiquetar primero con `ganancia × (1 + 0,3 · peso)` de
+  `prioridad-precision.json` (la ganancia no cambia). Ningún cálculo del
+  algoritmo cambia por el tablón.
+- **Privacidad:** `problemasPrivacidad` para la escritura si aparece un email,
+  un UUID, un número de 7+ cifras o una clave de personas/usuarios/altas.

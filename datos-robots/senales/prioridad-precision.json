@@ -1,0 +1,289 @@
+{
+ "version": 1,
+ "generado": "2027-01-02",
+ "fuente": "datos-robots/senales/tablon.json (prioridad_precision)",
+ "fecha": "2026-12-29",
+ "caduca": "2027-01-12",
+ "nota": "Prior SUAVE para los robots del CAD: solo ordena qué spots, zonas o cámaras se miran o mejoran primero. No cambia ningún cálculo. Caducada = se ignora. Pesos de cámara 0-1.",
+ "zonas": [
+  {
+   "zona": "nz-hauraki",
+   "puntuacion": 0.403
+  },
+  {
+   "zona": "euskadi",
+   "puntuacion": 0.091
+  },
+  {
+   "zona": "nz-bay-of-plenty",
+   "puntuacion": 0.077
+  },
+  {
+   "zona": "nz-northland",
+   "puntuacion": 0.074
+  },
+  {
+   "zona": "galicia-rias-baixas",
+   "puntuacion": 0.07
+  },
+  {
+   "zona": "costa-norte-lubina",
+   "puntuacion": 0.061
+  },
+  {
+   "zona": "cantabria",
+   "puntuacion": 0.055
+  },
+  {
+   "zona": "nz-canterbury",
+   "puntuacion": 0.038
+  },
+  {
+   "zona": "costa-norte",
+   "puntuacion": 0.016
+  },
+  {
+   "zona": "nz-wellington",
+   "puntuacion": 0.013
+  },
+  {
+   "zona": "asturias",
+   "puntuacion": 0.011
+  },
+  {
+   "zona": "cadiz-estrecho",
+   "puntuacion": 0.01
+  },
+  {
+   "zona": "lisboa",
+   "puntuacion": 0.01
+  },
+  {
+   "zona": "malaga-almeria",
+   "puntuacion": 0.01
+  },
+  {
+   "zona": "estrecho",
+   "puntuacion": 0.009
+  },
+  {
+   "zona": "golfo-bizkaia",
+   "puntuacion": 0.009
+  },
+  {
+   "zona": "pt-nazare",
+   "puntuacion": 0.009
+  },
+  {
+   "zona": "costa-da-morte",
+   "puntuacion": 0.008
+  },
+  {
+   "zona": "algarve",
+   "puntuacion": 0.005
+  },
+  {
+   "zona": "mino",
+   "puntuacion": 0.005
+  },
+  {
+   "zona": "portugal-norte",
+   "puntuacion": 0.005
+  },
+  {
+   "zona": "galicia-coruna",
+   "puntuacion": 0.003
+  },
+  {
+   "zona": "pt-setubal",
+   "puntuacion": 0.003
+  },
+  {
+   "zona": "canarias",
+   "puntuacion": 0.002
+  },
+  {
+   "zona": "baleares",
+   "puntuacion": 0.001
+  },
+  {
+   "zona": "murcia-alicante",
+   "puntuacion": 0.001
+  },
+  {
+   "zona": "valencia",
+   "puntuacion": 0.001
+  }
+ ],
+ "spots": [
+  {
+   "spot": "nz-kawakawa-bay",
+   "gsc_pct": 18.6
+  },
+  {
+   "spot": "nz-kaka-point",
+   "gsc_pct": 7
+  },
+  {
+   "spot": "nz-waihi-beach",
+   "gsc_pct": 4.7
+  },
+  {
+   "spot": "nz-half-moon-bay",
+   "gsc_pct": 4.5
+  },
+  {
+   "spot": "nz-karitane",
+   "gsc_pct": 4.5
+  },
+  {
+   "spot": "nz-gulf-harbour",
+   "gsc_pct": 4.4
+  },
+  {
+   "spot": "nz-kaikoura",
+   "gsc_pct": 4.3
+  },
+  {
+   "spot": "nz-kaiteriteri",
+   "gsc_pct": 4.2
+  },
+  {
+   "spot": "nz-lyttelton",
+   "gsc_pct": 3.4
+  },
+  {
+   "spot": "nz-new-plymouth",
+   "gsc_pct": 2.7
+  },
+  {
+   "spot": "nz-tutukaka",
+   "gsc_pct": 2.5
+  },
+  {
+   "spot": "nz-matiatia",
+   "gsc_pct": 2.4
+  },
+  {
+   "spot": "nz-manukau-heads",
+   "gsc_pct": 2.3
+  },
+  {
+   "spot": "nz-whangarei-heads",
+   "gsc_pct": 2.3
+  },
+  {
+   "spot": "nz-gisborne",
+   "gsc_pct": 2.1
+  },
+  {
+   "spot": "nz-kawhia",
+   "gsc_pct": 2
+  },
+  {
+   "spot": "nz-mangawhai-heads",
+   "gsc_pct": 2
+  },
+  {
+   "spot": "nz-muriwai",
+   "gsc_pct": 1.9
+  },
+  {
+   "spot": "nz-raglan",
+   "gsc_pct": 1.6
+  },
+  {
+   "spot": "nz-moeraki",
+   "gsc_pct": 1.5
+  },
+  {
+   "spot": "nz-tairua",
+   "gsc_pct": 1.5
+  },
+  {
+   "spot": "nz-te-kaha",
+   "gsc_pct": 1.3
+  },
+  {
+   "spot": "nz-russell",
+   "gsc_pct": 1.2
+  },
+  {
+   "spot": "malaga",
+   "gsc_pct": 1
+  },
+  {
+   "spot": "nz-houhora-heads",
+   "gsc_pct": 1
+  },
+  {
+   "spot": "cadiz",
+   "gsc_pct": 0.9
+  },
+  {
+   "spot": "donostia",
+   "gsc_pct": 0.8,
+   "camara": "donostia"
+  },
+  {
+   "spot": "nz-medlands",
+   "gsc_pct": 0.8
+  },
+  {
+   "spot": "nz-castlepoint",
+   "gsc_pct": 0.7
+  },
+  {
+   "spot": "nz-coromandel-town",
+   "gsc_pct": 0.7
+  }
+ ],
+ "camaras": {
+  "hondarribia": 0.226,
+  "donostia": 0.226,
+  "orio": 0.226,
+  "zarautz": 0.226,
+  "getaria": 0.226,
+  "zumaia": 0.226,
+  "deba": 0.226,
+  "mutriku": 0.226,
+  "mundaka": 0.226,
+  "bakio": 0.226,
+  "sopelana": 0.226,
+  "berria": 0.136,
+  "castrourdiales": 0.226,
+  "nz-napier": 0.011,
+  "nz-aramoana": 0.016,
+  "nz-riverton": 0.005
+ },
+ "variables": [
+  {
+   "valor": "mareas",
+   "pct": 78.5
+  },
+  {
+   "valor": "especies",
+   "pct": 13.7
+  },
+  {
+   "valor": "sitios",
+   "pct": 4.4
+  },
+  {
+   "valor": "otras",
+   "pct": 3
+  },
+  {
+   "valor": "tiempo",
+   "pct": 0.2
+  },
+  {
+   "valor": "momento_pesca",
+   "pct": 0.1
+  },
+  {
+   "valor": "olas",
+   "pct": 0
+  }
+ ]
+}

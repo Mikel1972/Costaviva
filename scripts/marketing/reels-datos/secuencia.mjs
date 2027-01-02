@@ -21,8 +21,8 @@ export const MERCADOS_SECUENCIA = ["es", "nz", "pt"];
 
 // hoyDe(m): "AAAA-MM-DD" del mercado. Devuelve { formato, modo, piezas:
 // [{ mercado, candidatas: [zona...] }], saltados: [{ mercado, motivo }] }.
-export function planComun({ formatos, zonas, resumen = {}, historial = [], aleatorio = Math.random, hoyDe, mercados = MERCADOS_SECUENCIA, guia = "es", bloqueados }) {
-  const g = elegir({ formatos, zonas, mercado: guia, resumen, historial, aleatorio, hoy: hoyDe(guia), bloqueados });
+export function planComun({ formatos, zonas, resumen = {}, historial = [], aleatorio = Math.random, hoyDe, mercados = MERCADOS_SECUENCIA, guia = "es", bloqueados, ajusteZona = {} }) {
+  const g = elegir({ formatos, zonas, mercado: guia, resumen, historial, aleatorio, hoy: hoyDe(guia), bloqueados, ajusteZona });
   if (!g.candidatos.length) return { formato: null, modo: g.modo, piezas: [], saltados: mercados.map((m) => ({ mercado: m, motivo: "sin formato posible" })) };
   const formato = g.candidatos[0].formato;
   const piezas = [], saltados = [];
@@ -33,7 +33,7 @@ export function planComun({ formatos, zonas, resumen = {}, historial = [], aleat
     }
     // Sus propias reglas: si el último borrador del mercado ya fue de este formato, se salta.
     if (repiteFormato(formato, historial, m)) { saltados.push({ mercado: m, motivo: `el último borrador de ${m} ya fue ${formato}` }); continue; }
-    const e = elegir({ formatos, zonas, mercado: m, resumen, historial, aleatorio, hoy: hoyDe(m), bloqueados });
+    const e = elegir({ formatos, zonas, mercado: m, resumen, historial, aleatorio, hoy: hoyDe(m), bloqueados, ajusteZona });
     const candidatas = e.candidatos.filter((c) => c.formato === formato).map((c) => c.zona);
     if (!candidatas.length) { saltados.push({ mercado: m, motivo: `${formato} no tiene zona posible en ${m}` }); continue; }
     piezas.push({ mercado: m, candidatas });

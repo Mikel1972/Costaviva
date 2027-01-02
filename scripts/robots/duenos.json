@@ -35,7 +35,8 @@
       "familias": {
         "Avisos a los usuarios": { "robots": ["aviso-mar-bueno.yml", "aviso-temporal.yml", "email-temporal.yml", "notificar-altas.yml", "cuentas-inactivas.yml", "aviso-condiciones.yml", "dato-spot-envio-unico.yml", "email-alta-personal.yml", "email-especie-validada.yml", "email-finde-prueba.yml", "email-fundador.yml", "email-suscriptor-personal.yml", "enviar-invitacion.yml", "novedades-2027-envio.yml", "novedades-envio-unico.yml", "reenviar-enlace-acceso.yml", "spot-gratis-envio-unico.yml", "spot-gratis-reenvio-mikel.yml"] },
         "Suscripciones y precios": { "robots": ["aviso-renovacion-bizum.yml", "precios-semanal.yml", "multiplicadores-anual.yml", "precios-stripe.yml", "crear-codigo-stripe.yml"] },
-        "Experiencia de usuario y uso": { "robots": ["robot-experiencia-usuario.yml", "robot-patrones-uso.yml"] }
+        "Experiencia de usuario y uso": { "robots": ["robot-experiencia-usuario.yml", "robot-patrones-uso.yml"] },
+        "Tablón de señales": { "robots": ["tablon-senales.yml"] }
       }
     }
   }

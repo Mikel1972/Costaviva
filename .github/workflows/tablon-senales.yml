@@ -1,0 +1,55 @@
+name: Tablón de señales del comité (sin IA)
+
+# 2027-01-02, aprobado por Mikel: cada rol del comité publica lo que aprende
+# su algoritmo y lee lo de los otros (scripts/senales/, CLAUDE.md «Tablón de
+# señales»). Sin IA, sin secrets, sin red: solo lee lo que ya dejan en
+# datos-robots/ Search Console (martes y viernes), las métricas de los reels
+# (cada día), los benchmarks de ola, agua y viento (domingos) y el mapa de
+# robots con sus minutos (vigia-robots.yml, lunes 08:47 UTC), y escribe
+# datos-robots/senales/ (tablon.json, prioridad-precision.json, TABLON.md).
+# Lunes a las 10:37 UTC, después del mapa. Gratis (repo público), < 1 min.
+
+on:
+  schedule:
+    - cron: "37 10 * * 1"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tablon-senales
+  cancel-in-progress: false
+
+jobs:
+  tablon:
+    if: ${{ vars.AUTOMATION_PAUSED != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          # Historial sin ficheros: solo para la fecha del último mapa de robots.
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Escribir el tablón
+        run: |
+          node scripts/senales/tablon.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+          echo >> "$GITHUB_STEP_SUMMARY"
+          cat datos-robots/senales/TABLON.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Subirlo
+        run: |
+          git config user.name "Costaviva (tablón de señales)"
+          git config user.email "noreply@anthropic.com"
+          git add datos-robots/senales/
+          if git diff --cached --quiet; then echo "Sin cambios."; exit 0; fi
+          git commit -qm "Tablón de señales [skip ci]"
+          ok=0
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && { ok=1; break; }; git rebase --abort 2>/dev/null || true; sleep 5; done
+          [ "$ok" = "1" ] || { echo "::error::No se pudo subir el tablón"; exit 1; }

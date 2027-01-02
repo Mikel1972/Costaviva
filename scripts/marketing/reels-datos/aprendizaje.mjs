@@ -183,7 +183,10 @@ export function azar(semilla) {
 // bloqueados: Set de "formato|zona" cuyo último borrador no pasó la revisión
 // (revision.mjs; p. ej. el vídeo se mete en el cañón): no se proponen hasta
 // que se arregle el guion (o pasen DIAS_RECHAZO días), salvo a mano.
-export function elegir({ formatos, zonas, mercado, resumen = {}, historial = [], aleatorio = Math.random, forzar = {}, hoy = null, bloqueados = new Set() }) {
+// ajusteZona: { zona: ±0,25 } del tablón de señales (scripts/senales/,
+// «promocionables» del CAD: zonas donde el algoritmo es fiable). Prior suave:
+// se suma al valor (orden de «explotar»); «explorar» sigue por novedad.
+export function elegir({ formatos, zonas, mercado, resumen = {}, historial = [], aleatorio = Math.random, forzar = {}, hoy = null, bloqueados = new Set(), ajusteZona = {} }) {
   const vetados = new Set(resumen.vetados || []);
   const ultima = historial.at(-1)?.zona ?? null;
   const usos = (f, z) => historial.filter((p) => p.formato === f && p.zona === z).length;
@@ -212,8 +215,9 @@ export function elegir({ formatos, zonas, mercado, resumen = {}, historial = [],
       const prior = f.prior ?? 0;
       const base = g ? g.puntuacion + (prior * ENCOGER) / (g.n + ENCOGER) : prior;
       // Sin datos de la combinación, vale lo que su formato (encogido).
-      const valor = combo ? (combo.puntuacion * combo.n + base * ENCOGER) / (combo.n + ENCOGER) : base;
-      cands.push({ formato: f.id, zona: z.id, idioma: z.idioma, mercado: z.mercado, valor: +valor.toFixed(3), usos: usos(f.id, z.id), cuando: cuando(z.id) });
+      const aj = forzar.zona || forzar.formato ? 0 : Number(ajusteZona?.[z.id]) || 0;
+      const valor = (combo ? (combo.puntuacion * combo.n + base * ENCOGER) / (combo.n + ENCOGER) : base) + aj;
+      cands.push({ formato: f.id, zona: z.id, idioma: z.idioma, mercado: z.mercado, valor: +valor.toFixed(3), usos: usos(f.id, z.id), cuando: cuando(z.id), ...(aj ? { tablon: aj } : {}) });
     }
   }
   if (!cands.length) return { modo: "nada", candidatos: [] };
