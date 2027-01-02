@@ -23,6 +23,7 @@ export const CLAVES_RECUENTO = [
   "activos_7d", "activos_28d", "altas_7d", "altas_28d", "altas_dia", "altas_confirmadas",
   "suscriptores", "suscriptores_activos", "suscriptores_mensual", "suscriptores_anual",
   "cuentas_de_prueba_excluidas", "mrr_eur",
+  "activados_7d", "retenidos_7d", "retenidos_30d", "premium_30d",
 ];
 const RE_CLAVE = new RegExp(`"(${CLAVES_RECUENTO.join("|")})"\\s*:\\s*[-\\d{]`);
 // «perfiles»: { "total": N } de la agregación de patrones de uso.
