@@ -5,8 +5,9 @@
 // Sustituye a redireccion-nz.js (antes, 301 a la página inglesa).
 import { conCache, TTL_CON_DATOS_S, TTL_SIN_DATOS_S } from "./base.js";
 import { NZ } from "./paginas-nz.js";
+import { esPaua } from "./paua-nz.js";
 import { puebloNZ } from "../nz/pueblos-nz.js";
-import { SPOTS, spotNZ, datosSpotNZ, datosMareaNZ, cargarEspeciesNZ, mesNZ, previsionNZ } from "./carga-en.js";
+import { SPOTS, spotNZ, datosSpotNZ, datosMareaNZ, cargarEspeciesNZ, mesNZ, previsionNZ, conFichaPauaNZ } from "./carga-en.js";
 import { zonaPorSlug } from "../nz/zonas-nz.js";
 import { idDeSlugEspecie } from "./datos.js";
 import { conFichaEspecie } from "./carga-fichas.js";
@@ -66,6 +67,6 @@ export function especieNZRespuesta(context, idioma, slug, noEncontrada) {
     const e = datos.especies.find((x) => x.id === slug || x.id === idDeSlugEspecie(slug));
     if (!e) return noEncontrada();
     const mes = mesNZ();
-    return { html: await conFichaEspecie(NZ[idioma].paginaEspecie(e, datos, SPOTS, mes).html, context, e, datos, mes, idioma) };
+    return { ttl: esPaua(e) ? TTL_CON_DATOS_S : undefined, html: await conFichaPauaNZ(await conFichaEspecie(NZ[idioma].paginaEspecie(e, datos, SPOTS, mes).html, context, e, datos, mes, idioma), context, e, idioma) };
   });
 }
