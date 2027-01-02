@@ -1,10 +1,10 @@
 {
- "actualizado": "2027-01-02T06:08:02.162Z",
+ "actualizado": "2027-01-02T06:37:42.383Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "hondarribia",
-   "alto": 3,
+   "alto": 2,
    "bajo": 6,
    "spots": [
     "hondarribia"
@@ -29,7 +29,7 @@
   {
    "clave": "castrourdiales",
    "alto": 0,
-   "bajo": 5,
+   "bajo": 6,
    "spots": [
     "castrourdiales"
    ]
@@ -1142,6 +1142,15 @@
    "antes": 0.4,
    "referencia": null,
    "visto": "2027-01-02T03:37:49.639Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2027-01-03T06:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2027-01-02T06:37:42.383Z"
   }
  ]
 }
