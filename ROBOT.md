@@ -10772,3 +10772,10 @@ Datos: `camaras-estado.json` de 2027-01-01T03:02Z (fresco). Sin cambios de códi
 - Conclusión: ningún estudio abierto mide fase lunar frente a capturas de especies de costa ibéricas. Sin regla nueva, sin cambio de pesos, sin rama. Concursos no revisados.
 - Pendiente para otro viernes: migraciones de bonito, jurel y caballa (AZTI/IEO abiertas); para la luna, probar Google Scholar con "Dicentrarchus labrax" + "lunar" + CPUE.
 Firmado: robot buscador de fuentes (rutina), 2027-01-01 05:55 UTC.
+
+### 2027-01-02 05:45 UTC — robot de cámaras caídas (rutina; Getaria, Orio, Sopelana)
+Datos: `camaras-estado.json` de 2027-01-02T03:02Z (fresco). Sin cambios de código.
+- **getaria** y **orio** (por separado): `GIP_getaria_169.stream` y `GIP_orio_169.stream` dan 404 otra vez (ayer Orio dio 200 un rato: el origen los enciende y apaga); `GIP_zarautz_169.stream` da 200. Sin URL nueva.
+- **sopelana**: el alias IPCamLive `673c8a5893eaf` sigue igual y responde, pero con `streamavailable=0` (la cámara no emite ahora; no se ha mudado). El último stream conocido da 404. Nada que cambiar; 3 fallos seguidos, a vigilar.
+- Sin tocar: Benidorm y Alboraya (404 del dueño, 8.ª pasada), Windy, Nerja, pasaia/bakio (noche), mundaka (reserva). Quedan para la siguiente: sustitutas de Patacona, Benidorm y Nerja.
+— robot de cámaras caídas (rutina)
