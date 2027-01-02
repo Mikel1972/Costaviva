@@ -208,7 +208,7 @@ export function calcularStock(datos, medidoEn) {
 }
 
 // ── Lectura de producción (solo GET) ────────────────────────────────────
-async function supabaseTodo(tabla, select, filtro = "") {
+export async function supabaseTodo(tabla, select, filtro = "") {
   const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const filas = [];
   for (let desde = 0; ; desde += 1000) {

@@ -24,6 +24,10 @@ on:
         description: "Generar también KPIS.md (normalmente solo los lunes)"
         type: boolean
         default: true
+      embudo:
+        description: "Medir también el embudo por canal de la semana cerrada (normalmente solo los lunes)"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -75,6 +79,27 @@ jobs:
             echo "Sin informe (input)."; exit 0
           fi
           node scripts/kpis/informe.mjs
+      # Embudo por canal y página de entrada (CLAUDE.md, «Embudo por canal»):
+      # la semana ISO cerrada, a comun kpis/costaviva/embudo/ (PRIVADO). Nada
+      # con recuentos de personas aquí ni en el log.
+      - name: Embudo por canal de los lunes (en comun)
+        env:
+          SUPABASE_URL: https://imncbmizxkorotpeisic.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TEST_USER_A_EMAIL: ${{ secrets.TEST_USER_A_EMAIL }}
+          TEST_USER_B_EMAIL: ${{ secrets.TEST_USER_B_EMAIL }}
+          SMOKE_TEST_EMAIL: ${{ secrets.SMOKE_TEST_EMAIL }}
+          EVENTO: ${{ github.event_name }}
+          CON_EMBUDO: ${{ inputs.embudo }}
+        run: |
+          # Lunes en hora de España, a propósito (semanas del negocio, como el informe).
+          if [ "$EVENTO" = "schedule" ] && [ "$(TZ=Europe/Madrid date +%u)" != "1" ]; then
+            echo "Hoy no es lunes: sin embudo."; exit 0
+          fi
+          if [ "$EVENTO" = "workflow_dispatch" ] && [ "$CON_EMBUDO" != "true" ]; then
+            echo "Sin embudo (input)."; exit 0
+          fi
+          node scripts/kpis/embudo.mjs
       - name: Guardar en comun
         working-directory: comun
         run: |
