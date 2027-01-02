@@ -69,6 +69,14 @@ jobs:
         working-directory: scripts/seo
         run: node a-un-paso.mjs
 
+      # Oportunidades SEO por página (2027-01-02, CBD): impresiones × hueco de
+      # CTR en posición 4-20, marcando las páginas con una medida propia de
+      # los últimos 21 días. Escribe datos-robots/seo/oportunidades.json. Sin
+      # IA ni red; si falla, se queda la lista anterior.
+      - name: Oportunidades SEO por página
+        working-directory: scripts/seo
+        run: node oportunidades.mjs || echo "::warning::oportunidades.mjs falló; se queda la lista anterior"
+
       # Preguntas rotatorias de las fichas de especie (2026-12-02): qué
       # preguntas salieron en cada periodo de 14 días y cómo les fue en
       # Search Console. Sin IA; sin datos/especies-preguntas.json no hace nada.
@@ -82,7 +90,7 @@ jobs:
           git config user.email "actions@github.com"
           git add SEO_ESTADO.md
           [ -f datos-robots/seo/gsc-consultas.json ] && git add datos-robots/seo/gsc-consultas.json
-          for f in datos-robots/seo/a-un-paso.json functions/_lib/seo/a-un-paso-enlaces.js; do [ -f "$f" ] && git add "$f"; done
+          for f in datos-robots/seo/a-un-paso.json datos-robots/seo/oportunidades.json functions/_lib/seo/a-un-paso-enlaces.js; do [ -f "$f" ] && git add "$f"; done
           for f in preguntas-rotacion preguntas-resultados; do [ -f "datos-robots/seo/$f.json" ] && git add "datos-robots/seo/$f.json"; done
           if git diff --cached --quiet; then
             echo "SEO_ESTADO.md sin cambios."
