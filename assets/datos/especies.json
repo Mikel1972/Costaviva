@@ -19020,28 +19020,15 @@
      "criterio_pt": "Residente na zona segundo a distribuição do MPI; sem fonte aberta sobre a sazonalidade para a pesca lúdica: todo o ano (critério de especialista)."
     },
     "nz_kaikoura": {
-     "meses": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9,
-      10,
-      11,
-      12
-     ],
+     "meses": [],
      "fuentes": [
       "mpi_popular_fish"
      ],
      "verificado": false,
      "tipo_fuente": "heuristica_experta",
-     "criterio": "Residente en la zona según la distribución que da MPI; sin fuente abierta de estacionalidad para la pesca recreativa: todo el año (heurística experta).",
-     "criterio_en": "Resident in the area according to MPI's distribution; no open source for recreational seasonality: all year (expert heuristic).",
-     "criterio_pt": "Residente na zona segundo a distribuição do MPI; sem fonte aberta sobre a sazonalidade para a pesca lúdica: todo o ano (critério de especialista)."
+     "criterio": "Residente en la zona, pero en el Kaikōura Marine Area el pāua solo se puede coger en una temporada corta que fija MPI cada año (cerrado el resto; 2027-01-02, medida especie-nz-paua). Sin fechas fijas con fuente: ningún mes de temporada.",
+     "criterio_en": "Resident in the area, but in the Kaikōura Marine Area pāua may only be taken during a short season set by MPI each year (closed the rest of the time). No fixed dates with a source: no months in season.",
+     "criterio_pt": "Residente na zona, mas na Kaikōura Marine Area o pāua só se pode apanhar numa época curta que o MPI fixa todos os anos (fechada no resto do tempo). Sem datas fixas com fonte: nenhum mês na época."
     },
     "nz_southland": {
      "meses": [

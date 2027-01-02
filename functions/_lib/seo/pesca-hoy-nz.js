@@ -252,20 +252,42 @@ ${fase ? `<p class="nota">${esc(L.luna(fase, ilum))}</p>` : ""}
 }
 
 // Premium (7 días e índice por especie) con el botón a /empieza.
-export function bloquePremiumPescaNZ(lugar, especies, idioma = "en") {
+export function bloquePremiumPescaNZ(lugar, especies, idioma = "en", campana = campanaPescaNZ(lugar.slug)) {
   const L = textos(idioma);
   return `<section class="tarjeta premium-pesca" aria-labelledby="t-premium-pesca"><h2 id="t-premium-pesca">${esc(L.premiumT(lugar.nombre))}</h2>
 <p>${esc(L.premium(especies || []))}</p>
-<p><a class="cta-boton" href="${esc(hrefEmpiezaCampana(idioma, campanaPescaNZ(lugar.slug)))}">${esc(L.premiumBoton)}</a></p>
+<p><a class="cta-boton" href="${esc(hrefEmpiezaCampana(idioma, campana))}">${esc(L.premiumBoton)}</a></p>
 <p class="cta-sub">${esc(L.premiumSub)}</p></section>`;
 }
 
 // Aviso gratuito de mar bueno (avisar-mar-bueno.js; gratis en cualquier
 // plan). Los pueblos no son spots de la app: se guarda el spot más cercano.
-export function bloqueAlertaMarNZ(lugar, idioma = "en") {
+export function bloqueAlertaMarNZ(lugar, idioma = "en", campana = campanaAlertaNZ(lugar.slug)) {
   const L = textos(idioma);
   const spot = lugar.pueblo && lugar.spotCercano?.nombre ? lugar.spotCercano.nombre : lugar.nombre;
   return `<section class="tarjeta alerta-mar" aria-labelledby="t-alerta-mar"><h2 id="t-alerta-mar">${esc(L.alertaT(lugar.nombre))}</h2>
 <p>${esc(L.alerta(spot))}</p>
-<p><a class="cta-boton" href="${esc(hrefEmpiezaCampana(idioma, campanaAlertaNZ(lugar.slug)))}">${esc(L.alertaBoton)}</a></p></section>`;
+<p><a class="cta-boton" href="${esc(hrefEmpiezaCampana(idioma, campana))}">${esc(L.alertaBoton)}</a></p></section>`;
+}
+
+// Fichas de spot de NZ con Premium y aviso gratis (2027-01-02, medida
+// mareas-nz-otago: «karitane fishing» llega a /en/spots/nz-karitane). La
+// ficha ya tiene su «Best time to fish today» (índice de la app): aquí solo
+// el Premium, tras «Tides for fishing today», y el aviso, antes de las
+// normas. Campañas seo-nz-spot-<lugar> y seo-nz-spot-alert-<lugar>.
+export const SPOTS_CONVERSION_NZ = new Set(["nz-karitane"]);
+export const campanaSpotNZ = (slug) => `seo-nz-spot-${lugarCampana(slug)}`;
+export const campanaSpotAlertaNZ = (slug) => `seo-nz-spot-alert-${lugarCampana(slug)}`;
+export function conConversionSpotNZ(html, spot, especiesDatos, mes, idioma = "en") {
+  if (!SPOTS_CONVERSION_NZ.has(spot?.slug)) return html;
+  try {
+    const premium = bloquePremiumPescaNZ(spot, especiesTeaserNZ(especiesDatos, spot.region, mes, idioma), idioma, campanaSpotNZ(spot.slug));
+    const alerta = bloqueAlertaMarNZ(spot, idioma, campanaSpotAlertaNZ(spot.slug));
+    const antes = (h, marca, bloque) => (h.includes(marca) ? h.replace(marca, `${bloque}\n${marca}`) : h);
+    let out = antes(html, '<section class="tarjeta" aria-labelledby="t-sol-luna">', premium);
+    if (out === html) out = antes(html, '<section class="cta"', premium);
+    return antes(out, '<section class="tarjeta aviso" aria-labelledby="t-normas">', alerta);
+  } catch {
+    return html;
+  }
 }

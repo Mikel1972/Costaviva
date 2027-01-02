@@ -20,6 +20,10 @@ const BASE = [
   { slug: "nz-otaki", nombre: "Ōtaki Beach", puerto: { id: "6444c", nombre: "Ōtaki Beach", tabla: null }, lat: -40.7333, lon: 175.1 },
   { slug: "nz-helensville", nombre: "Helensville", puerto: { id: "6378a", nombre: "Helensville", tabla: "Helensville" }, lat: -36.6667, lon: 174.45 },
   { slug: "nz-clarks-beach", nombre: "Clarks Beach", puerto: { id: "6374c", nombre: "Clarks Beach", tabla: null }, lat: -37.15, lon: 174.7 },
+  // Catlins (2027-01-02, medida mareas-nz-otago): «curio bay tides», «catlins
+  // tides». LINZ tiene puerto en Waikawa Harbour (no aproximado); Curio Bay
+  // está a unos 5 km y no tiene puerto propio.
+  { slug: "nz-waikawa-catlins", nombre: "Waikawa (Catlins)", puerto: { id: "6501", nombre: "Waikawa Harbour", tabla: null }, lat: -46.65, lon: 169.1667 },
 ];
 
 // Zona y región MPI: las del spot más cercano (para migas, enlaces y normas).

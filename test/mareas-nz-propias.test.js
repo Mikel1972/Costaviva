@@ -35,7 +35,8 @@ const pagina = (slug, d = dias) => {
 };
 
 test("solo Kawakawa Bay y Clarks Beach, desde el 1/1", () => {
-  assert.deepEqual(Object.keys(MAREAS_NZ_PROPIAS).sort(), ["nz-clarks-beach", "nz-kawakawa-bay"]);
+  // Otago desde el 2/1 (medida mareas-nz-otago, test/paua-nz.test.js).
+  assert.deepEqual(Object.keys(MAREAS_NZ_PROPIAS).sort(), ["nz-clarks-beach", "nz-kaka-point", "nz-karitane", "nz-kawakawa-bay", "nz-moeraki", "nz-waikawa-catlins"]);
   assert.equal(mareaNZPropia("nz-kawakawa-bay", "2026-12-31"), null);
   assert.ok(mareaNZPropia("nz-kawakawa-bay", DESDE_MAREAS_NZ_PROPIAS));
   assert.equal(mareaNZPropia("nz-waihi-beach", "2027-01-01"), null);
@@ -89,7 +90,7 @@ test("texto: puerto, diferencias y alturas iguales a las del catálogo de LINZ",
     assert.equal(lugar(slug).puerto_linz.id, p.puerto.id);
     if (!p.puerto.propio) {
       assert.equal(lugar(slug).puerto_linz.km, p.puerto.km);
-      assert.ok(sec.lat > lugar(slug).lat, "Sandspit Passage queda al norte");
+      assert.ok(p.puerto.rumbo === "north" ? sec.lat > lugar(slug).lat : sec.lat < lugar(slug).lat, `${slug}: ${p.puerto.nombre} al ${p.puerto.rumbo}`);
       assert.ok(Math.abs(distanciaKm(sec.lat, sec.lon, lugar(slug).lat, lugar(slug).lon) - p.puerto.km) < 0.5);
     }
     const html = pagina(slug);
@@ -113,7 +114,7 @@ test("enlaces a lugares cercanos que existen, y Clarks Beach enlazada desde la f
   assert.match(mh, /href="\/en\/tides\/nz-clarks-beach"/);
 });
 
-test("FAQPage y JSON-LD válidos en las dos páginas", () => {
+test("FAQPage y JSON-LD válidos en todas las páginas", () => {
   for (const slug of Object.keys(MAREAS_NZ_PROPIAS)) {
     const lds = [...pagina(slug).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
     const faq = lds.find((x) => x["@type"] === "FAQPage");
