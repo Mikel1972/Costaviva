@@ -99,6 +99,70 @@ export const MAREAS_NZ_PROPIAS = {
     cerca: ["nz-kaka-point", "nz-bluff", "nz-halfmoon-bay", "nz-riverton"],
     spot: "nz-kaka-point",
   },
+  // Auckland, Hauraki Gulf, Northland y Tasman (2027-01-02, CBD, medida
+  // mareas-nz-auckland-tasman): las 5 /en/tides con más impresiones y CTR
+  // más bajo en posición 6-10 que no se habían tocado. 28 días hasta el
+  // 29/12: «high tide waiheke» 101 impr. pos. 6,2 (0 clics); «tutukaka
+  // tides» 92, 6,8; «kaiteriteri tides» 95, 10,3; «gulf harbour tides» 89,
+  // 7,6 y «high tide whangaparaoa» 83, 8,8; «bucklands beach tides» 47, 9,9
+  // y «half moon bay tides» 45, 8,2.
+  "nz-matiatia": {
+    busqueda: "waiheke tides",
+    titulo: "Waiheke Tides Today: High & Low Tide Times (Mātiatia)",
+    descripcion: "High and low tide at Waiheke Island today: every tide time with heights and a 7-day table, from the official LINZ tide port at Mātiatia Bay. Free.",
+    h1: "Mātiatia (Waiheke Island) tide times today",
+    puerto: { id: "6401a", nombre: "Mātiatia Bay", estandar: "Auckland", difPleamar: -11, difBajamar: -2, mhws: 3.1, mhwn: 2.5, mlwn: 0.9, mlws: 0.4, propio: true },
+    estandarMhws: 3.3, estandarMlws: 0.5,
+    donde: "at the western end of Waiheke Island, where the ferries from Auckland arrive",
+    cerca: ["nz-half-moon-bay", "nz-rangitoto-wharf", "nz-kawakawa-bay", "nz-gulf-harbour"],
+    spot: "nz-matiatia",
+  },
+  "nz-tutukaka": {
+    busqueda: "tutukaka tides",
+    titulo: "Tutukaka Tides Today: High & Low Tide Times",
+    descripcion: "Tutukaka tides today: high and low tide times with heights and a 7-day table, from the official LINZ tide port at Tutukaka Harbour, Northland. Free.",
+    h1: "Tutukaka tide times today",
+    puerto: { id: "6393", nombre: "Tutukaka Harbour", estandar: "Marsden Point", difPleamar: -15, difBajamar: -10, mhws: 2.4, mhwn: 1.9, mlwn: 0.8, mlws: 0.2, propio: true },
+    estandarMhws: 2.7, estandarMlws: 0.5,
+    donde: "on the Tutukaka Coast of Northland, north-east of Whangārei",
+    cerca: ["nz-whangarei-heads", "nz-mangawhai-heads", "nz-russell", "nz-paihia"],
+    spot: "nz-tutukaka",
+  },
+  "nz-kaiteriteri": {
+    busqueda: "kaiteriteri tides",
+    titulo: "Kaiteriteri Tides Today: High & Low Tide Times",
+    descripcion: "Kaiteriteri tides today, at the gateway to Abel Tasman: high and low tide times with heights and a 7-day table from official LINZ predictions. Free.",
+    h1: "Kaiteriteri tide times today",
+    puerto: { id: "6456", nombre: "Kaiteriteri", estandar: "Nelson", difPleamar: 1, difBajamar: 5, mhws: 4, mhwn: 3, mlwn: 1.3, mlws: 0.4, propio: true },
+    estandarMhws: 4.2, estandarMlws: 0.6,
+    donde: "in Tasman Bay, at the southern gateway to Abel Tasman National Park",
+    cerca: ["nz-nelson", "nz-collingwood", "nz-french-pass", "nz-picton"],
+    spot: "nz-kaiteriteri",
+  },
+  "nz-gulf-harbour": {
+    busqueda: "gulf harbour",
+    titulo: "Gulf Harbour & Whangaparaoa Tides Today: High & Low Tides",
+    descripcion: "Gulf Harbour and Whangaparaoa tides today: high and low tide times with heights and a 7-day table, from official LINZ predictions. Free, no account.",
+    h1: "Gulf Harbour (Whangaparaoa) tide times today",
+    puerto: { id: "6399", nombre: "Weiti River Entrance", estandar: "Auckland", difPleamar: 1, difBajamar: 7, mhws: 3.1, mhwn: 2.6, mlwn: 1, mlws: 0.5, propio: false, km: 6.3, rumbo: "south" },
+    estandarMhws: 3.3, estandarMlws: 0.5,
+    donde: "near the tip of the Whangaparaoa Peninsula, north of Auckland",
+    matiz: "Weiti River Entrance is closer to the base of the peninsula: at Gulf Harbour the turn of the tide can come a few minutes earlier or later than the times shown.",
+    cerca: ["nz-rangitoto-wharf", "nz-matiatia", "nz-leigh", "nz-half-moon-bay"],
+    spot: "nz-gulf-harbour",
+  },
+  "nz-half-moon-bay": {
+    busqueda: "half moon bay",
+    titulo: "Half Moon Bay & Bucklands Beach Tides Today: Tide Times",
+    descripcion: "Half Moon Bay and Bucklands Beach tides today: high and low tide times with heights and a 7-day table, from LINZ predictions for the Tāmaki River.",
+    h1: "Half Moon Bay (Bucklands Beach) tide times today",
+    puerto: { id: "6401c", nombre: "Tāmaki River", estandar: "Auckland", difPleamar: 0, difBajamar: 0, mhws: 3.4, mhwn: 2.8, mlwn: 1.1, mlws: 0.5, propio: false, km: 5, rumbo: "south" },
+    estandarMhws: 3.3, estandarMlws: 0.5,
+    donde: "at the mouth of the Tāmaki River in east Auckland",
+    matiz: "The Tāmaki River port is a few kilometres up the estuary: at Half Moon Bay and Bucklands Beach the turn of the tide can come a little earlier or later than the times shown.",
+    cerca: ["nz-rangitoto-wharf", "nz-matiatia", "nz-kawakawa-bay", "nz-clarks-beach"],
+    spot: "nz-half-moon-bay",
+  },
 };
 
 export function mareaNZPropia(slug, hoy = new Date().toISOString().slice(0, 10)) {

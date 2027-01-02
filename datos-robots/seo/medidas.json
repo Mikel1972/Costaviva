@@ -430,6 +430,19 @@
       ]
     },
     {
+      "id": "mareas-nz-auckland-tasman",
+      "nombre": "Mareas propias de Waiheke (Mātiatia), Tutukaka, Kaiteriteri, Gulf Harbour y Half Moon Bay (2/1)",
+      "fecha": "2027-01-02",
+      "hasta": "2027-01-23",
+      "titulo": "CBD 2/1: las 5 /en/tides de NZ con más impresiones × hueco de CTR en posición 6-10 sin tocar en 3 semanas (Kawakawa, Clarks y Otago ya hechas). Con la plantilla de mareas-nz-propias.js: título con lo buscado («Waiheke Tides Today…», «Gulf Harbour & Whangaparaoa…», «Half Moon Bay & Bucklands Beach…»), descripción sin horas, h1 «… tide times today», mareas de hoy arriba y «About the tides at …» (puerto de LINZ, desplazamiento, alturas de vivas y muertas, enlaces a lugares cercanos). Lección de diciembre: el título solo apenas movió el CTR; aquí se añade texto propio y enlaces internos para subir posición.",
+      "metrica": "Clics, CTR y posición de las consultas de la base (gsc-consultas.json) a las 2-3 semanas frente a la base.",
+      "base": "28 días hasta el 29/12 (NZ): /en/tides/nz-matiatia 179 impresiones, 0 clics, posición 6,3 («high tide waiheke» 101, 6,2); /en/tides/nz-tutukaka 183, 1, 7,3 («tutukaka tides» 92, 6,8); /en/tides/nz-kaiteriteri 304, 0, 10,1 («kaiteriteri tides» 95, 10,3); /en/tides/nz-gulf-harbour 309, 2, 8,5 («gulf harbour tides» 89, 7,6; «high tide whangaparaoa» 83, 8,8); /en/tides/nz-half-moon-bay 320, 1, 9,6 («bucklands beach tides» 47, 9,9; «half moon bay tides» 45, 8,2).",
+      "pr": [],
+      "paginas": [
+        "^/en/tides/nz-(matiatia|tutukaka|kaiteriteri|gulf-harbour|half-moon-bay)$"
+      ]
+    },
+    {
       "id": "mareas-nz-otago",
       "nombre": "Otago: mareas propias de Karitane, Kaka Point, Moeraki y Waikawa (nuevo) y Premium en la ficha de Karitane (2/1)",
       "fecha": "2027-01-02",
