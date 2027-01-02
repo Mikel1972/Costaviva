@@ -1,0 +1,1365 @@
+{
+ "version": 1,
+ "generado": "2027-01-02",
+ "nota": "Tablón de señales entre los algoritmos del comité (scripts/senales/, sin IA). Cada señal: fuente, fecha de la fuente, caduca (después se ignora) y valores. Ver TABLON.md.",
+ "senales": {
+  "prioridad_precision": {
+   "de": "CBD",
+   "para": "CAD",
+   "fuente": "datos-robots/seo/gsc-consultas.json + datos-robots/marketing/reels-metricas.json + datos-robots/marketing/reels-aprendizaje.json",
+   "fecha": "2026-12-29",
+   "caduca": "2027-01-12",
+   "valores": {
+    "zonas": [
+     {
+      "zona": "nz-hauraki",
+      "mercado": "nz",
+      "puntuacion": 0.403,
+      "gsc_pct": 57.5,
+      "reels_alcance_pct": 0.2,
+      "reels": 1,
+      "reels_puntuacion_media": 2.028
+     },
+     {
+      "zona": "euskadi",
+      "mercado": "es",
+      "puntuacion": 0.091,
+      "gsc_pct": 2,
+      "reels_alcance_pct": 25.6,
+      "reels": 1,
+      "reels_puntuacion_media": 4.506
+     },
+     {
+      "zona": "nz-bay-of-plenty",
+      "mercado": "nz",
+      "puntuacion": 0.077,
+      "gsc_pct": 11,
+      "reels_alcance_pct": 0,
+      "reels": 0,
+      "reels_puntuacion_media": null
+     },
+     {
+      "zona": "nz-northland",
+      "mercado": "nz",
+      "puntuacion": 0.074,
+      "gsc_pct": 10.6,
+      "reels_alcance_pct": 0,
+      "reels": 0,
+      "reels_puntuacion_media": null
+     },
+     {
+      "zona": "galicia-rias-baixas",
+      "mercado": "es",
+      "puntuacion": 0.07,
+      "gsc_pct": 0.2,
+      "reels_alcance_pct": 22.9,
+      "reels": 1,
+      "reels_puntuacion_media": 4.386
+     },
+     {
+      "zona": "costa-norte-lubina",
+      "mercado": "es",
+      "puntuacion": 0.061,
+      "gsc_pct": 0,
+      "reels_alcance_pct": 20.5,
+      "reels": 1,
+      "reels_puntuacion_media": 3.743
+     },
+     {
+      "zona": "cantabria",
+      "mercado": "es",
+      "puntuacion": 0.055,
+      "gsc_pct": 0.6,
+      "reels_alcance_pct": 16.8,
+      "reels": 2,
+      "reels_puntuacion_media": 4.225
+     },
+     {
+      "zona": "nz-canterbury",
+      "mercado": "nz",
+      "puntuacion": 0.038,
+      "gsc_pct": 5.3,
+      "reels_alcance_pct": 0.1,
+      "reels": 1,
+      "reels_puntuacion_media": 0.963
+     },
+     {
+      "zona": "costa-norte",
+      "mercado": "es",
+      "puntuacion": 0.016,
+      "gsc_pct": 0,
+      "reels_alcance_pct": 5.3,
+      "reels": 1,
+      "reels_puntuacion_media": 4
+     },
+     {
+      "zona": "nz-wellington",
+      "mercado": "nz",
+      "puntuacion": 0.013,
+      "gsc_pct": 1.9,
+      "reels_alcance_pct": 0.1,
+      "reels": 1,
+      "reels_puntuacion_media": 0.82
+     },
+     {
+      "zona": "asturias",
+      "mercado": "es",
+      "puntuacion": 0.011,
+      "gsc_pct": 0,
+      "reels_alcance_pct": 3.5,
+      "reels": 1,
+      "reels_puntuacion_media": 3.48
+     },
+     {
+      "zona": "cadiz-estrecho",
+      "mercado": "es",
+      "puntuacion": 0.01,
+      "gsc_pct": 1.4,
+      "reels_alcance_pct": 0,
+      "reels": 0,
+      "reels_puntuacion_media": null
+     },
+     {
+      "zona": "lisboa",
+      "mercado": "es",
+      "puntuacion": 0.01,
+      "gsc_pct": 1.4,
+      "reels_alcance_pct": 0,
+      "reels": 0,
+      "reels_puntuacion_media": null
+     },
+     {
+      "zona": "malaga-almeria",
+      "mercado": "es",
+      "puntuacion": 0.01,
+      "gsc_pct": 1.4,
+      "reels_alcance_pct": 0,
+      "reels": 0,
+      "reels_puntuacion_media": null
+     },
+     {
+      "zona": "estrecho",
+      "mercado": "es",
+      "puntuacion": 0.009,
+      "gsc_pct": 1.3,
+      "reels_alcance_pct": 0,
+      "reels": 0,
+      "reels_puntuacion_media": null
+     },
+     {
+      "zona": "golfo-bizkaia",
+      "mercado": "es",
+      "puntuacion": 0.009,
+      "gsc_pct": 0,
+      "reels_alcance_pct": 2.9,
+      "reels": 1,
+      "reels_puntuacion_media": 3.903
+     },
+     {
+      "zona": "pt-nazare",
+      "mercado": "pt",
+      "puntuacion": 0.009,
+      "gsc_pct": 1.3,
+      "reels_alcance_pct": 0,
+      "reels": 0,
+      "reels_puntuacion_media": null
+     },
+     {
+      "zona": "costa-da-morte",
+      "mercado": "es",
+      "puntuacion": 0.008,
+      "gsc_pct": 0.4,
+      "reels_alcance_pct": 1.8,
+      "reels": 1,
+      "reels_puntuacion_media": 3.179
+     },
+     {
+      "zona": "algarve",
+      "mercado": "es",
+      "puntuacion": 0.005,
+      "gsc_pct": 0.8,
+      "reels_alcance_pct": 0,
+      "reels": 0,
+      "reels_puntuacion_media": null
+     },
+     {
+      "zona": "mino",
+      "mercado": "es",
+      "puntuacion": 0.005,
+      "gsc_pct": 0.7,
+      "reels_alcance_pct": 0,
+      "reels": 0,
+      "reels_puntuacion_media": null
+     },
+     {
+      "zona": "portugal-norte",
+      "mercado": "es",
+      "puntuacion": 0.005,
+      "gsc_pct": 0.7,
+      "reels_alcance_pct": 0,
+      "reels": 0,
+      "reels_puntuacion_media": null
+     },
+     {
+      "zona": "galicia-coruna",
+      "mercado": "es",
+      "puntuacion": 0.003,
+      "gsc_pct": 0.4,
+      "reels_alcance_pct": 0,
+      "reels": 0,
+      "reels_puntuacion_media": null
+     },
+     {
+      "zona": "pt-setubal",
+      "mercado": "pt",
+      "puntuacion": 0.003,
+      "gsc_pct": 0.4,
+      "reels_alcance_pct": 0,
+      "reels": 0,
+      "reels_puntuacion_media": null
+     },
+     {
+      "zona": "canarias",
+      "mercado": "es",
+      "puntuacion": 0.002,
+      "gsc_pct": 0.3,
+      "reels_alcance_pct": 0,
+      "reels": 0,
+      "reels_puntuacion_media": null
+     },
+     {
+      "zona": "baleares",
+      "mercado": "es",
+      "puntuacion": 0.001,
+      "gsc_pct": 0,
+      "reels_alcance_pct": 0.2,
+      "reels": 1,
+      "reels_puntuacion_media": 0.724
+     },
+     {
+      "zona": "murcia-alicante",
+      "mercado": "es",
+      "puntuacion": 0.001,
+      "gsc_pct": 0.2,
+      "reels_alcance_pct": 0,
+      "reels": 0,
+      "reels_puntuacion_media": null
+     },
+     {
+      "zona": "valencia",
+      "mercado": "es",
+      "puntuacion": 0.001,
+      "gsc_pct": 0.1,
+      "reels_alcance_pct": 0,
+      "reels": 0,
+      "reels_puntuacion_media": null
+     }
+    ],
+    "spots": [
+     {
+      "spot": "nz-kawakawa-bay",
+      "pais": "nz",
+      "region": "Auckland / Hauraki Gulf",
+      "zonas": [
+       "nz-hauraki"
+      ],
+      "gsc_pct": 18.6,
+      "clics_pct": 6.1
+     },
+     {
+      "spot": "nz-kaka-point",
+      "pais": "nz",
+      "region": "Otago",
+      "zonas": [],
+      "gsc_pct": 7,
+      "clics_pct": 18.2
+     },
+     {
+      "spot": "nz-waihi-beach",
+      "pais": "nz",
+      "region": "Bay of Plenty",
+      "zonas": [
+       "nz-bay-of-plenty"
+      ],
+      "gsc_pct": 4.7,
+      "clics_pct": 3
+     },
+     {
+      "spot": "nz-half-moon-bay",
+      "pais": "nz",
+      "region": "Auckland / Hauraki Gulf",
+      "zonas": [
+       "nz-hauraki"
+      ],
+      "gsc_pct": 4.5,
+      "clics_pct": 3
+     },
+     {
+      "spot": "nz-karitane",
+      "pais": "nz",
+      "region": "Otago",
+      "zonas": [],
+      "gsc_pct": 4.5,
+      "clics_pct": 12.1
+     },
+     {
+      "spot": "nz-gulf-harbour",
+      "pais": "nz",
+      "region": "Auckland / Hauraki Gulf",
+      "zonas": [
+       "nz-hauraki"
+      ],
+      "gsc_pct": 4.4,
+      "clics_pct": 6.1
+     },
+     {
+      "spot": "nz-kaikoura",
+      "pais": "nz",
+      "region": "Canterbury",
+      "zonas": [],
+      "gsc_pct": 4.3,
+      "clics_pct": 0
+     },
+     {
+      "spot": "nz-kaiteriteri",
+      "pais": "nz",
+      "region": "Nelson / Marlborough",
+      "zonas": [],
+      "gsc_pct": 4.2,
+      "clics_pct": 0
+     },
+     {
+      "spot": "nz-lyttelton",
+      "pais": "nz",
+      "region": "Canterbury",
+      "zonas": [
+       "nz-canterbury"
+      ],
+      "gsc_pct": 3.4,
+      "clics_pct": 0
+     },
+     {
+      "spot": "nz-new-plymouth",
+      "pais": "nz",
+      "region": "Taranaki",
+      "zonas": [],
+      "gsc_pct": 2.7,
+      "clics_pct": 9.1
+     },
+     {
+      "spot": "nz-tutukaka",
+      "pais": "nz",
+      "region": "Northland",
+      "zonas": [
+       "nz-northland"
+      ],
+      "gsc_pct": 2.5,
+      "clics_pct": 3
+     },
+     {
+      "spot": "nz-matiatia",
+      "pais": "nz",
+      "region": "Auckland / Hauraki Gulf",
+      "zonas": [
+       "nz-hauraki"
+      ],
+      "gsc_pct": 2.4,
+      "clics_pct": 0
+     },
+     {
+      "spot": "nz-manukau-heads",
+      "pais": "nz",
+      "region": "Auckland / Hauraki Gulf",
+      "zonas": [
+       "nz-hauraki"
+      ],
+      "gsc_pct": 2.3,
+      "clics_pct": 9.1
+     },
+     {
+      "spot": "nz-whangarei-heads",
+      "pais": "nz",
+      "region": "Northland",
+      "zonas": [
+       "nz-northland"
+      ],
+      "gsc_pct": 2.3,
+      "clics_pct": 0
+     },
+     {
+      "spot": "nz-gisborne",
+      "pais": "nz",
+      "region": "Gisborne / Hawke's Bay",
+      "zonas": [],
+      "gsc_pct": 2.1,
+      "clics_pct": 0
+     },
+     {
+      "spot": "nz-kawhia",
+      "pais": "nz",
+      "region": "Waikato oeste",
+      "zonas": [],
+      "gsc_pct": 2,
+      "clics_pct": 0
+     },
+     {
+      "spot": "nz-mangawhai-heads",
+      "pais": "nz",
+      "region": "Auckland / Hauraki Gulf",
+      "zonas": [
+       "nz-hauraki"
+      ],
+      "gsc_pct": 2,
+      "clics_pct": 0
+     },
+     {
+      "spot": "nz-muriwai",
+      "pais": "nz",
+      "region": "Auckland / Hauraki Gulf",
+      "zonas": [
+       "nz-hauraki"
+      ],
+      "gsc_pct": 1.9,
+      "clics_pct": 0
+     },
+     {
+      "spot": "nz-raglan",
+      "pais": "nz",
+      "region": "Waikato oeste",
+      "zonas": [],
+      "gsc_pct": 1.6,
+      "clics_pct": 0
+     },
+     {
+      "spot": "nz-moeraki",
+      "pais": "nz",
+      "region": "Otago",
+      "zonas": [],
+      "gsc_pct": 1.5,
+      "clics_pct": 3
+     },
+     {
+      "spot": "nz-tairua",
+      "pais": "nz",
+      "region": "Coromandel",
+      "zonas": [
+       "nz-hauraki",
+       "nz-bay-of-plenty"
+      ],
+      "gsc_pct": 1.5,
+      "clics_pct": 0
+     },
+     {
+      "spot": "nz-te-kaha",
+      "pais": "nz",
+      "region": "Bay of Plenty",
+      "zonas": [
+       "nz-bay-of-plenty"
+      ],
+      "gsc_pct": 1.3,
+      "clics_pct": 0
+     },
+     {
+      "spot": "nz-russell",
+      "pais": "nz",
+      "region": "Northland",
+      "zonas": [
+       "nz-northland"
+      ],
+      "gsc_pct": 1.2,
+      "clics_pct": 3
+     },
+     {
+      "spot": "malaga",
+      "pais": "es",
+      "region": null,
+      "zonas": [
+       "malaga-almeria"
+      ],
+      "gsc_pct": 1,
+      "clics_pct": 0
+     },
+     {
+      "spot": "nz-houhora-heads",
+      "pais": "nz",
+      "region": "Northland",
+      "zonas": [
+       "nz-northland"
+      ],
+      "gsc_pct": 1,
+      "clics_pct": 3
+     },
+     {
+      "spot": "cadiz",
+      "pais": "es",
+      "region": null,
+      "zonas": [
+       "cadiz-estrecho",
+       "estrecho"
+      ],
+      "gsc_pct": 0.9,
+      "clics_pct": 0
+     },
+     {
+      "spot": "donostia",
+      "pais": "es",
+      "region": null,
+      "zonas": [
+       "euskadi"
+      ],
+      "gsc_pct": 0.8,
+      "clics_pct": 0,
+      "camara": "donostia"
+     },
+     {
+      "spot": "nz-medlands",
+      "pais": "nz",
+      "region": "Auckland / Hauraki Gulf",
+      "zonas": [
+       "nz-hauraki"
+      ],
+      "gsc_pct": 0.8,
+      "clics_pct": 0
+     },
+     {
+      "spot": "nz-castlepoint",
+      "pais": "nz",
+      "region": "Wellington",
+      "zonas": [],
+      "gsc_pct": 0.7,
+      "clics_pct": 0
+     },
+     {
+      "spot": "nz-coromandel-town",
+      "pais": "nz",
+      "region": "Coromandel",
+      "zonas": [
+       "nz-hauraki"
+      ],
+      "gsc_pct": 0.7,
+      "clics_pct": 0
+     }
+    ],
+    "camaras": {
+     "hondarribia": 0.226,
+     "donostia": 0.226,
+     "orio": 0.226,
+     "zarautz": 0.226,
+     "getaria": 0.226,
+     "zumaia": 0.226,
+     "deba": 0.226,
+     "mutriku": 0.226,
+     "mundaka": 0.226,
+     "bakio": 0.226,
+     "sopelana": 0.226,
+     "berria": 0.136,
+     "castrourdiales": 0.226,
+     "nz-napier": 0.011,
+     "nz-aramoana": 0.016,
+     "nz-riverton": 0.005
+    },
+    "variables": [
+     {
+      "valor": "mareas",
+      "pct": 78.5
+     },
+     {
+      "valor": "especies",
+      "pct": 13.7
+     },
+     {
+      "valor": "sitios",
+      "pct": 4.4
+     },
+     {
+      "valor": "otras",
+      "pct": 3
+     },
+     {
+      "valor": "tiempo",
+      "pct": 0.2
+     },
+     {
+      "valor": "momento_pesca",
+      "pct": 0.1
+     },
+     {
+      "valor": "olas",
+      "pct": 0
+     }
+    ],
+    "cobertura": {
+     "paginas_de_spot_pct": 69.3,
+     "pesos": {
+      "gsc": 0.7,
+      "reels": 0.3
+     }
+    }
+   }
+  },
+  "promocionables": {
+   "de": "CAD",
+   "para": "CBD",
+   "fuente": "datos-robots/oleaje-reglas/BENCHMARK.md + datos-robots/agua/BENCHMARK.md + datos-robots/viento/BENCHMARK.md",
+   "fecha": "2027-01-01",
+   "caduca": "2027-01-15",
+   "valores": {
+    "zonas": [
+     {
+      "zona": "canarias",
+      "mercado": "es",
+      "estado": "promocionable",
+      "fiabilidad": 85.8,
+      "modulos": {
+       "agua": {
+        "fiab": 89.5,
+        "fiab_tradicional": 96,
+        "en_app": false,
+        "fiab_app": 96,
+        "n": 3268,
+        "estaciones": [
+         "1414 Las Palmas Este",
+         "1421 Sta. Cruz de Tenerife",
+         "2442 Gran Canaria",
+         "2446 Tenerife Sur"
+        ]
+       },
+       "viento": {
+        "fiab": 75.5,
+        "fiab_tradicional": 53,
+        "en_app": true,
+        "fiab_app": 75.5,
+        "n": 1636,
+        "estaciones": [
+         "2442 Gran Canaria",
+         "2446 Tenerife Sur"
+        ]
+       }
+      }
+     },
+     {
+      "zona": "euskadi",
+      "mercado": "es",
+      "estado": "promocionable",
+      "fiabilidad": 78,
+      "modulos": {
+       "ola": {
+        "fiab": 78.1,
+        "en_app": true,
+        "fiab_app": 78.1,
+        "n": 442,
+        "estaciones": [
+         "bakio",
+         "castrourdiales",
+         "deba",
+         "donostia",
+         "hondarribia",
+         "mundaka",
+         "sopelana",
+         "zarautz",
+         "zumaia"
+        ]
+       },
+       "agua": {
+        "fiab": 82,
+        "fiab_tradicional": 72,
+        "en_app": false,
+        "fiab_app": 72,
+        "n": 2446,
+        "estaciones": [
+         "1101 Pasaia II",
+         "1103 AP Bilbao",
+         "2136 Bilbao-Vizcaya"
+        ]
+       },
+       "viento": {
+        "fiab": 84,
+        "fiab_tradicional": 68,
+        "en_app": true,
+        "fiab_app": 84,
+        "n": 818,
+        "estaciones": [
+         "2136 Bilbao-Vizcaya"
+        ]
+       }
+      }
+     },
+     {
+      "zona": "asturias",
+      "mercado": "es",
+      "estado": "media",
+      "fiabilidad": 74.4,
+      "modulos": {
+       "agua": {
+        "fiab": 78.6,
+        "fiab_tradicional": 64.8,
+        "en_app": false,
+        "fiab_app": 64.8,
+        "n": 1554,
+        "estaciones": [
+         "1117 Gijón",
+         "2242 Cabo Peñas"
+        ]
+       },
+       "viento": {
+        "fiab": 84,
+        "fiab_tradicional": 74,
+        "en_app": true,
+        "fiab_app": 84,
+        "n": 816,
+        "estaciones": [
+         "2242 Cabo Peñas"
+        ]
+       }
+      }
+     },
+     {
+      "zona": "baleares",
+      "mercado": "es",
+      "estado": "media",
+      "fiabilidad": 74,
+      "modulos": {
+       "agua": {
+        "fiab": 82,
+        "fiab_tradicional": 68,
+        "en_app": false,
+        "fiab_app": 68,
+        "n": 819,
+        "estaciones": [
+         "2820 Dragonera (Mallorca)"
+        ]
+       },
+       "viento": {
+        "fiab": 80,
+        "fiab_tradicional": 69,
+        "en_app": true,
+        "fiab_app": 80,
+        "n": 818,
+        "estaciones": [
+         "2820 Dragonera (Mallorca)"
+        ]
+       }
+      }
+     },
+     {
+      "zona": "cantabria",
+      "mercado": "es",
+      "estado": "media",
+      "fiabilidad": 68.9,
+      "modulos": {
+       "ola": {
+        "fiab": 68.9,
+        "en_app": true,
+        "fiab_app": 68.9,
+        "n": 168,
+        "estaciones": [
+         "berria",
+         "castrourdiales"
+        ]
+       }
+      }
+     },
+     {
+      "zona": "cadiz-estrecho",
+      "mercado": "es",
+      "estado": "media",
+      "fiabilidad": 66.9,
+      "modulos": {
+       "agua": {
+        "fiab": 73.7,
+        "fiab_tradicional": 52.7,
+        "en_app": false,
+        "fiab_app": 52.7,
+        "n": 2452,
+        "estaciones": [
+         "1500 Tarifa",
+         "1504 Algeciras-Pta. Carnero",
+         "2342 Golfo de Cádiz"
+        ]
+       },
+       "viento": {
+        "fiab": 81,
+        "fiab_tradicional": 79.5,
+        "en_app": true,
+        "fiab_app": 81,
+        "n": 1634,
+        "estaciones": [
+         "1504 Algeciras-Pta. Carnero",
+         "2342 Golfo de Cádiz"
+        ]
+       }
+      }
+     },
+     {
+      "zona": "cataluna",
+      "mercado": "es",
+      "estado": "media",
+      "fiabilidad": 62.2,
+      "modulos": {
+       "agua": {
+        "fiab": 65,
+        "fiab_tradicional": 58.3,
+        "en_app": false,
+        "fiab_app": 58.3,
+        "n": 2447,
+        "estaciones": [
+         "1712 Tarragona",
+         "1731 Barcelona II",
+         "2720 Tarragona (exterior)"
+        ]
+       },
+       "viento": {
+        "fiab": 66,
+        "fiab_tradicional": 39,
+        "en_app": true,
+        "fiab_app": 66,
+        "n": 818,
+        "estaciones": [
+         "2720 Tarragona (exterior)"
+        ]
+       }
+      }
+     },
+     {
+      "zona": "galicia-coruna",
+      "mercado": "es",
+      "estado": "media",
+      "fiabilidad": 61.4,
+      "modulos": {
+       "agua": {
+        "fiab": 84.9,
+        "fiab_tradicional": 47.7,
+        "en_app": false,
+        "fiab_app": 47.7,
+        "n": 2153,
+        "estaciones": [
+         "1239 Langosteira (A Coruña)",
+         "2244 Estaca de Bares",
+         "2246 Villano-Sisargas"
+        ]
+       },
+       "viento": {
+        "fiab": 75,
+        "fiab_tradicional": 66.7,
+        "en_app": true,
+        "fiab_app": 75,
+        "n": 2152,
+        "estaciones": [
+         "1239 Langosteira (A Coruña)",
+         "2244 Estaca de Bares",
+         "2246 Villano-Sisargas"
+        ]
+       }
+      }
+     },
+     {
+      "zona": "estrecho",
+      "mercado": "es",
+      "estado": "evitar",
+      "fiabilidad": 58.2,
+      "modulos": {
+       "agua": {
+        "fiab": 61,
+        "fiab_tradicional": 41.3,
+        "en_app": false,
+        "fiab_app": 41.3,
+        "n": 2450,
+        "estaciones": [
+         "1500 Tarifa",
+         "1504 Algeciras-Pta. Carnero",
+         "1512 Ceuta"
+        ]
+       },
+       "viento": {
+        "fiab": 75,
+        "fiab_tradicional": 74,
+        "en_app": true,
+        "fiab_app": 75,
+        "n": 816,
+        "estaciones": [
+         "1504 Algeciras-Pta. Carnero"
+        ]
+       }
+      }
+     },
+     {
+      "zona": "galicia-rias-baixas",
+      "mercado": "es",
+      "estado": "evitar",
+      "fiabilidad": 56.6,
+      "modulos": {
+       "agua": {
+        "fiab": 62.8,
+        "fiab_tradicional": 39,
+        "en_app": false,
+        "fiab_app": 39,
+        "n": 1156,
+        "estaciones": [
+         "2246 Villano-Sisargas",
+         "2248 Cabo Silleiro"
+        ]
+       },
+       "viento": {
+        "fiab": 74.2,
+        "fiab_tradicional": 72.2,
+        "en_app": true,
+        "fiab_app": 74.2,
+        "n": 1160,
+        "estaciones": [
+         "2246 Villano-Sisargas",
+         "2248 Cabo Silleiro"
+        ]
+       }
+      }
+     },
+     {
+      "zona": "costa-da-morte",
+      "mercado": "es",
+      "estado": "evitar",
+      "fiabilidad": 56.1,
+      "modulos": {
+       "agua": {
+        "fiab": 81.7,
+        "fiab_tradicional": 38.4,
+        "en_app": false,
+        "fiab_app": 38.4,
+        "n": 1335,
+        "estaciones": [
+         "1239 Langosteira (A Coruña)",
+         "2246 Villano-Sisargas"
+        ]
+       },
+       "viento": {
+        "fiab": 73.8,
+        "fiab_tradicional": 66.4,
+        "en_app": true,
+        "fiab_app": 73.8,
+        "n": 1335,
+        "estaciones": [
+         "1239 Langosteira (A Coruña)",
+         "2246 Villano-Sisargas"
+        ]
+       }
+      }
+     },
+     {
+      "zona": "malaga-almeria",
+      "mercado": "es",
+      "estado": "evitar",
+      "fiabilidad": 48.9,
+      "modulos": {
+       "agua": {
+        "fiab": 43.3,
+        "fiab_tradicional": 21.7,
+        "en_app": false,
+        "fiab_app": 21.7,
+        "n": 1615,
+        "estaciones": [
+         "1514 Málaga",
+         "2548 Cabo de Gata"
+        ]
+       },
+       "viento": {
+        "fiab": 76,
+        "fiab_tradicional": 64,
+        "en_app": true,
+        "fiab_app": 76,
+        "n": 818,
+        "estaciones": [
+         "2548 Cabo de Gata"
+        ]
+       }
+      }
+     },
+     {
+      "zona": "mino",
+      "mercado": "es",
+      "estado": "evitar",
+      "fiabilidad": 48.5,
+      "modulos": {
+       "agua": {
+        "fiab": 35,
+        "fiab_tradicional": 21,
+        "en_app": false,
+        "fiab_app": 21,
+        "n": 637,
+        "estaciones": [
+         "2248 Cabo Silleiro"
+        ]
+       },
+       "viento": {
+        "fiab": 76,
+        "fiab_tradicional": 70,
+        "en_app": true,
+        "fiab_app": 76,
+        "n": 641,
+        "estaciones": [
+         "2248 Cabo Silleiro"
+        ]
+       }
+      }
+     },
+     {
+      "zona": "portugal-norte",
+      "mercado": "es",
+      "estado": "evitar",
+      "fiabilidad": 48.5,
+      "modulos": {
+       "agua": {
+        "fiab": 35,
+        "fiab_tradicional": 21,
+        "en_app": false,
+        "fiab_app": 21,
+        "n": 637,
+        "estaciones": [
+         "2248 Cabo Silleiro"
+        ]
+       },
+       "viento": {
+        "fiab": 76,
+        "fiab_tradicional": 70,
+        "en_app": true,
+        "fiab_app": 76,
+        "n": 641,
+        "estaciones": [
+         "2248 Cabo Silleiro"
+        ]
+       }
+      }
+     },
+     {
+      "zona": "murcia-alicante",
+      "mercado": "es",
+      "estado": "evitar",
+      "fiabilidad": 18,
+      "modulos": {
+       "agua": {
+        "fiab": 60,
+        "fiab_tradicional": 18,
+        "en_app": false,
+        "fiab_app": 18,
+        "n": 819,
+        "estaciones": [
+         "2610 Cabo de Palos"
+        ]
+       }
+      }
+     },
+     {
+      "zona": "algarve",
+      "mercado": "es",
+      "estado": "sin_medida",
+      "fiabilidad": null,
+      "modulos": {}
+     },
+     {
+      "zona": "costa-norte",
+      "mercado": "es",
+      "estado": "sin_medida",
+      "fiabilidad": null,
+      "modulos": {}
+     },
+     {
+      "zona": "costa-norte-fondo",
+      "mercado": "es",
+      "estado": "sin_medida",
+      "fiabilidad": null,
+      "modulos": {}
+     },
+     {
+      "zona": "costa-norte-lubina",
+      "mercado": "es",
+      "estado": "sin_medida",
+      "fiabilidad": null,
+      "modulos": {}
+     },
+     {
+      "zona": "golfo-bizkaia",
+      "mercado": "es",
+      "estado": "sin_medida",
+      "fiabilidad": null,
+      "modulos": {}
+     },
+     {
+      "zona": "lisboa",
+      "mercado": "es",
+      "estado": "sin_medida",
+      "fiabilidad": null,
+      "modulos": {}
+     },
+     {
+      "zona": "nz-bay-of-plenty",
+      "mercado": "nz",
+      "estado": "sin_medida",
+      "fiabilidad": null,
+      "modulos": {}
+     },
+     {
+      "zona": "nz-canterbury",
+      "mercado": "nz",
+      "estado": "sin_medida",
+      "fiabilidad": null,
+      "modulos": {}
+     },
+     {
+      "zona": "nz-hauraki",
+      "mercado": "nz",
+      "estado": "sin_medida",
+      "fiabilidad": null,
+      "modulos": {}
+     },
+     {
+      "zona": "nz-northland",
+      "mercado": "nz",
+      "estado": "sin_medida",
+      "fiabilidad": null,
+      "modulos": {}
+     },
+     {
+      "zona": "nz-wellington",
+      "mercado": "nz",
+      "estado": "sin_medida",
+      "fiabilidad": null,
+      "modulos": {}
+     },
+     {
+      "zona": "pt-nazare",
+      "mercado": "pt",
+      "estado": "sin_medida",
+      "fiabilidad": null,
+      "modulos": {}
+     },
+     {
+      "zona": "pt-setubal",
+      "mercado": "pt",
+      "estado": "sin_medida",
+      "fiabilidad": null,
+      "modulos": {}
+     },
+     {
+      "zona": "valencia",
+      "mercado": "es",
+      "estado": "sin_medida",
+      "fiabilidad": null,
+      "modulos": {}
+     }
+    ],
+    "promocionables": [
+     "canarias",
+     "euskadi"
+    ],
+    "evitar": [
+     "estrecho",
+     "galicia-rias-baixas",
+     "costa-da-morte",
+     "malaga-almeria",
+     "mino",
+     "portugal-norte",
+     "murcia-alicante"
+    ],
+    "globales": {
+     "ola": {
+      "fecha": "2027-01-01",
+      "en_app": true,
+      "acierto": "±0,5 m (fotos etiquetadas)",
+      "con_medida_pct": 83,
+      "sin_medida_pct": 75
+     },
+     "agua": {
+      "fecha": "2027-01-01",
+      "en_app": false,
+      "acierto": "±0,5 °C",
+      "con_medida_pct": 72,
+      "sin_medida_pct": 56
+     },
+     "viento": {
+      "fecha": "2027-01-01",
+      "en_app": true,
+      "acierto": "±2 m/s",
+      "con_medida_pct": 76,
+      "sin_medida_pct": 68
+     }
+    }
+   }
+  },
+  "diario_variables": {
+   "de": "Vicepresidente",
+   "para": "CAD",
+   "fuente": "datos-robots/aprendizaje/momentos-actividad.json",
+   "fecha": "2026-12-28",
+   "caduca": "2027-01-18",
+   "nota": "Reparto en % dentro de cada variable; sin lugar, fecha ni recuentos.",
+   "valores": [
+    {
+     "variable": "luna",
+     "valores": [
+      {
+       "valor": "Menguante",
+       "pct": 100
+      }
+     ]
+    },
+    {
+     "variable": "presion",
+     "valores": [
+      {
+       "valor": "estable",
+       "pct": 100
+      }
+     ]
+    },
+    {
+     "variable": "solunar",
+     "valores": [
+      {
+       "valor": "ninguno",
+       "pct": 100
+      }
+     ]
+    }
+   ]
+  },
+  "costes_robots": {
+   "de": "todos",
+   "para": "CFO",
+   "fuente": "datos-robots/robots/mapa.json",
+   "fecha": "2027-01-01",
+   "caduca": "2027-01-15",
+   "nota": "Minutos de reloj de las ejecuciones en main (30 días), no minutos facturados: el repo es público y Actions sale gratis.",
+   "valores": {
+    "workflows_medidos": 71,
+    "minutos_30d": 32946,
+    "familias": [
+     {
+      "dueno": "CAD",
+      "familia": "Datos del mar y del tiempo",
+      "minutos_30d": 17399,
+      "ejecuciones_30d": 2093,
+      "robots": 11,
+      "pct": 52.8
+     },
+     {
+      "dueno": "CAD",
+      "familia": "Previsiones",
+      "minutos_30d": 7118,
+      "ejecuciones_30d": 1059,
+      "robots": 2,
+      "pct": 21.6
+     },
+     {
+      "dueno": "CAD",
+      "familia": "Cámaras",
+      "minutos_30d": 5021,
+      "ejecuciones_30d": 2035,
+      "robots": 4,
+      "pct": 15.2
+     },
+     {
+      "dueno": "CBD",
+      "familia": "Instagram y reels",
+      "minutos_30d": 1339,
+      "ejecuciones_30d": 1296,
+      "robots": 11,
+      "pct": 4.1
+     },
+     {
+      "dueno": "CBD",
+      "familia": "SEO",
+      "minutos_30d": 509,
+      "ejecuciones_30d": 224,
+      "robots": 4,
+      "pct": 1.5
+     },
+     {
+      "dueno": "Vicepresidente",
+      "familia": "Avisos a los usuarios",
+      "minutos_30d": 479,
+      "ejecuciones_30d": 1072,
+      "robots": 12,
+      "pct": 1.5
+     },
+     {
+      "dueno": "CAD",
+      "familia": "Algoritmo y aprendizaje",
+      "minutos_30d": 360,
+      "ejecuciones_30d": 226,
+      "robots": 5,
+      "pct": 1.1
+     },
+     {
+      "dueno": "CBD",
+      "familia": "KPIs e informes",
+      "minutos_30d": 327,
+      "ejecuciones_30d": 90,
+      "robots": 2,
+      "pct": 1
+     },
+     {
+      "dueno": "CTO",
+      "familia": "Vigías",
+      "minutos_30d": 140,
+      "ejecuciones_30d": 131,
+      "robots": 5,
+      "pct": 0.4
+     },
+     {
+      "dueno": "CBD",
+      "familia": "Mercado y lonjas",
+      "minutos_30d": 98,
+      "ejecuciones_30d": 89,
+      "robots": 2,
+      "pct": 0.3
+     },
+     {
+      "dueno": "CTO",
+      "familia": "Copias de seguridad",
+      "minutos_30d": 61,
+      "ejecuciones_30d": 30,
+      "robots": 1,
+      "pct": 0.2
+     },
+     {
+      "dueno": "CTO",
+      "familia": "Seguridad",
+      "minutos_30d": 42,
+      "ejecuciones_30d": 43,
+      "robots": 4,
+      "pct": 0.1
+     },
+     {
+      "dueno": "CTO",
+      "familia": "Mantenimiento",
+      "minutos_30d": 25,
+      "ejecuciones_30d": 35,
+      "robots": 3,
+      "pct": 0.1
+     },
+     {
+      "dueno": "CTO",
+      "familia": "Pruebas",
+      "minutos_30d": 15,
+      "ejecuciones_30d": 30,
+      "robots": 1,
+      "pct": 0
+     },
+     {
+      "dueno": "Vicepresidente",
+      "familia": "Suscripciones y precios",
+      "minutos_30d": 7,
+      "ejecuciones_30d": 33,
+      "robots": 2,
+      "pct": 0
+     },
+     {
+      "dueno": "Vicepresidente",
+      "familia": "Experiencia de usuario y uso",
+      "minutos_30d": 6,
+      "ejecuciones_30d": 8,
+      "robots": 2,
+      "pct": 0
+     }
+    ]
+   }
+  }
+ }
+}

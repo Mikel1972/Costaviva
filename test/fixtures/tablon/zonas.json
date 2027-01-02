@@ -1,0 +1,5 @@
+{ "zonas": [
+  { "id": "euskadi", "mercado": "es", "idioma": "es", "centro": [-2.4, 43.66], "franja": [[-3.3, 43.2, -1.75, 43.7]] },
+  { "id": "malaga", "mercado": "es", "idioma": "es", "centro": [-4.4, 36.7], "franja": [[-5.0, 36.3, -3.5, 36.9]] },
+  { "id": "nz-hauraki", "mercado": "nz", "idioma": "en", "centro": [175.15, -36.55], "franja": [] }
+] }

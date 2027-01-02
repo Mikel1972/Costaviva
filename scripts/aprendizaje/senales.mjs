@@ -71,7 +71,11 @@ export function estacionalidad(datos, filasObs, { minEspecie = 30, minMes = 8, r
 // (lo que más amplía la escala) o donde cámara y modelo discrepan más.
 // avisosVecinos: avisos-vecinos.json (regla de vecinos, 2026-11-19): las
 // cámaras cuyos spots no cuadran a menudo con los de al lado suben.
-export function etiquetarCamaras(lineas, calibracion, { desde = 0, max = 12, avisosVecinos = null } = {}) {
+// prioridad: { camara: 0-1 } de datos-robots/senales/prioridad-precision.json
+// (tablón de señales: dónde interesa más la precisión). Prior suave: solo
+// reordena (ganancia × (1 + PESO_PRIORIDAD · peso)); `ganancia` no cambia.
+export const PESO_PRIORIDAD = 0.3;
+export function etiquetarCamaras(lineas, calibracion, { desde = 0, max = 12, avisosVecinos = null, prioridad = null } = {}) {
   const porCamara = {};
   for (const a of avisosVecinos?.avisos || []) if (a.camara && Date.parse(a.visto) >= desde) porCamara[a.camara] = (porCamara[a.camara] || 0) + 1;
   const cal = calibracion?.calibracion || {};
@@ -98,7 +102,8 @@ export function etiquetarCamaras(lineas, calibracion, { desde = 0, max = 12, avi
   }
   // Uno por cámara y franja de 2 h: mirar dos veces el mismo mar no enseña más.
   const vistos = new Set();
-  return candidatas.sort((a, b) => b.ganancia - a.ganancia).filter((c) => {
+  const orden = (c) => c.ganancia * (1 + PESO_PRIORIDAD * (Number(prioridad?.[c.camara]) || 0));
+  return candidatas.sort((a, b) => orden(b) - orden(a)).filter((c) => {
     const k = `${c.camara}|${c.fecha.slice(0, 11)}${Math.floor(Number(c.fecha.slice(11, 13)) / 2)}`;
     if (vistos.has(k)) return false;
     vistos.add(k);
