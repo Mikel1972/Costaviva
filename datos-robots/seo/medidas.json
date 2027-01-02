@@ -400,6 +400,21 @@
         "^/en/tides/nz-(kawakawa-bay|clarks-beach)$",
         "^/en/spots/nz-manukau-heads$"
       ]
+    },
+    {
+      "id": "mareas-nz-pesca-hoy",
+      "nombre": "Mareas de NZ: «Best fishing times today», Premium y aviso gratis de mar bueno (2/1)",
+      "fecha": "2027-01-02",
+      "hasta": "2027-01-16",
+      "titulo": "Las visitas de Auckland a las mareas no pasan a la app. /en/tides/nz-* (y /mareas/nz-*, /pt/mareas/nz-*): encima de la llamada de arriba, los mejores ratos de hoy (marea de LINZ + amanecer/atardecer con los factores generales «marea» y «luz» del índice de pesca, viento de /prevision como dato; regla práctica), debajo el Premium (7 días e índice por especie, precios NZD) con botón a /empieza?utm_campaign=seo-nz-fish-<lugar>, y tras la tabla de 7 días el aviso gratis de mar bueno (seo-nz-alert-<lugar>). avisar-mar-bueno.js lee también prevision/nz.json. functions/_lib/seo/pesca-hoy-nz.js. Título, descripción y h1 sin cambios.",
+      "metrica": "Visitas a /empieza con campaña seo-nz-fish-* y seo-nz-alert-* (visitas_publicas, por página), paso_cta de en_tides y altas con esas campañas de origen, frente a seo-nz-tides en los 14 días anteriores.",
+      "base": "Embudo de NZ del 13/12: en 30 días ~70 visitas de buscadores a /en/ y 2 clics en «Start free»; una sola alta en inglés (8/11).",
+      "pr": [],
+      "paginas": [
+        "^/en/tides/nz-",
+        "^/mareas/nz-",
+        "^/pt/mareas/nz-"
+      ]
     }
   ]
 }

@@ -20,6 +20,7 @@
 import { esc, jsonLd } from "./base.js";
 import { solYLunaHoy, bloqueSolLuna } from "./sol-luna-hoy.js";
 import { faqHtml, faqLd } from "./faq-region.js";
+import { bloquePescaHoyNZ, bloquePremiumPescaNZ, bloqueAlertaMarNZ } from "./pesca-hoy-nz.js";
 
 export const ZONA_NZ_HORA = "Pacific/Auckland";
 
@@ -151,7 +152,31 @@ export function preguntasMareasNZ(nombre, dias, idioma = "en", puerto = null) {
 // Todo junto sobre el HTML ya hecho de la página de mareas de NZ. Nunca
 // rompe la página: si algo falla, el HTML tal cual.
 // `semana` (opcional): los próximos 7 días; null = sin esa tabla.
-export function conExtraMareasNZ(html, spot, dias, idioma = "en", ahoraMs = Date.now(), semana = null) {
+// `pesca` (opcional, pescaDeMareaNZ de carga-en.js): «Best fishing times
+// today» y el Premium encima de la llamada de arriba, y el aviso gratuito de
+// mar bueno detrás de la tabla de 7 días (2027-01-02, mareas-nz-pesca-hoy).
+export function insertarPescaNZ(html, spot, pesca, idioma = "en") {
+  if (!pesca) return html;
+  try {
+    const arriba = `${bloquePescaHoyNZ(spot.nombre, pesca.ratos, idioma)}\n${bloquePremiumPescaNZ(spot, pesca.especies?.[idioma] || [], idioma)}\n`;
+    let out = html;
+    const a = out.indexOf('<p class="cta-arriba">');
+    const t = out.indexOf('<section aria-labelledby="t-tabla">');
+    const i = a >= 0 ? a : t;
+    if (i < 0) return html;
+    out = `${out.slice(0, i)}${arriba}${out.slice(i)}`;
+    const alerta = `${bloqueAlertaMarNZ(spot, idioma)}\n`;
+    const c = out.indexOf('<section aria-labelledby="t-cerca">');
+    const m = c >= 0 ? c : out.indexOf("</main>");
+    if (m >= 0) out = `${out.slice(0, m)}${alerta}${out.slice(m)}`;
+    return out;
+  } catch {
+    return html;
+  }
+}
+
+export function conExtraMareasNZ(html, spot, dias, idioma = "en", ahoraMs = Date.now(), semana = null, pesca = null) {
+  html = insertarPescaNZ(html, spot, pesca, idioma);
   try {
     const preguntas = preguntasMareasNZ(spot.nombre, dias, idioma, spot.puerto_linz || null);
     const solLuna = bloqueSolLuna(solYLunaHoy(spot.lat, spot.lon, ZONA_NZ_HORA, ahoraMs), idioma);

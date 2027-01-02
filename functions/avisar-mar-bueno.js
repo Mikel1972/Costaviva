@@ -21,7 +21,7 @@
 
 import { secretoValido } from "./_lib/secreto.js";
 import { enviarEmail } from "./_lib/email.js";
-import { leerPrevisionPrecalculada } from "./prevision.js";
+import { leerPrevisionPrecalculada, rutaPrecalculadaRegion } from "./prevision.js";
 import { avisoMarBuenoActivo, spotsConMarBueno, emailMarBueno, TOKEN_RE } from "./_lib/mar-bueno.js";
 import { fetchConTiempo } from "./_lib/fetch-con-tiempo.js";
 import { pushListo, enviarPushAUsuario } from "./_lib/web-push.js";
@@ -34,9 +34,27 @@ function json(cuerpo, status = 200) {
   return new Response(JSON.stringify(cuerpo), { status, headers: { "content-type": "application/json" } });
 }
 
+// España (prevision/es.json) y, desde el 2027-01-02, también Nueva Zelanda
+// (prevision/nz.json, el mismo robot): antes solo se leía la de España y
+// quien tenía de favorito un spot de NZ nunca recibía el aviso (las páginas
+// de mareas de NZ lo ofrecen: pesca-hoy-nz.js). Sin la de NZ, como antes.
+export function unirPrevisiones(es, nz) {
+  if (!es?.spots) return es || null;
+  const deNz = (nz?.spots || []).filter((s) => s && !s.error && s.slug);
+  if (!deNz.length) return es;
+  const ya = new Set(es.spots.map((s) => s.slug));
+  return { ...es, spots: [...es.spots, ...deNz.filter((s) => !ya.has(s.slug))] };
+}
+
 async function leerPrevisionPorDefecto(env) {
-  const r = await leerPrevisionPrecalculada(env);
-  return r ? JSON.parse(r.texto) : null;
+  const [r, rNz] = await Promise.all([
+    leerPrevisionPrecalculada(env),
+    leerPrevisionPrecalculada(env, { ruta: rutaPrecalculadaRegion("nz") }).catch(() => null),
+  ]);
+  if (!r) return null;
+  let nz = null;
+  try { nz = rNz ? JSON.parse(rNz.texto) : null; } catch { nz = null; }
+  return unirPrevisiones(JSON.parse(r.texto), nz);
 }
 
 // Lógica del endpoint con la red inyectable (test/mar-bueno.test.js).
