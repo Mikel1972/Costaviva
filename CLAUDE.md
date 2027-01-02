@@ -3300,6 +3300,31 @@ las visitas por fuente (buscadores, redes, directo, otros).
   migración, la línea dice «falta aplicar la migración…». Una subpetición más.
 - Prueba: `test/embudo-informe.test.js` (la importa `test/efectividad.test.js`).
 
+## Embudo por canal y página de entrada (2027-01-02, pedido del comité)
+
+Cada lunes, dentro de `kpis.yml` (paso «Embudo por canal de los lunes»; a
+mano, input `embudo`), sin IA y solo en lectura: `scripts/kpis/embudo.mjs`
+mide la semana ISO cerrada (hora de Madrid) y escribe en **comun (privado)**
+`kpis/costaviva/embudo/AAAA-Www.json` y `EMBUDO.md`. En este repo y en el log,
+nada con recuentos de personas (`test/sin-recuentos-publicos.test.js`, con
+`activados_7d`, `retenidos_*` y `premium_30d` en `CLAVES_RECUENTO`).
+
+- **Visitas** (páginas vistas, `visitas_publicas`): por canal y por página
+  (`visitas_paginas` sin /empieza ni /login ni pasos; `visitas_empieza` aparte).
+- **Cohortes** de altas de las 10 últimas semanas (exclusiones de
+  `idsExcluidos`): altas → `activados_7d` (regla `activado` de los KPIs) →
+  `retenidos_7d` (uso entre el día 7 y el 13) → `retenidos_30d` (día 30-36) →
+  `premium_30d` (`primer_pago_en` en 30 días). `null` = ventana sin cerrar.
+- **Canal** = familia de la campaña (`FAMILIAS`: seo-nz-fish, seo-nz-alert,
+  seo-nz-tides, seo-nz-spots, bio, reels, vacia-el-mar…) o, sin ella, la
+  fuente (google-organico, instagram, directo…); `web-<página>` de
+  `hrefConOrigen` cuenta por su fuente. Campaña nueva con familia propia: a
+  `FAMILIAS`. **Entrada** de un alta: `origen_altas.pagina` afinada con la
+  campaña (`entradaDeAlta`), porque `origen.js` guarda «otra» para /en/, /pt/ y
+  «Vacía el mar».
+- Personas entre 1 y 4: «<5»; tasas solo con denominador ≥ 5 y numerador 0
+  o ≥ 5. Test: `test/embudo-canal.test.js`.
+
 ## KPIs de facturación (2026-10-11)
 
 Objetivo de Mikel: facturación como estrella polar (MRR en €/mes, con los
