@@ -17,6 +17,7 @@ let modo;
 let soltar = [];
 globalThis.fetch = async (url) => {
   if (modo === "colgado") return new Promise((_, no) => { soltar.push(() => no(new Error("504"))); });
+  if (modo === "clave") return new Response("", { status: 401 });
   if (modo === "caido") return new Response("", { status: 503 });
   if (String(url).includes("/todas")) return new Response(JSON.stringify({ datos: "https://x/datos", estado: 200 }));
   return new Response(JSON.stringify(LECTURAS));
@@ -83,4 +84,25 @@ test("AEMET bien: las lecturas de ahora, sin marca de respaldo", async () => {
   const r = await estacionesAemetSinBloquear(contexto());
   assert.equal(r["1082"].pres, 1010);
   assert.equal(r._respaldo, undefined);
+});
+
+// 2027-01-02: el motivo real quedaba tapado por «falló hace menos de 30 min».
+test("El motivo real del fallo se ve también en las visitas siguientes", async () => {
+  guardado.clear();
+  modo = "clave";
+  const c = contexto();
+  await estacionesAemetSinBloquear(c);
+  await Promise.all(c.pendientes);
+  assert.match((await estacionesAemetSinBloquear(contexto())).error, /hace menos de 30 min: .*HTTP 401/);
+});
+
+test("El motivo se apunta en el primer intento, sin esperar al segundo", async () => {
+  guardado.clear();
+  modo = "clave";
+  const motivos = [];
+  const trabajo = estacionesAemetConRespaldo("clave", { alFallar: (e) => motivos.push(String(e)) });
+  await new Promise((r) => setImmediate(r));
+  assert.equal(motivos.length, 1);
+  await trabajo;
+  assert.equal(motivos.length, 2);
 });
