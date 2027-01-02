@@ -89,12 +89,14 @@ jobs:
           TEST_USER_A_EMAIL: ${{ secrets.TEST_USER_A_EMAIL }}
           TEST_USER_B_EMAIL: ${{ secrets.TEST_USER_B_EMAIL }}
           SMOKE_TEST_EMAIL: ${{ secrets.SMOKE_TEST_EMAIL }}
+          EVENTO: ${{ github.event_name }}
+          CON_EMBUDO: ${{ inputs.embudo }}
         run: |
           # Lunes en hora de España, a propósito (semanas del negocio, como el informe).
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(TZ=Europe/Madrid date +%u)" != "1" ]; then
+          if [ "$EVENTO" = "schedule" ] && [ "$(TZ=Europe/Madrid date +%u)" != "1" ]; then
             echo "Hoy no es lunes: sin embudo."; exit 0
           fi
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.embudo }}" != "true" ]; then
+          if [ "$EVENTO" = "workflow_dispatch" ] && [ "$CON_EMBUDO" != "true" ]; then
             echo "Sin embudo (input)."; exit 0
           fi
           node scripts/kpis/embudo.mjs
