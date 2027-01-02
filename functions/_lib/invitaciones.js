@@ -367,7 +367,8 @@ export function emailFinInvitacion({ acceso_hasta }, ahora = new Date(), base = 
         ? `Tu acceso gratis a Costaviva por invitación terminó el ${fecha}.`
         : `Tu acceso gratis a Costaviva por invitación termina el ${fecha}.`,
       "",
-      "Si quieres seguir consultando las condiciones del mar y tu cuaderno de pesca, puedes suscribirte:",
+      "Con tu cuenta gratuita tienes: el mapa, las mareas, las condiciones básicas, tu diario de pesca, los grupos y el índice de pesca en un spot.",
+      "Si quieres el índice en todos los spots, los 7 días, las webcams, las capas del mar, la alarma SOS y la identificación por foto, puedes suscribirte a Premium:",
       `Planes: ${base}/suscripcion  (desde 3,99 €/mes o 34,99 €/año, IVA incluido; se cancela cuando quieras)`,
       "",
       "Tus salidas, capturas y ubicaciones siguen guardadas. Si no te suscribes, no se te cobra nada.",
