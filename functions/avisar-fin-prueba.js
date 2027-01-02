@@ -1,8 +1,9 @@
 // functions/avisar-fin-prueba.js
 // Emails de la prueba gratis de Premium. Desde el 2026-10-11 (cobro con los
 // precios confirmados por Mikel) la prueba dura 14 días sin tarjeta y, al
-// acabar, la cuenta pasa al PLAN GRATUITO (mapa, mareas y condiciones
-// básicas): no se bloquea nada. Ver la migración 20261011230000. Contado
+// acabar, la cuenta sigue con la CUENTA GRATUITA (mapa, mareas, condiciones
+// básicas, diario, grupos, escamas e índice en un spot; CLAUDE.md «Nuevo
+// plan gratis»): no se bloquea nada. Ver la migración 20261011230000. Contado
 // desde el alta:
 //
 //   alta    bienvenida, con la fecha en que acaba la prueba
@@ -98,7 +99,7 @@ const TEXTOS_BIENVENIDA = {
       ``,
       `Obrigado por se registar na Costaviva. Tem 14 dias de Premium grátis, sem cartão, até ${fin}.`,
       ``,
-      `O Premium acrescenta o índice de pesca e a janela de atividade, as camadas do mar, as webcams, o seu diário de pesca, os grupos e o alarme SOS. O mapa, as marés e as condições básicas são sempre grátis.`,
+      `Com a sua conta gratuita tem: o mapa, as marés, as condições básicas, o índice de mar, o radar, o seu diário de pesca, os grupos, as escamas e o ranking, e o índice de pesca com a janela de atividade num pesqueiro. O Premium é mais potente e especializado: índice e janela em todos os pesqueiros, 7 dias, webcams, camadas do mar, alarme SOS e identificação por fotografia.`,
       ``,
       `Quando a experiência terminar, passa para o plano grátis: é grátis e tudo o que é seu fica guardado. Avisamos uns dias antes.`,
       ``,
@@ -113,7 +114,7 @@ const TEXTOS_BIENVENIDA = {
       ``,
       `Thanks for signing up to Costaviva. You have 14 days of Premium for free, no card needed, until ${fin}.`,
       ``,
-      `Premium adds the fishing index and activity window, sea layers, webcams, your fishing log, groups and the SOS alarm. The map, tides and basic conditions are always free.`,
+      `With your free account you get: the map, tides, basic conditions, the sea index, radar, your fishing log, groups, scales and the ranking, and the fishing index with its activity window at one spot. Premium is more powerful and specialised: the index and window at every spot, 7 days, webcams, sea layers, the SOS alarm and photo identification.`,
       ``,
       `When the trial ends you move to the free plan: it's free and everything of yours stays saved. We'll remind you a few days before.`,
       ``,
@@ -128,7 +129,7 @@ const TEXTOS_BIENVENIDA = {
       ``,
       `Gracias por darte de alta en Costaviva. Tienes 14 días de Premium gratis, sin tarjeta, hasta el ${fin}.`,
       ``,
-      `Premium añade el índice de pesca y la ventana de actividad, las capas del mar, las webcams, tu cuaderno de pesca, los grupos y la alarma SOS. El mapa, las mareas y las condiciones básicas son siempre gratis.`,
+      `Con tu cuenta gratuita tienes: el mapa, las mareas, las condiciones básicas, el índice de mar, el radar, tu diario de pesca, los grupos, las escamas y el ranking, y el índice de pesca con su ventana de actividad en un spot. Premium es más potente y especializado: índice y ventana en todos los spots, 7 días, webcams, capas del mar, alarma SOS e identificación por foto.`,
       ``,
       `Cuando acabe la prueba pasas al plan gratuito: es gratis y todo lo tuyo se queda guardado. Te avisaremos unos días antes.`,
       ``,
@@ -156,14 +157,14 @@ export function emailBienvenida(pruebaTerminaEn, idioma = "es", enlaceMarBueno =
   };
 }
 
-function emailRecordatorio(finEn, idioma = "es") {
+export function emailRecordatorio(finEn, idioma = "es") {
   if (idioma === "pt") {
     return {
       asunto: `A sua experiência Premium na Costaviva termina a ${fecha(finEn, "pt")}`,
       cuerpo: [
         `Olá,`,
         ``,
-        `A sua experiência grátis de Premium termina a ${fecha(finEn, "pt")}. Depois continua com o plano grátis (mapa, marés e condições básicas). Os seus dados ficam guardados.`,
+        `A sua experiência grátis de Premium termina a ${fecha(finEn, "pt")}. Depois continua com a sua conta gratuita: mapa, marés, condições básicas, diário de pesca, grupos, escamas e o índice de pesca num pesqueiro. Os seus dados ficam guardados.`,
         ``,
         `Se quiser continuar com o Premium, pode subscrever antes:`,
         ``,
@@ -180,7 +181,7 @@ function emailRecordatorio(finEn, idioma = "es") {
       cuerpo: [
         `Hi,`,
         ``,
-        `Your free Premium trial ends on ${fecha(finEn, "en")}. After that you'll be on the free plan (map, tides and basic conditions). Your data stays saved.`,
+        `Your free Premium trial ends on ${fecha(finEn, "en")}. After that you carry on with your free account: map, tides, basic conditions, fishing log, groups, scales and the fishing index at one spot. Your data stays saved.`,
         ``,
         `If you'd like to keep Premium, you can subscribe before then:`,
         ``,
@@ -196,7 +197,7 @@ function emailRecordatorio(finEn, idioma = "es") {
     cuerpo: [
       `Hola,`,
       ``,
-      `Tu prueba gratis de Premium termina el ${fecha(finEn)}. Después seguirás con el plan gratuito (mapa, mareas y condiciones básicas). Tus datos se guardan.`,
+      `Tu prueba gratis de Premium termina el ${fecha(finEn)}. Después sigues con tu cuenta gratuita: mapa, mareas, condiciones básicas, diario de pesca, grupos, escamas y el índice de pesca en un spot. Tus datos se guardan.`,
       ``,
       `Si quieres seguir con Premium, puedes suscribirte antes:`,
       ``,
@@ -208,16 +209,16 @@ function emailRecordatorio(finEn, idioma = "es") {
   };
 }
 
-function emailPasoAGratis(idioma = "es") {
+export function emailPasoAGratis(idioma = "es") {
   if (idioma === "pt") {
     return {
       asunto: "A sua experiência Premium na Costaviva terminou",
       cuerpo: [
         `Olá,`,
         ``,
-        `A sua experiência grátis de Premium terminou e a sua conta passa para o plano grátis: o mapa, as marés e as condições básicas continuam disponíveis.`,
+        `A sua experiência grátis de Premium terminou e continua com a sua conta gratuita. Com ela tem: o mapa, as marés, as condições básicas, o seu diário de pesca, os grupos, as escamas e o índice de pesca num pesqueiro.`,
         ``,
-        `As suas saídas, capturas, fotografias e locais continuam guardados. Se subscrever o Premium em qualquer altura, tem tudo como deixou.`,
+        `As suas saídas, capturas, fotografias e locais continuam guardados. Se subscrever o Premium em qualquer altura, volta a ter o índice em todos os pesqueiros, os 7 dias, as webcams, as camadas do mar, o alarme SOS e a identificação por fotografia.`,
         ``,
         PLANES.pt,
         ``,
@@ -232,9 +233,9 @@ function emailPasoAGratis(idioma = "es") {
       cuerpo: [
         `Hi,`,
         ``,
-        `Your free Premium trial has ended, so your account is now on the free plan: the map, tides and basic conditions are still there.`,
+        `Your free Premium trial has ended, and you carry on with your free account. With it you get: the map, tides, basic conditions, your fishing log, groups, scales and the fishing index at one spot.`,
         ``,
-        `Your trips, catches, photos and spots are saved. If you subscribe to Premium at any time, everything is back as you left it.`,
+        `Your trips, catches, photos and spots are saved. If you subscribe to Premium at any time, you get the index at every spot, 7 days, webcams, sea layers, the SOS alarm and photo identification again.`,
         ``,
         PLANES.en,
         ``,
@@ -248,9 +249,9 @@ function emailPasoAGratis(idioma = "es") {
     cuerpo: [
       `Hola,`,
       ``,
-      `Tu prueba gratis de Premium ha terminado y tu cuenta pasa al plan gratuito: el mapa, las mareas y las condiciones básicas siguen ahí.`,
+      `Tu prueba gratis de Premium ha terminado y sigues con tu cuenta gratuita. Con ella tienes: el mapa, las mareas, las condiciones básicas, tu diario de pesca, los grupos, las escamas y el índice de pesca en un spot.`,
       ``,
-      `Tus salidas, capturas, fotos y ubicaciones siguen guardadas. Si te suscribes a Premium en cualquier momento, lo tienes todo como lo dejaste.`,
+      `Tus salidas, capturas, fotos y ubicaciones siguen guardadas. Si te suscribes a Premium en cualquier momento, vuelves a tener el índice en todos los spots, los 7 días, las webcams, las capas del mar, la alarma SOS y la identificación por foto.`,
       ``,
       PLANES.es,
       ``,

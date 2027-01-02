@@ -60,3 +60,43 @@ test("/spot-gratis-ofrecer: con sesión y en el plan gratis marca la oferta de S
   assert.deepEqual((await ofrecer({ env: { ...ENV, SPOT_GRATIS_ACTIVO: "false" }, token: "tok", fetchImpl: falso().fetchImpl })).cuerpo, { ok: false, motivo: "apagado" });
   assert.equal(esRutaPermitida("/spot-gratis-ofrecer"), true);
 });
+
+// Emails del alta y del fin de la prueba (2027-01-02): el diario, los grupos,
+// las escamas y el índice en un spot están en la cuenta gratuita; que ningún
+// texto vuelva a decir que Premium los añade, ni hable del cambio.
+import { emailBienvenida, emailRecordatorio, emailPasoAGratis } from "../functions/avisar-fin-prueba.js";
+import { emailFinInvitacion } from "../functions/_lib/invitaciones.js";
+
+const PROHIBIDO = /pasa a ser gratis|ahora es gratis|antes de pago|antes era de pago|ya no hace falta pagar|now free|no longer need to pay|agora é grátis|passa a ser grátis|cuadrilla/i;
+const PREMIUM_CON_DIARIO = /premium[^.]{0,200}(cuaderno|diario|fishing log|diário|caderno|grupos|groups|escamas|scales)/i;
+const GRATIS = {
+  es: /Con tu cuenta gratuita tienes:[^.]*diario de pesca, los grupos, las escamas/,
+  en: /With your free account you get:[^.]*fishing log, groups, scales/,
+  pt: /Com a sua conta gratuita tem:[^.]*diário de pesca, os grupos, as escamas/,
+};
+
+test("email de bienvenida (es/en/pt): el diario y los grupos van en la cuenta gratuita, no en Premium", () => {
+  for (const idioma of ["es", "en", "pt"]) {
+    const e = emailBienvenida("2027-01-16T10:00:00Z", idioma);
+    assert.match(e.cuerpo, GRATIS[idioma], idioma);
+    assert.doesNotMatch(e.cuerpo, PREMIUM_CON_DIARIO, idioma);
+    assert.doesNotMatch(e.cuerpo + e.asunto, PROHIBIDO, idioma);
+    assert.match(e.cuerpo, /(SOS)/, idioma);
+  }
+});
+
+test("emails de fin de prueba y de invitación: la cuenta gratuita incluye el diario y los grupos", () => {
+  const txt = [];
+  for (const idioma of ["es", "en", "pt"]) {
+    for (const e of [emailRecordatorio("2027-01-16T10:00:00Z", idioma), emailPasoAGratis(idioma)]) {
+      assert.match(e.cuerpo, /(diario de pesca|fishing log|diário de pesca)/, idioma);
+      assert.match(e.cuerpo, /(grupos|groups)/, idioma);
+      assert.doesNotMatch(e.cuerpo, /\((mapa|map), (mareas|tides|marés) (y|and|e) (condiciones|basic|condições)/i, idioma);
+      txt.push(e.cuerpo + e.asunto);
+    }
+  }
+  const inv = emailFinInvitacion({ acceso_hasta: "2027-01-16T10:00:00Z" }, new Date("2027-01-10T00:00:00Z")).texto;
+  assert.match(inv, /Con tu cuenta gratuita tienes:[^.]*diario de pesca, los grupos/);
+  assert.doesNotMatch(inv, /consultando las condiciones del mar y tu cuaderno de pesca, puedes suscribirte/);
+  for (const t of [...txt, inv]) assert.doesNotMatch(t, PROHIBIDO);
+});
