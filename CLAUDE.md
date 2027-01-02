@@ -747,6 +747,17 @@ la visita, el clic y los pasos ya se cuentan con la campaña sin SQL nuevo.
   (`CAPTURA_EMPIEZA_REEL`, `CAPTURA_EMPIEZA_REEL_ENTERA`, `CAPTURA_EMPIEZA_ALTA`,
   `CAPTURA_EMPIEZA_ALTA_APP`, `CAPTURA_EMPIEZA_BIO`, `CAPTURA_DSF`) y
   `test/navegador/embudo-alta.test.mjs` (Google y email desde /empieza).
+## Reel «Costaviva 2027» v2 (2027-01-02, Mikel: «es muy largo»)
+
+`assets/marketing/reels/datos/2027-01-03-costaviva-2027.mp4`: 27 s (antes 74,5 s), montado con las
+pantallas del reel largo. «¿Eres de los que pescan de verdad?» → «Costaviva 2027» → «Queremos que sea
+tu mejor año de pesca · Y te ayudamos con: más herramientas gratis · una Premium más potente» → cuatro
+conceptos con GRATIS a la izquierda y PREMIUM a la derecha (índice en tu spot / en todos; condiciones
+de hoy / 7 días hora a hora; escamas y ranking / identifica el pez con una foto; alarma de mar bueno /
+cámaras en vivo) → «¿Aceptas el reto? Crea tu cuenta gratis». Fuera a propósito: «agua turbia o
+clara» (la fila «Agua (cámara)» va tapada: la lectura no es fiable, auditoría del 2/1) y «Vacía el
+mar» como Premium (sus páginas públicas son gratis).
+
 ## Email «Costaviva 2027» (2027-01, envío único a mano; Mikel 1/1/2027)
 
 `functions/_lib/novedades-2027.js` + `functions/novedades-2027-envio.js` +
