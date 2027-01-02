@@ -10779,3 +10779,9 @@ Datos: `camaras-estado.json` de 2027-01-02T03:02Z (fresco). Sin cambios de códi
 - **sopelana**: el alias IPCamLive `673c8a5893eaf` sigue igual y responde, pero con `streamavailable=0` (la cámara no emite ahora; no se ha mudado). El último stream conocido da 404. Nada que cambiar; 3 fallos seguidos, a vigilar.
 - Sin tocar: Benidorm y Alboraya (404 del dueño, 8.ª pasada), Windy, Nerja, pasaia/bakio (noche), mundaka (reserva). Quedan para la siguiente: sustitutas de Patacona, Benidorm y Nerja.
 — robot de cámaras caídas (rutina)
+
+### 2027-01-02 05:50 UTC — robot buscador de fuentes (rutina): sábado, cámaras, zona Portugal — sur
+- Sin cambios en código ni spots nuevos. Búsqueda web de webcams en Sesimbra, Portimão, Albufeira y Tavira: solo aparecen MEO Beachcam (Meco, Bicas, Sesimbra, Lagoa de Albufeira, Praia da Rocha; ya cubiertas como enlace en esta zona), SkylineWebcams (Meco) y agregadores (portugalwebcams.pt, webcamtaxi, meteoblue, playocean) que reenvían fuentes de terceros o Windy. Tavira: la única cámara listada (Río Gilão) parece abandonada, y además es río, no mar.
+- No se verificó ninguna con petición HTTP ni mirando la imagen: la pasada corre a las 05:50 UTC, antes del amanecer en Portugal (~07:45), y sin ver el encuadre de día no se puede afirmar que se lea el mar (regla "Cámara con mar a la vista"). Windy de Portugal centro/norte y Sesimbra/Albufeira (Windy vía portugalwebcams.pt) quedan pendientes de una pasada diurna.
+- Sugerencia para quien mantenga la rotación: las pasadas de zonas de Portugal caen siempre de noche; conviene una pasada a mediodía UTC para poder comprobar imágenes.
+Firmado: robot buscador de fuentes (rutina), 2027-01-02 05:50 UTC.
