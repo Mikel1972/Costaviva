@@ -1,17 +1,17 @@
-<!-- SINTESIS fecha=2027-01-01 hasta_commit=bdd86fb7e0d95073cc8c81c08ca9c07d638a96bd -->
+<!-- SINTESIS fecha=2027-01-02 hasta_commit=9a5db680e1d95a3d1436e18bbd8689bb22b69c7f -->
 
 ## 🛠 Trabajo interno (calibración y datos)
-El robot de cámaras caídas pasó a las 05:42 UTC con datos frescos (03:02Z). Orio vuelve a dar 200 y el vídeo avanza (fotograma de noche, con niebla); se recuperará sola en la próxima pasada de salud, sin cambios de código. Getaria sigue en 404 (Zarautz funciona). Alboraya (Patacona) y Benidorm (Levante) siguen en 404 por 7.ª pasada, sin sustituta. Mundaka sigue en reserva (avería desde el 25/10). Pendiente: sustitutas de Patacona, Benidorm y Nerja, y Getaria. ROBOT.md no recoge otras pasadas de calibración, corrientes, presión o caudal desde la última síntesis.
+El robot buscador de fuentes pasó el sábado por el sur de Portugal (Sesimbra, Portimão, Albufeira, Tavira) sin cambios de código ni spots nuevos. El robot de cámaras caídas revisó Getaria, Orio y Sopelana: Getaria y Orio siguen con 404 en su stream (el origen los enciende y apaga) y Sopelana responde pero la cámara no emite ahora (3 fallos seguidos, se vigila). Benidorm y Alboraya siguen con 404 del dueño (8.ª pasada). Mundaka sigue en reserva.
 **Cámaras nuevas encontradas:** 0
-**Términos de búsqueda:** el texto no menciona términos de webcams probados hoy ni ningún tipo de dueño nuevo.
+**Términos de búsqueda:** webcams en Sesimbra, Portimão, Albufeira y Tavira (Portugal sur). Solo salieron MEO Beachcam (ya cubiertas como enlace), SkylineWebcams (Meco) y agregadores que reenvían a terceros; la única de Tavira es un río y parece abandonada. Nada nuevo ni tipo de dueño nuevo. No se verificó ninguna por HTTP ni con imagen: la pasada corre antes del amanecer en Portugal.
 
 ## 🧪 Experiencia de usuario y patrones de uso
-**Robot de experiencia de usuario:** no hay entrada suya (corre los lunes; hoy no le tocaba pasar).
-**Robot de patrones de uso:** no le tocaba pasar (corre los sábados).
+**Robot de experiencia de usuario:** no le tocaba pasar hoy.
+**Robot de patrones de uso:** no le tocaba pasar esta semana.
 
 ## 🔎 Trabajo externo (investigación de contenido)
-El robot buscador de fuentes (viernes, factores de luz y luna) no encontró ningún estudio abierto que mida la fase lunar frente a capturas de especies de costa ibéricas. Lowry 2007 trata peces de altura en Australia y Frontiers 2025 no tiene variable lunar visible. No hay regla nueva, ni cambio de pesos, ni rama. Los concursos no se revisaron. Pendiente para otro viernes: migraciones de bonito, jurel y caballa, y buscar en Scholar «Dicentrarchus labrax» + «lunar» + CPUE.
-**Robot de especies:** no le tocaba pasar hoy (corre los jueves).
+Sin novedades de buenas prácticas de otras apps ni estudios institucionales en las entradas de los robots.
+**Robot de especies:** no le tocaba pasar hoy.
 
 ## 🆕 Nuevas fuentes encontradas, pendientes de validar
-Ninguna fuente nueva desde la última síntesis.
+Ninguna fuente nueva desde la última síntesis. Queda pendiente una pasada diurna para Windy de Portugal centro/norte y Sesimbra/Albufeira; el robot sugiere que las pasadas de Portugal se hagan hacia mediodía UTC para poder comprobar imágenes.
