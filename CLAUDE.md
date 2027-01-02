@@ -848,7 +848,17 @@ alarma y foto siguen siendo Premium. Precios sin cambios.
   `app_metadata.spot_gratis_mikel`; por defecto los del 26/12). Prueba:
   `test/spot-gratis-reenvio-mikel.test.js`.
 
-## Reel «Donde tú pescas» (2027-01-01, Mikel lo aprobó; sale el martes 5/1 a las 10:00)
+## Reel «Donde tú pescas» (2027-01-01, Mikel lo aprobó; v2 de 24 s publicada el 2/1)
+
+**v2 (2027-01-02, pedida por Mikel):** 24 s. Gancho «¡POR ESTO ACERTAMOS MÁS!» (cinta animada),
+«La mayoría de apps usan un modelo global: 31 puntos para toda la cornisa cantábrica · un dato cada
+20-28 km de mar» (puntos pequeños en su posición real, para que se vea el mar vacío entre ellos),
+«calculamos la ola en la orilla, metro a metro», «¿Aciertan la ola en la orilla?» con «Acertar =
+fallar menos de 30 cm, comparado con fotos reales de la orilla», «Nuestro modelo aprende cada día ·
+más de 3.500 validaciones al mes con cámaras de la costa» (3.541 lecturas `ok` de
+`datos-robots/oleaje-camaras/espuma.jsonl` en diciembre de 2026; sin número de cámaras, por decisión
+de Mikel) y «Una comunidad que crece cada día» (sin cifras). Fuera: las tres tarjetas y el mapa
+«Donde tú vayas» (Mikel: sin explicación, inducen a error). Lo de abajo describe la v1.
 
 `assets/marketing/reels/datos/2027-01-05-donde-tu-pescas.mp4` (34,5 s, 30 fps,
 1080x1920, música Mixkit «Sports Rock») y su hoja. Campaña
