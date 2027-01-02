@@ -53,7 +53,7 @@ jobs:
       # se podría mandar algún email dos veces. Un reintento tras un 1101/1102
       # no añade riesgo: cada email se marca solo tras confirmarlo Resend, y
       # lo que quedara a medias lo recogería igual la pasada siguiente.
-      - name: Llamar a /notificar-altas, /avisar-fin-prueba, /avisar-consejos-prueba, /escamas-calcular, /recordar-confirmacion y /avisar-finde
+      - name: Llamar a /notificar-altas, /avisar-fin-prueba, /avisar-consejos-prueba, /escamas-calcular, /recordar-confirmacion, /avisar-finde y /avisar-ciclo-vida
         run: |
           llamar() {
             for intento in 1 2; do
@@ -98,6 +98,15 @@ jobs:
           # salga 200, como mucho 40 lotes por pasada. Solo recuentos.
           for lote in $(seq 1 40); do
             llamar avisar-finde || { fallo=1; break; }
+            quedan=$(python3 -c 'import json;print(json.load(open("/tmp/resp.json")).get("restantes",0))' 2>/dev/null || echo 0)
+            [ "${quedan:-0}" -gt 0 ] || break
+          done
+          # Ciclo de vida tras el alta (2027-01-02): primeros pasos (día 1),
+          # Premium (día 7) y «¿saliste con la buena mar?». Apagado (200
+          # «apagado» sin leer nada) mientras CICLO_VIDA_ACTIVO no sea "true"
+          # en Cloudflare. Por lotes, como mucho 10 por pasada. Solo recuentos.
+          for lote in $(seq 1 10); do
+            llamar avisar-ciclo-vida || { fallo=1; break; }
             quedan=$(python3 -c 'import json;print(json.load(open("/tmp/resp.json")).get("restantes",0))' 2>/dev/null || echo 0)
             [ "${quedan:-0}" -gt 0 ] || break
           done
