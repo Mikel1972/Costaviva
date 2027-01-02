@@ -100,9 +100,19 @@ test("El motivo se apunta en el primer intento, sin esperar al segundo", async (
   guardado.clear();
   modo = "clave";
   const motivos = [];
+  // El segundo intento no arranca hasta que la prueba suelta la espera.
+  let soltarEspera;
+  const enEspera = new Promise((avisar) => {
+    globalThis.setTimeout = (f, ms) => {
+      if (ms !== 1500) return sinEspera(f, ms);
+      soltarEspera = f;
+      avisar();
+    };
+  });
   const trabajo = estacionesAemetConRespaldo("clave", { alFallar: (e) => motivos.push(String(e)) });
-  await new Promise((r) => setImmediate(r));
+  await enEspera;
   assert.equal(motivos.length, 1);
+  soltarEspera();
   await trabajo;
   assert.equal(motivos.length, 2);
 });
