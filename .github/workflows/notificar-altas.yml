@@ -53,12 +53,17 @@ jobs:
       # se podría mandar algún email dos veces. Un reintento tras un 1101/1102
       # no añade riesgo: cada email se marca solo tras confirmarlo Resend, y
       # lo que quedara a medias lo recogería igual la pasada siguiente.
-      - name: Llamar a /notificar-altas, /avisar-fin-prueba, /avisar-consejos-prueba, /escamas-calcular, /recordar-confirmacion y /avisar-finde
+      - name: Llamar a /notificar-altas, /avisar-fin-prueba, /avisar-consejos-prueba, /escamas-calcular, /recordar-confirmacion, /avisar-finde y /avisar-ciclo-vida
+        # El secreto y el input, por variables de entorno y no dentro del
+        # script (semgrep run-shell-injection, 2027-01-02).
+        env:
+          CRON_SECRET_CABECERA: ${{ secrets.PRESION_CRON_SECRET }}
+          DIAS_MAXIMO: ${{ inputs.dias_maximo }}
         run: |
           llamar() {
             for intento in 1 2; do
               code=$(curl -sS -o /tmp/resp.json -w "%{http_code}" -X POST \
-                -H "X-Cron-Secret: ${{ secrets.PRESION_CRON_SECRET }}" \
+                -H "X-Cron-Secret: ${CRON_SECRET_CABECERA}" \
                 --max-time 90 "https://costaviva.org/$1") || return 1
               echo "$1 (intento $intento): HTTP $code"
               cat /tmp/resp.json; echo
@@ -86,8 +91,10 @@ jobs:
           # RECORDATORIO_CONFIRMACION_ACTIVO=false en Cloudflare. Solo recuentos.
           # dias_maximo (solo a mano): recuperar altas sin confirmar algo más
           # antiguas (2026-12-23, alta del 15/12, anterior al recordatorio).
-          if [ -n "${{ inputs.dias_maximo }}" ]; then
-            llamar "recordar-confirmacion?dias_maximo=${{ inputs.dias_maximo }}" || fallo=1
+          if [ -n "$DIAS_MAXIMO" ]; then
+            # Solo cifras: el input va en la URL.
+            case "$DIAS_MAXIMO" in *[!0-9]*) echo "dias_maximo no es un número"; exit 1;; esac
+            llamar "recordar-confirmacion?dias_maximo=${DIAS_MAXIMO}" || fallo=1
           else
             llamar recordar-confirmacion || fallo=1
           fi
@@ -98,6 +105,15 @@ jobs:
           # salga 200, como mucho 40 lotes por pasada. Solo recuentos.
           for lote in $(seq 1 40); do
             llamar avisar-finde || { fallo=1; break; }
+            quedan=$(python3 -c 'import json;print(json.load(open("/tmp/resp.json")).get("restantes",0))' 2>/dev/null || echo 0)
+            [ "${quedan:-0}" -gt 0 ] || break
+          done
+          # Ciclo de vida tras el alta (2027-01-02): primeros pasos (día 1),
+          # Premium (día 7) y «¿saliste con la buena mar?». Apagado (200
+          # «apagado» sin leer nada) mientras CICLO_VIDA_ACTIVO no sea "true"
+          # en Cloudflare. Por lotes, como mucho 10 por pasada. Solo recuentos.
+          for lote in $(seq 1 10); do
+            llamar avisar-ciclo-vida || { fallo=1; break; }
             quedan=$(python3 -c 'import json;print(json.load(open("/tmp/resp.json")).get("restantes",0))' 2>/dev/null || echo 0)
             [ "${quedan:-0}" -gt 0 ] || break
           done

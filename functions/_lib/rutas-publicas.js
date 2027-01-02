@@ -175,6 +175,8 @@ const ARCHIVOS_PUBLICOS = new Set([
   "/novedades-2027-envio", // email «Costaviva 2027» (2027-01): X-Cron-Secret, solo a mano
   "/dato-spot-envio-unico", // envío único de «El dato de tu spot» (2026-12-25): X-Cron-Secret, solo a mano
   "/baja-novedades", // baja en un clic del email de novedades: solo apaga, enlace firmado
+  "/avisar-ciclo-vida", // emails del ciclo de vida tras el alta (2027-01-02), X-Cron-Secret
+  "/baja-ciclo-vida", // baja en un clic de esos emails: solo apaga, enlace firmado
   "/origen-alta", // fuente del alta con Google (2026-12-24): sesión del usuario, solo su fila de origen_altas «desconocido»
   "/avisar-temporal", // email del aviso de temporal (2026-12-17), X-Cron-Secret
   "/baja-temporal", // baja en un clic de los avisos de temporal: solo apaga, con token
