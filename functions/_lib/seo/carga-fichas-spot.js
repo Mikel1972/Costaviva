@@ -4,6 +4,7 @@
 // Zelanda pide la serie horaria de /meteo/* (caché en el edge por
 // coordenadas, las mismas consultas que las fichas de España y Portugal) a la
 // vez que /prevision y con el mismo límite de tiempo.
+import { conConversionSpotNZ } from "./pesca-hoy-nz.js";
 import { pedirConLimite } from "./base.js";
 import { SPOTS_IB, SPOTS_NZ } from "./carga-fichas.js";
 import { consultasMeteo, serieHorariaSpot, contextoIndiceSpot } from "./indice-hoy.js";
@@ -42,5 +43,5 @@ export function conFichaSpotNZ(html, spot, d, meteo, idioma = "en") {
   } catch {
     mejorHora = null;
   }
-  return conBloquesSpot(html, { spot, todos: SPOTS_NZ, especiesDatos: d?.especiesDatos, mes: d?.mes, mejorHora, solLuna: solYLunaHoy(spot.lat, spot.lon, zonaDeSpot(spot)), marea: d?.spotPrev?.marea || null, idioma });
+  return conConversionSpotNZ(conBloquesSpot(html, { spot, todos: SPOTS_NZ, especiesDatos: d?.especiesDatos, mes: d?.mes, mejorHora, solLuna: solYLunaHoy(spot.lat, spot.lon, zonaDeSpot(spot)), marea: d?.spotPrev?.marea || null, idioma }), spot, d?.especiesDatos, d?.mes, idioma);
 }
