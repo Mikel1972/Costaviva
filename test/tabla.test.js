@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "../assets/js/tabla.js";
+import { AGUA_CAMARAS_VISIBLE } from "../assets/js/agua-camaras.js";
 import { isoLocal } from "../assets/js/regiones.js";
 import { factorCamara, horasEntreLocales } from "../functions/_lib/oleaje-camaras.js";
 import { PROXY_PERMITIDO } from "../functions/_lib/proxy-meteo.js";
@@ -353,7 +354,10 @@ test("lista y filas del día: campos por defecto, río con caudal real, turbidez
   assert.equal(c.clorofila, false);
   assert.equal(T.camposLista('{"clorofila":true,"ola":false}').clorofila, true);
   assert.equal(T.camposLista('{"clorofila":true,"ola":false}').ola, false);
-  for (const id of ["clorofila", "frentes", "turbidez", "rio", "aguaNormal", "coefMarea", "solunar", "luna"]) assert.ok(T.VARIABLES.some((v) => v.id === id), id);
+  for (const id of ["clorofila", "frentes", "rio", "aguaNormal", "coefMarea", "solunar", "luna"]) assert.ok(T.VARIABLES.some((v) => v.id === id), id);
+  // «Agua (cámara)»: solo con el interruptor (assets/js/agua-camaras.js).
+  assert.equal(T.VARIABLES.some((v) => v.id === "turbidez"), AGUA_CAMARAS_VISIBLE);
+  assert.equal(T.CAMPOS_LISTA.some((v) => v.id === "turbidez"), AGUA_CAMARAS_VISIBLE);
   const rios = [{ rio: "Sella", spotCosta: "ribadesella", puntos: [{ lat: 43.3, lon: -5.1, slugCaudal: "sella" }, { lat: 43.46, lon: -5.06 }] }];
   const caudales = { sella: { caudal: 500, umbralBajo: 438, umbralAlto: 885, estacion: "Arriondas" } };
   // 500 m³/s pasa el aviso oficial del Sella (438, amarillo del SAIH): riada
@@ -537,7 +541,8 @@ test("predicción: los días siguientes salen del fichero de simulaciones, publi
   assert.equal(f["2026-12-12"].frentes.km, null, "null = ningún frente a menos de 50 km");
   assert.equal(f["2026-12-12"].frentes.maxKm, 50);
   assert.equal(f["2026-12-11"].frentes.km, 8);
-  assert.deepEqual({ ...f["2026-12-10"].turbidez, prediccion: undefined }, { etiqueta: "turbia", probabilidad: 0.5, fecha: "2026-12-10", prediccion: undefined });
+  if (AGUA_CAMARAS_VISIBLE) assert.deepEqual({ ...f["2026-12-10"].turbidez, prediccion: undefined }, { etiqueta: "turbia", probabilidad: 0.5, fecha: "2026-12-10", prediccion: undefined });
+  else assert.equal(f["2026-12-10"].turbidez, undefined, "interruptor apagado: sin predicción de la cámara");
   assert.equal(f["2026-12-13"].turbidez, undefined, "la cámara llega a 3 días");
   assert.deepEqual(f["2026-12-10"].clorofila.prediccion, { slug: "bakio", nombre: "Bakio", km: 0, propio: true });
   assert.equal(f["2026-12-10"].rio, undefined, "río: sin predicción");
@@ -572,16 +577,16 @@ test("predicción: celdas de los días siguientes con lo simulado y el color de 
   const cel = T.celdas(cols, horas, { diarios: { clorofila: { v: 0.4 } }, futuros });
   const de = (dia) => cel.filter((_, k) => cols[k].dia === dia);
   assert.ok(de("2026-12-09").every((x) => x.clorofila.v === 0.4), "hoy: lo observado");
-  assert.ok(de("2026-12-10").every((x) => x.clorofila.v === 0.7 && x.turbidez.etiqueta === "turbia"), "mañana: la predicción");
+  assert.ok(de("2026-12-10").every((x) => x.clorofila.v === 0.7 && (AGUA_CAMARAS_VISIBLE ? x.turbidez.etiqueta === "turbia" : !x.turbidez)), "mañana: la predicción");
   assert.ok(de("2026-12-15").length && de("2026-12-15").every((x) => x.clorofila.v === 1.7));
   const m = de("2026-12-11")[0];
   assert.equal(ESC.claseCelda("clorofila", m), "s2");
   assert.equal(ESC.claseCelda("aguaNormal", m), "malo", "ola de calor prevista");
   assert.equal(ESC.claseCelda("frentes", m, { modalidad: "embarcacion" }), "bueno");
   assert.equal(ESC.claseCelda("frentes", de("2026-12-12")[0], { modalidad: "embarcacion" }), null, "sin frente: sin color");
-  assert.equal(ESC.claseCelda("turbidez", m, { modalidad: "submarina" }), "medio");
+  if (AGUA_CAMARAS_VISIBLE) assert.equal(ESC.claseCelda("turbidez", m, { modalidad: "submarina" }), "medio");
   // El lector sigue filtrando lo no publicable para quien lo pida así.
-  assert.deepEqual(T.FILAS_SIMULADAS, { aguaNormal: "anomalia", clorofila: "clorofila", frentes: "frente", turbidez: "claridad" });
+  assert.deepEqual(T.FILAS_SIMULADAS, { aguaNormal: "anomalia", clorofila: "clorofila", frentes: "frente", ...(AGUA_CAMARAS_VISIBLE ? { turbidez: "claridad" } : {}) });
   const vista = leer("assets/js/tabla-vista.js");
   assert.match(vista, /cargarSimulacion\(/);
   assert.match(vista, /atribucionSimulacion\(/);

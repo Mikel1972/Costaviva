@@ -2034,6 +2034,10 @@
   // assets/js/camaras-externas.js y test/camaras-externas.test.js.
   import * as CamarasExternas from "/assets/js/camaras-externas.js";
   window.CamarasExternas = CamarasExternas;
+  // Interruptor del color del agua de las cámaras (assets/js/agua-camaras.js):
+  // apagado, TURBIDEZ se queda vacío (ni «💧 Agua» ni índice con turbidez).
+  import * as AguaCamaras from "/assets/js/agua-camaras.js";
+  window.AguaCamaras = AguaCamaras;
   // Zoom de la foto/vídeo ampliado: tocar, arrastrar, pellizcar y rueda
   // (assets/js/zoom-foto.js, test/zoom-foto.test.js).
   import * as ZoomFoto from "/assets/js/zoom-foto.js";
@@ -2671,7 +2675,9 @@ async function actualizarDesdeBackend() {
         if (d) Object.assign(e, d);
       });
     }
-    if (datos.turbidez) TURBIDEZ = datos.turbidez;
+    // Solo con el interruptor encendido (assets/js/agua-camaras.js); sin él
+    // cargado todavía, apagado.
+    if (datos.turbidez && window.AguaCamaras?.AGUA_CAMARAS_VISIBLE === true) TURBIDEZ = datos.turbidez;
     // Se suman (no se pisan): /prevision?region=nz trae las de NZ aparte.
     if (datos.camaras) CAMARAS = { ...CAMARAS, ...datos.camaras };
     if (datos.monteRios) MONTE_RIOS = datos.monteRios;
@@ -5907,6 +5913,7 @@ function textoTurbidez(etiqueta) {
   return CLAVE_TURBIDEZ[etiqueta] ? I18n.t(CLAVE_TURBIDEZ[etiqueta]) : etiqueta;
 }
 function lineaTurbidezHtml(slug) {
+  if (window.AguaCamaras?.AGUA_CAMARAS_VISIBLE !== true) return "";
   const t = TURBIDEZ[slug];
   if (!t) return "";
   const color = COLOR_TURBIDEZ[t.etiqueta] || "#5C7680";

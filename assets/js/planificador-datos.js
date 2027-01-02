@@ -19,6 +19,7 @@ import * as C from "./planificador-candidatos.js";
 import * as R from "./corrientes-radar.js";
 import { zonaPorCoordenadas, fechaLocalISO, paramZona, msDeEtiqueta, isoLocal, ZONA_NEGOCIO } from "./regiones.js";
 import { URL_FG } from "./fuentes-url.js";
+import { turbidezDeUsuario } from "./agua-camaras.js";
 
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 const SUPABASE_PUBLICA = "sb_publishable_lejW5ahh4yJ581PsI4ES4g_blUIkhLG";
@@ -136,7 +137,7 @@ function puntoDeSpot(s, comunes) {
   return {
     id: s.slug, slug: s.slug, nombre: s.nombre, tipo: "spot", lat: s.lat, lon: s.lon, km: s.km ?? null, zonaOleaje: s.zonaOleaje || null,
     fondo: comunes.tipoFondo?.spots?.[s.slug] || null, batimetria: comunes.profundidad?.spots?.[s.slug] || null,
-    turbidez: prev.turbidez?.[s.slug]?.etiqueta || null,
+    turbidez: turbidezDeUsuario(prev.turbidez)[s.slug]?.etiqueta || null,
   };
 }
 

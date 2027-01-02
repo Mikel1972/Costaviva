@@ -21,6 +21,7 @@
 import { esc } from "./base.js";
 import { rutaIdioma } from "./idiomas.js";
 import { REGIONES } from "../../mareas/_regiones.js";
+import { AGUA_CAMARAS_VISIBLE } from "../../../assets/js/agua-camaras.js";
 
 const ETIQUETAS = { "no turbia": "clara", turbia: "normal", "muy turbia": "turbia" };
 
@@ -105,7 +106,12 @@ export function textoAguaHoy(t, hoy, idioma = "es") {
 // disponible» (cámara con lecturas, pero ninguna de hoy ni de ayer) o con la
 // cámara más cercana que sí tiene lectura (spot sin lecturas de agua).
 // Sin `alt`, como antes: "".
-export function lineaAguaHoy(t, hoy, idioma = "es", alt = null) {
+//
+// Con el interruptor de assets/js/agua-camaras.js apagado (2027-01-02, la
+// lectura no es fiable), "" siempre: la línea no sale, ni siquiera como «no
+// disponible». `visible` solo lo cambian los tests.
+export function lineaAguaHoy(t, hoy, idioma = "es", alt = null, visible = AGUA_CAMARAS_VISIBLE) {
+  if (!visible) return "";
   const x = textoAguaHoy(t, hoy, idioma);
   if (!x && alt) {
     const L = T[idioma] || T.es;

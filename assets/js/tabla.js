@@ -30,6 +30,7 @@ import "./indice-mar.js";
 import { esSimulacion, diasDeAntelacion, fechasSimuladas, valorSimulado } from "./simulaciones.js";
 import { estadoCamaraSpot } from "./camaras-externas.js";
 import { enMarAbierto, fuenteDeDatos } from "./mar-abierto.js";
+import { AGUA_CAMARAS_VISIBLE } from "./agua-camaras.js";
 import "./caudal-nivel.js";
 import "../datos/caudal-normal.js";
 
@@ -92,7 +93,8 @@ export const VARIABLES = [
   { id: "aguaNormal", grupo: "agua", porDefecto: true, diaria: true },
   { id: "clorofila", grupo: "agua", porDefecto: true, diaria: true },
   { id: "frentes", grupo: "agua", porDefecto: true, diaria: true },
-  { id: "turbidez", grupo: "agua", porDefecto: true, diaria: true },
+  // «Agua (cámara)»: solo con el interruptor de assets/js/agua-camaras.js.
+  ...(AGUA_CAMARAS_VISIBLE ? [{ id: "turbidez", grupo: "agua", porDefecto: true, diaria: true }] : []),
   { id: "rio", grupo: "agua", porDefecto: true, diaria: true },
   { id: "marea", grupo: "mar", porDefecto: true },
   { id: "coefMarea", grupo: "mar", porDefecto: true, diaria: true },
@@ -120,7 +122,7 @@ export const CAMPOS_LISTA = [
   { id: "aguaNormal", porDefecto: false },
   { id: "clorofila", porDefecto: false },
   { id: "frentes", porDefecto: false },
-  { id: "turbidez", porDefecto: false },
+  ...(AGUA_CAMARAS_VISIBLE ? [{ id: "turbidez", porDefecto: false }] : []),
   { id: "marea", porDefecto: false },
   { id: "presion", porDefecto: false },
   { id: "lluvia", porDefecto: false },
@@ -660,7 +662,8 @@ export const FILAS_SIMULADAS = {
   aguaNormal: "anomalia",
   clorofila: "clorofila",
   frentes: "frente",
-  turbidez: "claridad",
+  // La predicción de la cámara, solo con el interruptor (agua-camaras.js).
+  ...(AGUA_CAMARAS_VISIBLE ? { turbidez: "claridad" } : {}),
 };
 const SOLO_PROPIO_SPOT = new Set(["turbidez"]);
 
