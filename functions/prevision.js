@@ -1439,7 +1439,7 @@ async function datosEstacionesAemet(apiKey) {
 // Nunca se inventa una lectura: el respaldo son datos reales de AEMET, solo
 // que de hace un rato.
 const CLAVE_RESPALDO_ESTACIONES = "https://costaviva.org/__respaldo/estaciones-aemet";
-export async function estacionesAemetConRespaldo(apiKey) {
+export async function estacionesAemetConRespaldo(apiKey, { alFallar } = {}) {
   const cache = caches.default;
   let ultimoError = null;
   for (let intento = 0; intento < 2; intento++) {
@@ -1456,6 +1456,7 @@ export async function estacionesAemetConRespaldo(apiKey) {
       return datos;
     } catch (e) {
       ultimoError = e;
+      await alFallar?.(e);
       if (intento === 0) await new Promise((r) => setTimeout(r, 1500));
     }
   }
@@ -1474,18 +1475,20 @@ export async function estacionesAemetConRespaldo(apiKey) {
 // AEMET sigue por detrás (waitUntil, con sus tiempos de siempre) y deja sus
 // lecturas de respaldo para la siguiente visita. Tras un fallo se apunta una
 // marca de 30 min: mientras dure, no se espera nada. Se borra en cuanto AEMET
-// contesta.
+// contesta. La marca guarda el motivo real (HTTP 401 = clave, tiempo agotado =
+// AEMET colgado) y se apunta en cada intento: Cloudflare corta waitUntil a los
+// 30 s, antes de que acabe el segundo (2027-01-02: solo se veía «falló hace
+// menos de 30 min» y no se sabía de quién era el fallo).
 export const ESPERA_ESTACIONES_MS = 6000;
 const CLAVE_FALLO_ESTACIONES = "https://costaviva.org/__respaldo/estaciones-aemet-fallo";
 export async function estacionesAemetSinBloquear(context, { esperaMs = ESPERA_ESTACIONES_MS } = {}) {
   const cache = caches.default;
-  const marcarFallo = () => cache.put(CLAVE_FALLO_ESTACIONES, new Response("1", { headers: { "cache-control": "public, max-age=1800" } })).catch(() => {});
+  const marcarFallo = (motivo) => cache.put(CLAVE_FALLO_ESTACIONES, new Response(String(motivo).slice(0, 160), { headers: { "cache-control": "public, max-age=1800" } })).catch(() => {});
   const falloReciente = await cache.match(CLAVE_FALLO_ESTACIONES).catch(() => undefined);
-  const trabajo = estacionesAemetConRespaldo(context.env.AEMET_API_KEY)
+  const trabajo = estacionesAemetConRespaldo(context.env.AEMET_API_KEY, { alFallar: marcarFallo })
     .catch((e) => ({ error: String(e) }))
     .then(async (r) => {
-      if (r.error || r._respaldo) await marcarFallo();
-      else await cache.delete(CLAVE_FALLO_ESTACIONES).catch(() => {});
+      if (!r.error && !r._respaldo) await cache.delete(CLAVE_FALLO_ESTACIONES).catch(() => {});
       return r;
     });
   context.waitUntil?.(trabajo);
@@ -1495,9 +1498,9 @@ export async function estacionesAemetSinBloquear(context, { esperaMs = ESPERA_ES
     const r = await Promise.race([trabajo, limite]);
     clearTimeout(t);
     if (r) return r;
-    await marcarFallo();
+    await marcarFallo(`sin respuesta en ${esperaMs} ms`);
   }
-  const motivo = falloReciente ? "falló hace menos de 30 min" : `sin respuesta en ${esperaMs} ms`;
+  const motivo = falloReciente ? `falló hace menos de 30 min: ${await falloReciente.text()}` : `sin respuesta en ${esperaMs} ms`;
   const respaldo = await cache.match(CLAVE_RESPALDO_ESTACIONES).catch(() => undefined);
   if (respaldo) return { ...(await respaldo.json()), _respaldo: `AEMET no responde (${motivo}); últimas lecturas guardadas` };
   return { error: `AEMET no responde (${motivo})` };
