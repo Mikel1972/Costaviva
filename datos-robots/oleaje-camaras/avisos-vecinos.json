@@ -1,5 +1,5 @@
 {
- "actualizado": "2027-01-02T00:08:20.341Z",
+ "actualizado": "2027-01-02T00:36:36.232Z",
  "dias": 7,
  "repetidos": [
   {
@@ -29,7 +29,7 @@
   {
    "clave": "castrourdiales",
    "alto": 0,
-   "bajo": 3,
+   "bajo": 4,
    "spots": [
     "castrourdiales"
    ]
@@ -1142,6 +1142,15 @@
    "antes": 0.4,
    "referencia": null,
    "visto": "2027-01-01T21:37:57.697Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2027-01-03T00:00",
+   "antes": 0.4,
+   "referencia": null,
+   "visto": "2027-01-02T00:36:36.232Z"
   }
  ]
 }
