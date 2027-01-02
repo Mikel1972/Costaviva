@@ -6,6 +6,41 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Ciclo de vida tras el alta (2027-01-02, hueco del comité: «después del alta no pasa nada»; APAGADO hasta que lo encienda Mikel)
+
+Sin IA, sin APIs de pago, **sin SQL nuevo** (marcas en `app_metadata`, como
+las novedades). Lógica y textos es/en/pt en `functions/_lib/ciclo-vida.js`;
+red en `functions/_lib/ciclo-vida-envio.js` (`ejecutarCicloVida`); endpoint
+`/avisar-ciclo-vida` (X-Cron-Secret), que llama `notificar-altas.yml` cada
+30 min en lotes de 4 (máx. 10 por pasada). Test: `test/ciclo-vida.test.js`.
+
+| Email | Cuándo | A quién | utm_campaign |
+|---|---|---|---|
+| «Tus primeros pasos» | 20-72 h tras el alta, 9-21 h local | solo los pasos que le faltan: guardar spot (`/tabla`), aviso de mar bueno (solo con `AVISO_MAR_BUENO_ACTIVO`, por `/mar-bueno-si`: se activa con «Sí, avisadme»), primera salida (`/diario`); con los tres hechos no sale | `vida-d1-primeros-pasos` |
+| «Lo que Premium te da en <spot>» | días 7-10, 9-21 h local | usó la app después del primer día (`eventos_uso` o último login), sin suscripción, acceso permanente ni invitación del 100 %, `fin_prueba_fuera_de_ciclo()` false y `COBRO_ACTIVO`. Spot: primer favorito o el más cercano a su base (≤ 40 km); precios regionales de su zona (`preciosPremium`: mensual, anual con el ahorro calculado, fundador solo si `plazas_fundador_restantes()` > 0). En inglés sin spot ni base, no sale | `vida-d7-premium` |
+| «¿Saliste con la buena mar?» | 30-60 h tras un aviso de mar bueno, 17-22 h local | aviso activado y ninguna salida desde ese aviso; uno por aviso, uno cada 14 días y se para tras 3 seguidos sin ninguna salida | `vida-diario-mar-bueno` |
+
+- No duplica la bienvenida del alta (`avisar-fin-prueba.js`) ni la de la app
+  (`assets/js/bienvenida.js`): el del día 1 es lo que quedó sin hacer.
+- **Nunca**: sin confirmar, admin y alias, bloqueadas, pausadas, cualquier
+  `*_baja_en`, `app_metadata.baja_novedades` o `baja_ciclo_vida`. Como mucho
+  uno de este ciclo cada 48 h. Cada email dice por qué lo recibe y lleva baja
+  en un clic firmada (`/baja-ciclo-vida?u=&f=`, HMAC con `CRON_SECRET`,
+  List-Unsubscribe RFC 8058). Marca `app_metadata.ciclo_vida` (`d1`, `d7`,
+  `diario` [≤ 5 fechas], `diario_aviso`) SOLO tras Resend (E8), releída
+  antes de enviar. Guarda: más de 40 pendientes = ninguno y rojo. Respuesta
+  y log: solo recuentos. `/privacidad` (es/en/pt) lo cuenta.
+- Zona horaria: la de su base; sin base, inglés = Auckland y el resto la de
+  por defecto.
+- **Palabras**: el test prohíbe «cuadrilla», «ahora es gratis / pasa a ser
+  gratis / antes de pago», urgencia y descuentos, nombres de competidores,
+  números de usuarios y «Próximamente». Sin descuentos ni pruebas extra
+  inventados: cambiar precios u ofertas es decisión de Mikel.
+- **Encenderlo** (Mikel): `CICLO_VIDA_ACTIVO=true` en Cloudflare Pages
+  Production y redeploy (trampa 1). El del día 7 es comercial (LSSI 21.2:
+  cliente propio, producto similar, baja en cada email): sale solo con el sí
+  de Mikel a eso.
+
 ## Vigías de seguridad y de «nada roto» (2027-01-01, Mikel: «refuerza o crea los robots/agentes necesarios para revisar que no haya nada roto, que sea seguro, sin fuga de datos ni interacciones que no se deban dar»)
 
 Todo sin IA, gratis (minutos de Actions del repo público) y solo lectura.
