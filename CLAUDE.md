@@ -12011,3 +12011,32 @@ deducir (cuántas personas usan una función, porcentajes sobre usuarios).
   `reels-serie.yml` ya no lleva `altas_dia` ni `usuarios_total` (van a comun,
   `kpis/costaviva/embudo-horario/`), y el test lo comprueba.
 
+
+## Mareas de NZ: «Best fishing times today», Premium y aviso gratis (2027-01-02, medida `mareas-nz-pesca-hoy`)
+
+Las visitas de Auckland a `/en/tides/nz-*` no pasaban a la app.
+`functions/_lib/seo/pesca-hoy-nz.js` (puro; carga en `pescaDeMareaNZ` de
+`carga-en.js`; lo inserta `insertarPescaNZ` dentro de `conExtraMareasNZ`, en
+en/es/pt, spots y pueblos):
+
+- **Mejores ratos de hoy** (encima de la llamada de arriba): cada media hora
+  del día de NZ con las pleamares/bajamares de LINZ del mismo puerto que la
+  tabla y el amanecer/atardecer (`solDelDia`), puntuadas con los factores
+  GENERALES «marea» y «luz» de `especies.json` (`reglas_por_defecto`, los del
+  índice de pesca; el test los compara); hasta 3 tramos a ≤ 0,15 del mejor.
+  Viento de los bloques de `/prevision?region=nz` solo como dato (⚠ por
+  encima de `viento.max_kmh`); los pueblos no lo tienen. Luna solo
+  informativa (peso 0 en el índice). La página dice que es una regla
+  práctica. Sin eventos de LINZ o sin `especies.json`: sin bloque.
+- **Premium** debajo (7 días, índice por especie con las especies de NZ de
+  temporada en la región, webcams; NZ$ solo en inglés) →
+  `/empieza?lang=xx&utm_campaign=seo-nz-fish-<lugar>`.
+- **Aviso gratis de mar bueno** tras la tabla de 7 días →
+  `utm_campaign=seo-nz-alert-<lugar>`. Pueblos: «guarda <spot cercano>».
+  Las campañas llevan `-nz-` (precios NZD en /empieza) y pasan
+  `campanaValida`: el embudo por página sale de `visitas_publicas` (/empieza
+  con esa campaña) y del origen del alta.
+- **`avisar-mar-bueno.js` lee también `prevision/nz.json`**
+  (`unirPrevisiones`): antes solo la de España y un favorito de NZ nunca
+  recibía el aviso. Sin la de NZ, como antes.
+- Sin horas en la descripción (no se toca). Test: `test/pesca-hoy-nz.test.js`.

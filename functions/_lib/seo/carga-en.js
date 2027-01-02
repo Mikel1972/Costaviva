@@ -13,6 +13,7 @@ import { cargarDatosLinz } from "../nz/prevision-nz.js";
 import { eventosDePuerto } from "../nz/mareas-linz.js";
 import { reservasCercanas } from "../nz/reservas-doc.js";
 import { spotsNZ, mareasDiasNZ, mareasSemanaNZ, mesNZ } from "./paginas-en.js";
+import { ratosPescaHoyNZ, reglasRatos, especiesTeaserNZ } from "./pesca-hoy-nz.js";
 
 // Todos los spots (las páginas /en/ solo enseñan los de NZ: spotsNZ).
 export { SPOTS };
@@ -44,12 +45,19 @@ export async function datosSpotNZ(context, spot) {
 }
 
 export async function datosMareaNZ(context, spot, ahora = Date.now()) {
-  const [prev, linz] = await Promise.all([previsionNZ(context), cargarDatosLinz(context.env, context.request.url, ahora)]);
+  // especies.json (memorizado por isolate): las reglas generales del índice
+  // de pesca para «Best fishing times today» (pesca-hoy-nz.js).
+  const [prev, linz, especiesDatos] = await Promise.all([
+    previsionNZ(context),
+    cargarDatosLinz(context.env, context.request.url, ahora),
+    cargarJson(context, "/assets/datos/especies.json").catch(() => null),
+  ]);
   let dias = [];
   let semana = [];
+  let eventos = [];
   try {
     if (linz.catalogo) {
-      const eventos = eventosDePuerto(spot.puerto_linz, linz.catalogo, linz.anios);
+      eventos = eventosDePuerto(spot.puerto_linz, linz.catalogo, linz.anios);
       dias = mareasDiasNZ(eventos, ahora);
       // Tabla de los próximos 7 días (2026-12-14, nz-mareas-clics).
       semana = mareasSemanaNZ(eventos, ahora);
@@ -57,7 +65,22 @@ export async function datosMareaNZ(context, spot, ahora = Date.now()) {
   } catch (e) {
     dias = [];
     semana = [];
+    eventos = [];
   }
   const spotPrev = delSpot(prev, spot);
-  return { spotPrev, dias, semana, completa: Boolean(spotPrev && dias.length) };
+  return { spotPrev, dias, semana, pesca: pescaDeMareaNZ(spot, eventos, spotPrev, especiesDatos, ahora), completa: Boolean(spotPrev && dias.length) };
+}
+
+// «Best fishing times today», Premium y aviso de mar bueno (2027-01-02,
+// medida mareas-nz-pesca-hoy). Nunca rompe la página: ante un fallo, null.
+export function pescaDeMareaNZ(spot, eventos, spotPrev, especiesDatos, ahora = Date.now()) {
+  try {
+    const cerca = (eventos || []).filter((e) => Math.abs(e.t - ahora) < 3 * 24 * 3600 * 1000);
+    const ratos = ratosPescaHoyNZ({ eventos: cerca, lat: spot.lat, lon: spot.lon, reglas: reglasRatos(especiesDatos), bloques: spotPrev?.bloques || null, ahoraMs: ahora });
+    const mes = mesNZ(new Date(ahora));
+    const especies = Object.fromEntries(["en", "es", "pt"].map((i) => [i, especiesTeaserNZ(especiesDatos, spot.region, mes, i)]));
+    return { ratos, especies };
+  } catch {
+    return null;
+  }
 }

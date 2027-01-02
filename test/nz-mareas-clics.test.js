@@ -142,6 +142,6 @@ test("middleware: fuente y medio en los botones a /empieza y en las páginas /en
 test("las respuestas de NZ pasan la tabla de 7 días (en/es/pt, spots y pueblos)", () => {
   const en = leer("functions/en/tides/[slug].js");
   const rutas = leer("functions/_lib/seo/rutas-nz.js");
-  for (const src of [en, rutas]) assert.equal((src.match(/conExtraMareasNZ\([^\n]*d\.semana \|\| \[\]\)/g) || []).length, 2);
+  for (const src of [en, rutas]) assert.equal((src.match(/conExtraMareasNZ\([^\n]*d\.semana \|\| \[\][,)]/g) || []).length, 2);
   assert.match(leer("functions/_lib/seo/carga-en.js"), /semana = mareasSemanaNZ\(eventos, ahora\)/);
 });
