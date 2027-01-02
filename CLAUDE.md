@@ -12075,3 +12075,28 @@ en/es/pt, spots y pueblos):
   (`unirPrevisiones`): antes solo la de España y un favorito de NZ nunca
   recibía el aviso. Sin la de NZ, como antes.
 - Sin horas en la descripción (no se toca). Test: `test/pesca-hoy-nz.test.js`.
+
+## Pāua y Otago (2027-01-02, medidas `especie-nz-paua` y `mareas-nz-otago`)
+
+- **Pāua** (`/en/species/nz-paua`, `/especies/nz-paua`, `/pt/especies/nz-paua`;
+  `functions/_lib/seo/paua-nz.js`, lo monta `conFichaPauaNZ` de `carga-en.js`):
+  título/descripción/h1 con «NZ abalone», respuesta arriba (pāua = abalón de
+  NZ, blackfoot *Haliotis iris*, yellowfoot *Haliotis australis*), «Pāua rules
+  at a glance» con fuente y **sin cifras** (regla de `normativa-nz.js`): reg. 48
+  de las Fisheries (Amateur Fishing) Regulations 2013 (sin equipo de
+  respiración), cómo se mide, tallas distintas por tipo y área, cupo por
+  persona y área, Kaikōura solo con su temporada corta de MPI; enlaces a las 7
+  áreas. Bajamares de hoy de LINZ en `SPOTS_BAJAMAR_PAUA` (ttl de 30 min),
+  Premium `seo-nz-species-paua` y aviso `seo-nz-species-paua-alert`.
+  mpi.govt.nz bloquea las descargas (Incapsula): se revisó por el buscador el
+  2/1/2027. Si MPI cambia algo de lo que dice el bloque, se cambia el texto.
+- **Kaikōura**: `presencia.nz_kaikoura.meses` del pāua vacío (cerrado salvo una
+  temporada corta que fija MPI cada año; sin fechas fijas con fuente).
+- Moluscos sin guías de surfcasting/spinning (`busquedas-especie.js`).
+- **Otago**: Karitane, Kaka Point, Moeraki y el pueblo nuevo Waikawa (Catlins,
+  `nz-waikawa-catlins`, LINZ Waikawa Harbour) en `MAREAS_NZ_PROPIAS`
+  (`matiz` opcional: Karitane usa Spit Wharf, dentro del puerto). Ficha de
+  spot de Karitane («karitane fishing») con Premium y aviso
+  (`SPOTS_CONVERSION_NZ` de `pesca-hoy-nz.js`, campañas
+  `seo-nz-spot-<lugar>`). Kaiapoi sigue sin página (sin puerto de LINZ).
+- Test: `test/paua-nz.test.js` (en tests.yml).

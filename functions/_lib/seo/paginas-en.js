@@ -31,6 +31,7 @@ import { ATRIBUCION_DOC, URL_DOC_RESERVAS, sinPesca } from "../nz/reservas-doc.j
 import { slugEspecie } from "./datos.js";
 import { descripcionMareaNZ } from "./descripcion-mareas.js";
 import { mareaNZPropia, bloqueHoyNZ, textoMareaNZPropia } from "./mareas-nz-propias.js";
+import { esPaua, textosPaua } from "./paua-nz.js";
 
 export const ZONA_NZ = "Pacific/Auckland";
 const ORG_LD = { "@type": "Organization", name: "Costaviva", url: `${DOMINIO}/`, logo: `${DOMINIO}/assets/iconos/icono-512.png` };
@@ -541,17 +542,20 @@ export function paginaEspecieNZ(e, especiesDatos, todos, mes) {
   // (blackfoot) (Pāua)»); pāua sale por «is paua and abalone the same».
   const sinTildes = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const conMaori = f.maori && !sinTildes(f.nombre).includes(sinTildes(f.maori));
-  const titulo = `${f.nombre}${conMaori ? ` (${f.maori})` : ""}${f.id === "nz-paua" ? " (NZ abalone)" : ""}: where and when to catch it in NZ | Costaviva`;
-  const descripcion = `${f.nombre}${f.cientifico ? ` (${f.cientifico})` : ""} in New Zealand: season by MPI fishing area, how it is fished, habitat and the spots where you can catch it. Size and bag limits: MPI.`;
+  // 2027-01-02 (medida especie-nz-paua): pāua con título, descripción, h1 y
+  // llamada propios (paua-nz.js); los bloques los añade conPauaNZ.
+  const P = esPaua(e) ? textosPaua("en") : null;
+  const titulo = P ? P.titulo : `${f.nombre}${conMaori ? ` (${f.maori})` : ""}: where and when to catch it in NZ | Costaviva`;
+  const descripcion = P ? P.desc : `${f.nombre}${f.cientifico ? ` (${f.cientifico})` : ""} in New Zealand: season by MPI fishing area, how it is fished, habitat and the spots where you can catch it. Size and bag limits: MPI.`;
   const migas = [{ nombre: "Species", ruta: "/en/species" }, { nombre: f.nombre, ruta: rutaIdioma(ruta, "en") }];
-  const intro = `${f.nombre}${f.maori ? ` (te reo Māori: ${f.maori})` : ""}${f.cientifico ? `, ${f.cientifico}` : ""}. ${f.modalidades.length ? `Fished ${listaY(f.modalidades.map((m) => MODALIDAD_CORTA_EN[m]))}.` : ""}${f.temporada.some((t) => t.ahora) ? ` In ${mesLargoEn(mes)} it is in season in ${listaY(f.temporada.filter((t) => t.ahora).map((t) => t.nombre))}.` : ""}`;
+  const intro = `${f.nombre}${f.maori ? ` (te reo Māori: ${f.maori})` : ""}${f.cientifico ? `, ${f.cientifico}` : ""}. ${P ? P.modos : f.modalidades.length ? `Fished ${listaY(f.modalidades.map((m) => MODALIDAD_CORTA_EN[m]))}.` : ""}${f.temporada.some((t) => t.ahora) ? ` In ${mesLargoEn(mes)} it is in season in ${listaY(f.temporada.filter((t) => t.ahora).map((t) => t.nombre))}.` : ""}`;
   const ld = [
     { "@context": "https://schema.org", "@type": "WebPage", name: titulo, url: `${DOMINIO}${rutaIdioma(ruta, "en")}`, inLanguage: "en", description: intro, dateModified: especiesDatos.version || undefined,
       about: { "@type": "Thing", name: f.nombre, alternateName: [f.maori, f.cientifico].filter(Boolean) }, publisher: ORG_LD },
     migasJsonLd(migas),
   ];
   const cuerpo = `${migasHtml(migas, "en")}
-<h1><span aria-hidden="true">${esc(f.emoji)}</span> ${esc(f.nombre)}</h1>
+<h1><span aria-hidden="true">${esc(f.emoji)}</span> ${esc(P ? P.h1 : f.nombre)}</h1>
 <p class="cientifico">${f.cientifico ? `<em>${esc(f.cientifico)}</em>` : ""}${f.maori ? ` · ${esc(f.maori)} <span class="nota">(Māori)</span>` : ""}</p>
 <p class="intro">${esc(intro)}</p>
 ${f.temporada.length ? `<section class="tarjeta" aria-labelledby="t-temp"><h2 id="t-temp">Season by fishing area</h2>
@@ -568,7 +572,7 @@ ${f.modalidades.length ? `<section aria-labelledby="t-mod"><h2 id="t-mod">How it
 ${f.habitat || f.prof ? `<section aria-labelledby="t-hab"><h2 id="t-hab">Where it lives</h2>
 ${f.habitat ? `<p>${esc(f.habitat)}</p>` : ""}${f.prof ? `<p>Usual depth: ${f.prof.valor[0]}–${f.prof.valor[1]} m${f.prof.maximo ? ` (down to about ${f.prof.maximo} m)` : ""}.</p>` : ""}
 <p class="nota">Source: Fisheries New Zealand / MPI (CC BY 4.0).</p></section>` : ""}
-${ctaNZ(`When is ${f.nombre.toLowerCase()} biting today?`)}
+${P ? ctaNZ(P.cta, "seo-nz-species-paua") : ctaNZ(`When is ${f.nombre.toLowerCase()} biting today?`)}
 ${f.porZona.length ? `<section aria-labelledby="t-donde"><h2 id="t-donde">Where to catch ${esc(f.nombre.toLowerCase())}</h2>
 ${f.porZona.map((z) => `<h3><a href="/en/spots/region/${esc(z.slug)}">${esc(z.nombre)}</a></h3><ul class="chips">${z.spots.map((s) => `<li><a href="/en/spots/${esc(s.slug)}">${esc(s.nombre)}</a></li>`).join("")}</ul>`).join("")}
 </section>` : ""}
