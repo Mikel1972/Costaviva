@@ -26,6 +26,7 @@
 // Códigos de salida: 0 todo bien; 3 token caducado; 4 falta un permiso
 // (pages_manage_posts); 1 cualquier otro fallo. Si una red sale bien y la
 // otra no, se apunta la que salió y se sale con error para que se vea.
+import { frescuraAlPublicar } from "./frescura-datos.mjs";
 import { appendFileSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -193,6 +194,15 @@ async function main() {
   // un texto que alguien haya puesto en otro Issue.
   if (ISSUE && !etiquetas.includes("marketing")) throw new Error(`El Issue #${ISSUE} no tiene la etiqueta "marketing"`);
   if (ISSUE && estado && estado !== "OPEN") throw new Error(`El Issue #${ISSUE} está cerrado: ¿ya se publicó?`);
+  // Guarda de frescura y plausibilidad (2027-01-02, #1030 y #1213): un reel de
+  // datos con los datos caducados (o sin su fecha) no sale, tampoco a mano.
+  const frescura = frescuraAlPublicar(piezaIssue || {}, new Date());
+  if (!frescura.ok) {
+    const motivo = `Datos no válidos para publicar: ${frescura.motivo}. Regenera la pieza con el robot.`;
+    console.error(motivo);
+    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `resumen<<FIN_RESUMEN\n⏸ No publicada: ${motivo}\nFIN_RESUMEN\nhechos=0\nfallos=1\n`);
+    process.exit(1);
+  }
   // Con la línea «más datos reales» (2026-12-18, Mikel), en el idioma de la cuenta.
   const pieza = piezaConMasDatos(piezaIssue || {}, cuenta);
   // El borrador guardado en la pieza se hizo con la cuenta de España: en otra

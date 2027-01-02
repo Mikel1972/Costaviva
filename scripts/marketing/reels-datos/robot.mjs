@@ -38,6 +38,7 @@ import { RUTA_METRICAS, RUTA_REGISTRO, RUTA_APRENDIZAJE, leerJson } from "./metr
 import { extraerPieza } from "../pieza-issue.mjs";
 import { planComun, diaComun, MERCADOS_SECUENCIA } from "./secuencia.mjs";
 import { conAvisoMusica, esDeAce, leerInformeMusica } from "../musica-ace/aviso.mjs";
+import { FRESCURA, diasVentana, datosHastaDe, comprobarFrescura, lineaFechaDatos, conFechaDatos } from "../frescura-datos.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, "..", "..", "..");
@@ -120,6 +121,17 @@ function cifrasDe(f, zona, trabajo, a, fecha) {
   return { npz, cifras: JSON.parse(readFileSync(cifrasRuta, "utf8")) };
 }
 
+// Guarda de frescura (2027-01-02, #1030): sin borrador si el día y la hora de
+// publicación los datos tendrían más horas de las que aguanta su variable
+// (frescura-datos.mjs). Devuelve { ok, datosHasta, ... }.
+// En un ensayo (datos de fechas pasadas a propósito: --hasta) solo avisa.
+function frescuraDe(f, cifras, publicacion, { ensayo = false, ahora = new Date() } = {}) {
+  const datosHasta = datosHastaDe(f.id, cifras, { ahora });
+  const r = comprobarFrescura({ formato: f.id, datosHasta, publicacion });
+  if (!r.ok) console.log(ensayo ? `::warning::Ensayo, frescura: ${r.motivo} (en un borrador de verdad, NO saldría).` : `${f.id}: ${r.motivo}; no hay borrador con estos datos.`);
+  return { ...r, ok: r.ok || Boolean(ensayo), fallo: r.ok ? null : r.motivo, datosHasta };
+}
+
 async function preparar() {
   const a = args();
   const mercado = ["nz", "pt"].includes(a.mercado) ? a.mercado : "es";
@@ -151,7 +163,9 @@ async function preparar() {
     const previa = f.cadaDias ? registro.filter((p) => p.formato === f.id && (p.mercado || "es") === z.mercado && p.fecha).map((p) => p.fecha).sort().at(-1) : null;
     if (previa) desde = Math.max(desde, diasEntre(hoyZ, previa) + f.cadaDias);
     const primero = proponerHueco({ mercado: z.mercado, ocupadas, desde }).fecha;
-    return elegirFranja({ formato: f.id, nombreFormato: f.nombre?.es || f.id, mercado: z.mercado, desde: primero, dias: f.disparador ? 1 : 7, ocupadas, aprendido, fecha: fechaFija, hora: horaFija });
+    // Ventana recortada a lo que aguantan los datos (frescura-datos.mjs): sin
+    // eso elegía la mejor franja de 7 días y los datos caducaban (#1030).
+    return elegirFranja({ formato: f.id, nombreFormato: f.nombre?.es || f.id, mercado: z.mercado, desde: primero, dias: f.disparador ? 1 : diasVentana(f.id, diasEntre(hoyZ, primero)), ocupadas, aprendido, fecha: fechaFija, hora: horaFija });
   };
   const bloqueados = bloqueadosPorRevision(leerJson(RUTA_REVISION, []).filter((x) => (x.mercado || "es") === mercado), fechaLocal(new Date(), ZONA_HORARIA[mercado]));
   const ultimaZona = registro.at(-1)?.zona ?? null;
@@ -178,12 +192,14 @@ async function preparar() {
         const publicacion = momentoUtc(h.fecha, h.hora, zona.tz || ZONA_HORARIA[zona.mercado]);
         const r = cifrasDe(f, zona, trabajo, a, h.fecha);
         if (!r) continue;
+        const fr = frescuraDe(f, r.cifras, publicacion, { ensayo });
+        if (!fr.ok) continue;
         const g = f.guion(r.cifras, zona, { publicacion });
         // El mismo suceso (temporal, pluma, afloramiento...) en la misma zona no se repite.
         const clave = f.clave ? f.clave(r.cifras) : r.cifras.pico?.hora?.slice(0, 10);
         const repetido = clave != null && registro.some((p) => p.formato === f.id && p.zona === zona.id && (p.clave ?? p.pico) === clave);
         const fuerza = f.fuerza ? f.fuerza(r.cifras) : r.cifras.pico.valor;
-        if (g && !repetido) hallazgos.push({ f, zona, ...r, g, hueco: h, fuerza, clave });
+        if (g && !repetido) hallazgos.push({ f, zona, ...r, g, hueco: h, fuerza, clave, frescura: fr });
       }
       hallazgos.sort((p, q) => q.fuerza - p.fuerza);
       if (hallazgos.length) {
@@ -215,6 +231,8 @@ async function preparar() {
       const h = hueco(f, zona);
       const r = cifrasDe(f, zona, trabajo, a, h.fecha);
       if (!r) continue;
+      const fr = frescuraDe(f, r.cifras, momentoUtc(h.fecha, h.hora, zona.tz || ZONA_HORARIA[zona.mercado]), { ensayo });
+      if (!fr.ok) continue;
       const ultimo = [...registro].reverse().find((p) => p.zona === c.zona && p.formato === c.formato)?.gancho ?? null;
       const g = f.guion(r.cifras, zona, {
         preferencias: preferenciasGancho(metricas.resumen, f.id), ultimo,
@@ -226,7 +244,7 @@ async function preparar() {
         console.log(`${c.formato}/${c.zona}: los datos no dan para un gancho honesto; pruebo la siguiente.`);
         continue;
       }
-      elegido = { c, f, zona, ...r, g, hueco: h };
+      elegido = { c, f, zona, ...r, g, hueco: h, frescura: fr };
       break;
     }
   }
@@ -246,6 +264,16 @@ async function preparar() {
     captionInstagram: f.pie(g, zona, cifras, { campana: camp, red: "instagram" }),
     captionFacebook: f.pie(g, zona, cifras, { campana: camp, red: "facebook" }),
   });
+  // Fecha de los datos en la PIEZA (publicar-pieza.mjs vuelve a mirarla al
+  // publicar) y en el texto, siempre.
+  const regla = FRESCURA[f.id] || {};
+  const { datosHasta } = elegido.frescura || {};
+  if (datosHasta) {
+    Object.assign(pieza, { datosHasta, datosTipo: regla.tipo, datosMaxHoras: regla.maxHoras });
+    const linea = lineaFechaDatos({ tipo: regla.tipo, datosHasta, idioma: g.idioma || zona.idioma || "es" });
+    pieza.captionInstagram = conFechaDatos(pieza.captionInstagram, linea);
+    pieza.captionFacebook = conFechaDatos(pieza.captionFacebook, linea);
+  }
   const destino = ensayo || join(RAIZ, CARPETA);
   mkdirSync(destino, { recursive: true });
   const guionRuta = join(trabajo, `${zona.id}-${f.id}-guion.json`);
@@ -296,12 +324,14 @@ async function preparar() {
     `Elección: **${eleccion.modo}** (${{ explotar: "lo que mejor puntúa", explorar: "probar lo menos probado", disparador: "sus datos lo piden (disparador)", "a mano": "pedida a mano" }[eleccion.modo] || ""}); formato \`${f.id}\`, zona \`${zona.id}\` (valor ${c.valor}, ${c.usos} borradores antes).`,
     `Gancho: \`${g.gancho}\` (umbral superado con datos reales). Otras candidatas: ${eleccion.candidatos.slice(1, 4).map((x) => `${x.zona} (${x.valor})`).join(", ") || "ninguna"}.`,
     ...(f.porque ? f.porque(g, cifras) : []),
+    `Frescura: ${elegido.frescura?.motivo || "—"}.`,
     `Formatos vetados por el aprendizaje: ${(metricas.resumen?.vetados || []).join(", ") || "ninguno"}.`,
   ];
   const rutaPieza = join(TMP, "reel-datos-pieza.json");
   writeFileSync(rutaPieza, JSON.stringify({ pieza, porque, motivoHora }, null, 1));
   if (ensayo) {
-    const avisos = problemas.length ? `\n\n## Revisión (en un borrador de verdad, NO saldría)\n\n${problemas.map((x) => `- ${x}`).join("\n")}\n` : "";
+    const fallos = [...problemas, ...(elegido.frescura?.fallo ? [`frescura: ${elegido.frescura.fallo}`] : [])];
+    const avisos = fallos.length ? `\n\n## Revisión (en un borrador de verdad, NO saldría)\n\n${fallos.map((x) => `- ${x}`).join("\n")}\n` : "";
     writeFileSync(join(ensayo, "issue.md"), `# ${tituloIssue(pieza)}\n\n${cuerpoIssue(pieza, porque, { motivoHora })}\n${avisos}`);
   } else {
     registro.push({ campana: pieza.campana, formato: f.id, zona: zona.id, idioma: zona.idioma, mercado: zona.mercado, gancho: g.gancho, fecha, hora,
@@ -356,7 +386,7 @@ function plan() {
     return proponerHueco({ mercado: m, ocupadas, desde }).fecha;
   };
   // El día común: la mejor franja aprendida para el formato en el mercado guía (franjas.mjs).
-  const dia = diaComun({ formato: f.id, nombreFormato: f.nombre?.es || f.id, mercados: p.piezas.map((x) => x.mercado), desdeDe, ocupadas, aprendido });
+  const dia = diaComun({ formato: f.id, nombreFormato: f.nombre?.es || f.id, mercados: p.piezas.map((x) => x.mercado), desdeDe, ocupadas, aprendido, dias: diasVentana(f.id, f.antelacionDias ?? 2) });
   const fecha = dia.fecha;
   console.log(`  ${dia.motivo}`);
   const include = p.piezas.map((x) => ({ mercado: x.mercado, formato: p.formato, candidatas: x.candidatas.join(","), fecha }));

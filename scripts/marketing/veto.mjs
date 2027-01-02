@@ -19,6 +19,7 @@
 // identificables), textos sin huecos, token válido (si falta
 // pages_manage_posts, solo Instagram).
 
+import { frescuraAlPublicar } from "./frescura-datos.mjs";
 import { cuentaDePieza, textoFaltaCuenta } from "./cuentas.mjs";
 import { hoyMadrid, instanteEn, MERCADOS } from "./calendario.mjs";
 
@@ -148,6 +149,9 @@ export function decidir({ issue, pieza, etiquetas = [], comentarios = [], dueno,
 
   const seg = piezaSegura(pieza);
   if (!seg.ok) return r("avisar", seg.motivo, { clave: "pieza", revisar: true });
+  // Guarda de frescura y plausibilidad (2027-01-02, #1030 y #1213).
+  const fr = frescuraAlPublicar(pieza, ahora);
+  if (!fr.ok) return r("avisar", `datos no válidos para publicar: ${fr.motivo}`, { clave: "datos-viejos", revisar: true });
 
   const notas = [];
   const creadaEn = new Date(pieza.creadoEn || creado);

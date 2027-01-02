@@ -24,7 +24,8 @@
 import { appendFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
-import { piezaAPreparar, campanaDePieza, MARCA_ENLACE, sumarDias } from "./calendario.mjs";
+import { piezaAPreparar, campanaDePieza, MARCA_ENLACE, sumarDias, instanteEn } from "./calendario.mjs";
+import { comprobarFrescura, FRESCURA } from "./frescura-datos.mjs";
 import { SPOTS } from "../../functions/prevision.js";
 import { regionPorCoordenadas, REGIONES } from "../../assets/js/regiones.js";
 
@@ -43,9 +44,13 @@ const diasEntre = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.pars
 // Lecturas de turbidez vigentes: de `fechaRef` (el día que se prepara) o del
 // anterior. Una cámara caída deja su última etiqueta en /prevision: esas no
 // valen.
-export function lecturasFrescas(turbidez, fechaRef, maxDias = 1) {
+// Tampoco las de una cámara sin señal o congelada según camaras-salud
+// (Mundaka: congelada desde el 25/10 y turbidez.yml seguía apuntando la misma
+// lectura cada día).
+export function lecturasFrescas(turbidez, fechaRef, maxDias = 1, camaras = {}) {
   const limite = sumarDias(fechaRef, -maxDias);
   return Object.entries(turbidez || {})
+    .filter(([slug]) => !camaras?.[slug]?.sinSenal)
     .filter(([, t]) => t && typeof t.actualizado === "string" && t.actualizado >= limite && t.actualizado <= fechaRef && t.etiqueta)
     .map(([slug, t]) => ({ slug, etiqueta: t.etiqueta, actualizado: t.actualizado, lecturas: t.lecturas, percentil: Number.isFinite(t.percentil) ? t.percentil : null }));
 }
@@ -83,6 +88,37 @@ export function tocaVisibilidad({ fecha, ultima = "", frescas = [] }) {
   const excepcional = frescas.length >= 8 && claros / frescas.length >= 0.5;
   if (excepcional && dias >= intervalo / 2) return { toca: true, motivo: `agua clara en ${claros} de ${frescas.length} spots` };
   return { toca: false, motivo: `${dias} días desde la anterior (cada ${intervalo})` };
+}
+
+// GUARDA DE PLAUSIBILIDAD (2027-01-02, Mikel vetó #1213: «No me creo que
+// esos sean los spots»). La lectura del color del agua de las cámaras NO está
+// validada: saturación media del 65 % de abajo del encuadre en UN fotograma a
+// las 11:00 UTC, sin separar agua de arena, rocas o edificios y sin corregir
+// la luz. Con los datos de oct-dic 2026 (ver CLAUDE.md, «Guarda de frescura y
+// plausibilidad de los reels de datos»): Mundaka congelada desde el 25/10
+// (misma lectura 61 días seguidos, salió 2.ª «más clara»); en la mayoría de
+// cámaras el tono medio cae fuera de los azules/verdes del agua (Baiona en el
+// 3 % de los días, Vinaròs en el 11 %); de un día al siguiente cambia casi
+// tanto como en 90 días (ruido); Cangas salió «más clara que el 95 % de sus
+// días» el 21/12, en pleno temporal y riada.
+// Por eso un reel de visibilidad solo sale si OTRA fuente independiente
+// (satélite: Kd490 o SPM de Copernicus junto al spot, u otra validada) está de
+// acuerdo en CADA spot. Mientras no haya segunda fuente conectada
+// (SEGUNDA_FUENTE = null), no hay reel, ni siquiera forzado.
+export const SEGUNDA_FUENTE = null;
+
+// claros: [{ slug }]; segundaFuente: { [slug]: { acuerdo: bool, fuente, fecha } } o null.
+export function plausibilidadVisibilidad({ claros = [], segundaFuente = SEGUNDA_FUENTE } = {}) {
+  if (!segundaFuente) return { ok: false, motivo: "la lectura de las cámaras no está validada y no hay segunda fuente independiente (satélite) con la que contrastarla" };
+  const sinAcuerdo = claros.filter((x) => segundaFuente[x.slug]?.acuerdo !== true).map((x) => x.slug);
+  if (sinAcuerdo.length) return { ok: false, motivo: `la segunda fuente no confirma el agua clara en: ${sinAcuerdo.join(", ")}` };
+  return { ok: true, motivo: "cámara y segunda fuente de acuerdo en todos los spots" };
+}
+
+// La fecha real de la lectura más vieja que se cita (no la del día anterior a
+// la publicación: #1213 decía «del viernes 1/1» con lecturas del 31/12).
+export function fechaDeLecturas(claros = []) {
+  return claros.map((x) => x.actualizado).filter(Boolean).sort()[0] || null;
 }
 
 // Trucos para leer la visibilidad (conocimiento general, sin cifras que no
@@ -170,7 +206,8 @@ async function main() {
 
   const r = await fetchConTiempo(`${BASE_URL}/prevision`, {}, TIEMPO.lote);
   if (!r.ok) throw new Error(`/prevision respondió ${r.status}`);
-  const frescas = lecturasFrescas((await r.json()).turbidez, fechaLectura);
+  const prevision = await r.json();
+  const frescas = lecturasFrescas(prevision.turbidez, fechaLectura, 1, prevision.camaras);
   const rotacion = leerJson(RUTA_ROTACION);
   const decision = tocaVisibilidad({ fecha, ultima: rotacion.ultima || "", frescas });
   console.log(`Visibilidad: ${decision.toca ? "toca" : "no toca"} (${decision.motivo}); ${frescas.length} cámaras con lectura vigente.`);
@@ -181,16 +218,32 @@ async function main() {
     process.exit(NO_TOCA);
   }
   console.log(JSON.stringify(claros.map((x) => [x.slug, x.percentil, x.actualizado])));
+  // Guarda de plausibilidad: sin segunda fuente que confirme, no hay reel.
+  const plaus = plausibilidadVisibilidad({ claros });
+  if (!plaus.ok) {
+    console.log(`Visibilidad: no sale (${plaus.motivo}).`);
+    if (forzada) throw new Error(`Reel de visibilidad bloqueado: ${plaus.motivo}`);
+    process.exit(NO_TOCA);
+  }
+  // Guarda de frescura: la lectura más vieja que se cita, frente a la hora de publicación.
+  const datosHasta = fechaDeLecturas(claros);
+  // Europe/Madrid a propósito: la serie de visibilidad es solo de España y su hora es la de Madrid.
+  const fresca = comprobarFrescura({ formato: "visibilidad", datosHasta, publicacion: instanteEn(fecha, hora, "Europe/Madrid") });
+  if (!fresca.ok) {
+    console.log(`Visibilidad: no sale (${fresca.motivo}).`);
+    if (forzada) throw new Error(`Reel de visibilidad bloqueado: ${fresca.motivo}`);
+    process.exit(NO_TOCA);
+  }
 
   const truco = siguienteTruco(rotacion.truco);
   const clip = elegirClip(process.env.CLIP_REEL || "");
-  const datos = datosReel({ claros, fechaLectura, truco, cinta: campanaDe(fecha)?.cinta || null, lema: LEMA,
+  const datos = datosReel({ claros, fechaLectura: datosHasta, truco, cinta: campanaDe(fecha)?.cinta || null, lema: LEMA,
     credito: `${clip.credito} · Agua: lectura diaria de la cámara de cada spot, relativa a sus últimos 90 días` });
   const rutaRelativa = `assets/marketing/reels/${fecha}-visibilidad.mp4`;
   await montarVideo({ datos, clip, rutaRelativa });
-  const caption = captionVisibilidad({ claros, fechaLectura, truco, creditoClip: clip.credito, campanaTexto: campanaDe(fecha)?.texto || null });
+  const caption = captionVisibilidad({ claros, fechaLectura: datosHasta, truco, creditoClip: clip.credito, campanaTexto: campanaDe(fecha)?.texto || null });
   const campana = campanaDePieza(fecha, "reel-visibilidad");
-  apuntarReel({ tipo: "reel-visibilidad", caption, rutaRelativa, baseUrl: BASE_URL, fecha, hora, campana, clip, estado, clave,
+  apuntarReel({ tipo: "reel-visibilidad", caption, datos: { datosHasta, datosTipo: "observacion", datosMaxHoras: FRESCURA.visibilidad.maxHoras, validadaDosFuentes: plaus.ok }, rutaRelativa, baseUrl: BASE_URL, fecha, hora, campana, clip, estado, clave,
     rotacionPropia: { ruta: RUTA_ROTACION, datos: { ultima: fecha, truco, spots: claros.map((x) => x.slug), motivo: decision.motivo, en: new Date().toISOString() } } });
 }
 
