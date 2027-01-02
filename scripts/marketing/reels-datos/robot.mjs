@@ -26,7 +26,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, appendFile
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
-import { elegir, azar, preferenciasGancho, bloqueadosPorRevision } from "./aprendizaje.mjs";
+import { elegir, azar, preferenciasGancho, bloqueadosPorRevision, empujon } from "./aprendizaje.mjs";
 import { elegirFranja } from "./franjas.mjs";
 import { medirVideo, revisar } from "./revision.mjs";
 import { FORMATOS, formato as formatoPorId } from "./formatos/index.mjs";
@@ -35,6 +35,9 @@ import { diasEntre } from "./calendario.mjs";
 import { proponerHueco, construirPieza, cuerpoIssue, tituloIssue, ocupadasDeIssues, nombreFichero, campana, momentoUtc, fechaLocal, CARPETA, ZONA_HORARIA } from "./pieza.mjs";
 import { permitido, repiteFormato } from "./calendario.mjs";
 import { RUTA_METRICAS, RUTA_REGISTRO, RUTA_APRENDIZAJE, leerJson } from "./metricas.mjs";
+// «Qué reels funcionan» (efectos.mjs, los lunes): empujón suave al elegir.
+const RUTA_EFECTOS = join(dirname(RUTA_METRICAS), "aprendizaje-reels.json");
+const conEfectos = (resumen) => ({ ...(resumen || {}), efectos: leerJson(RUTA_EFECTOS, {}).prior_robot || null });
 import { extraerPieza } from "../pieza-issue.mjs";
 import { planComun, diaComun, MERCADOS_SECUENCIA } from "./secuencia.mjs";
 import { conAvisoMusica, esDeAce, leerInformeMusica } from "../musica-ace/aviso.mjs";
@@ -138,6 +141,7 @@ async function preparar() {
   const ensayo = typeof a.ensayo === "string" ? a.ensayo : null;
   const zonasJson = JSON.parse(readFileSync(join(AQUI, "zonas.json"), "utf8"));
   const metricas = leerJson(RUTA_METRICAS, { resumen: {} });
+  metricas.resumen = conEfectos(metricas.resumen);
   const registro = leerJson(RUTA_REGISTRO, []);
   const semilla = Number.isFinite(+a.semilla) && a.semilla !== true ? +a.semilla : Math.floor(Date.now() / 3600000);
   const forzar = { zona: typeof a.zona === "string" && a.zona ? a.zona : undefined, formato: typeof a.formato === "string" && a.formato ? a.formato : undefined };
@@ -326,6 +330,7 @@ async function preparar() {
     ...(f.porque ? f.porque(g, cifras) : []),
     `Frescura: ${elegido.frescura?.motivo || "—"}.`,
     `Formatos vetados por el aprendizaje: ${(metricas.resumen?.vetados || []).join(", ") || "ninguno"}.`,
+    `Empujón de «qué reels funcionan» (efectos.mjs): ${metricas.resumen?.efectos ? `${empujon(metricas.resumen.efectos, f.id, zona.id, forzar)} (formato y zona; como mucho ±0,5)` : "sin datos aún"}.`,
   ];
   const rutaPieza = join(TMP, "reel-datos-pieza.json");
   writeFileSync(rutaPieza, JSON.stringify({ pieza, porque, motivoHora }, null, 1));
@@ -368,6 +373,7 @@ function plan() {
   const mercados = typeof a.mercados === "string" ? a.mercados.split(",").filter((m) => MERCADOS_SECUENCIA.includes(m)) : MERCADOS_SECUENCIA;
   const zonasJson = JSON.parse(readFileSync(join(AQUI, "zonas.json"), "utf8"));
   const metricas = leerJson(RUTA_METRICAS, { resumen: {} });
+  metricas.resumen = conEfectos(metricas.resumen);
   const registro = leerJson(RUTA_REGISTRO, []);
   const semilla = Number.isFinite(+a.semilla) && a.semilla !== true ? +a.semilla : Math.floor(Date.now() / 3600000);
   const hoyDe = (m) => fechaLocal(new Date(), ZONA_HORARIA[m]);

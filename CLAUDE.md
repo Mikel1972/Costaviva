@@ -11248,6 +11248,44 @@ cuándo publicar. Sin IA ni APIs de pago.
   mejor y el peor formato, con números (`lineaSemanal`).
 - Tests: `test/reels-franjas.test.js`.
 
+## Qué reels funcionan: efecto de cada rasgo con su intervalo (2027-01-02, Mikel lo aprobó el 2/1; CBD)
+
+Amplía lo que ya aprenden `aprendizaje.mjs` (formatos, ganchos) y
+`franjas.mjs` (día y hora): `scripts/marketing/reels-datos/efectos.mjs`
+(lógica pura) + `aprender-efectos.mjs` (pasada). Sin IA ni APIs de pago.
+
+- **Cuándo**: los lunes en el vigía de las 05:17 UTC de
+  `reels-datos-robot.yml`, justo después de `metricas.mjs`; a mano (Run
+  workflow) o si falta el fichero, también. Si falla, el robot sigue
+  (`continue-on-error`). Lo comitean los pasos de siempre con
+  `datos-robots/marketing`.
+- **Datos**: `reels-metricas.json` unido con el PIEZA de cada Issue
+  `marketing` (por `issueNumber`, si no por `campana`). Rasgos: formato,
+  gancho, zona, franja, día, duración (<20 / 20-27 / >27 s), pregunta y
+  cifra en la 1.ª línea, persona en el vídeo, portada elegida. Medida: la de
+  72-120 h, como `franjas.mjs`; los jóvenes esperan y un borrado sin h72 no
+  entra.
+- **Modelo**: ridge bayesiana en log2 de reproducciones y de guardados y
+  compartidos por 1.000 de alcance. Base por mercado y tendencia semanal sin
+  encoger (la cuenta crece: sin ella los formatos nuevos se llevarían el
+  mérito); cada valor de cada rasgo encogido hacia 0 con λ por validación
+  cruzada «deja uno fuera». **claro** = intervalo del 95 % sin el 0 y n ≥ 3;
+  **indicio** = el del 80 %, solo orienta. Todo lo demás se dice «no claro».
+- **Salida**: `datos-robots/marketing/aprendizaje-reels.json` (efectos, n,
+  intervalos, recomendación, explorar 20 %, `prior_robot`) y
+  `APRENDIZAJE_REELS.md` (corto, en castellano). Línea en el informe diario
+  de los lunes.
+- **El robot** lo lee como empujón suave (`empujon` de `aprendizaje.mjs`):
+  ½ del efecto en vistas de formato + zona, como mucho ±0,5, y en los
+  ganchos que ya conoce el formato. No cuenta con formato o zona pedidos a
+  mano, no cambia su 30 % de exploración ni toca las piezas de Mikel.
+- **Altas y visitas**: no se estiman por reel (el embudo del repo solo guarda
+  la fuente por hora y las altas no van al repo público). Nunca recuentos de
+  personas ni ingresos aquí; vistas y guardados de nuestros reels, sí.
+- Primera pasada (2/1/2027, 62 reels con medida comparable de 68): ningún
+  rasgo «claro»; la tendencia semanal sí (×1,5 por semana). Tests:
+  `test/reels-efectos.test.js`.
+
 ## «Vacía el mar» en más zonas y prioridad del robot de reels (2026-12-13, Mikel)
 
 Caso real: el reel «Vacía el mar» de la costa vasca (13/12 12:00) hizo 2.864
