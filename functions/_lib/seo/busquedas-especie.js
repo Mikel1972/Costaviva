@@ -158,7 +158,9 @@ export function seccionesBusqueda(e, { spots = [], mes = 1, tipoFondo = null, gu
     // Guías de las técnicas de sus cebos (GUIA_TECNICA); si no hay, las de
     // costa de siempre.
     const porTecnica = guiasDeTecnicas(cebos);
-    const gu = enlacesGuias((porTecnica.length ? porTecnica : GUIAS_POR_MODALIDAD.costa).slice(0, 3), guias, idioma);
+    // Moluscos (pāua, 2027-01-02): se cogen a mano, sin caña; las guías de
+    // surfcasting o spinning de costa no les valen.
+    const gu = e.grupo === "molusco" ? [] : enlacesGuias((porTecnica.length ? porTecnica : GUIAS_POR_MODALIDAD.costa).slice(0, 3), guias, idioma);
     out.push({ tipo: "costa", html: seccion("busq-costa", tit(L.costa), [
       tec.length ? esc(L.tecnicas(listaY(tec, L.y))) : null,
       cebos.length ? esc(L.cebosModo(listaY(cebos.slice(0, 5).map((c) => nombreCebo(c, idioma).toLowerCase()), L.y))) : null,

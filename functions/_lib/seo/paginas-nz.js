@@ -21,6 +21,7 @@ import { ATRIBUCION_LINZ, AVISO_LINZ } from "../nz/mareas-linz.js";
 import { ATRIBUCION_DOC, URL_DOC_RESERVAS, sinPesca } from "../nz/reservas-doc.js";
 import { slugEspecie } from "./datos.js";
 import { descripcionMareaNZ } from "./descripcion-mareas.js";
+import { esPaua, textosPaua } from "./paua-nz.js";
 import { ATRIBUCION_LINZ_HTML, spotsNZ, especiesNZ, cercanosNZ, cercanosMareaNZ, kmTexto, ZONA_NZ } from "./paginas-en.js";
 
 const ORG_LD = { "@type": "Organization", name: "Costaviva", url: `${DOMINIO}/`, logo: `${DOMINIO}/assets/iconos/icono-512.png` };
@@ -406,18 +407,21 @@ ${T.cta()}
     const porZona = ZONAS_NZ.map((z) => ({ ...zonaT(z), spots: spots.filter((s) => s.zona === z.zona) })).filter((z) => z.spots.length);
     const n = nombreEsp(e), mi = e.nombres?.mi || null, c = nombreCientifico(e), slug = slugEspecie(e.id);
     const ruta = `/especies/${slug}`;
-    const titulo = E.titulo(n, mi && mi !== n ? mi : null);
-    const descripcion = E.desc(n, c);
+    // Pāua (2027-01-02, medida especie-nz-paua): título, descripción, h1 y
+    // llamada propios (paua-nz.js).
+    const P = esPaua(e) ? textosPaua(idioma) : null;
+    const titulo = P ? P.titulo : E.titulo(n, mi && mi !== n ? mi : null);
+    const descripcion = P ? P.desc : E.desc(n, c);
     const migas = [{ nombre: E.migas, ruta: p(`/${T.rutaEspecies}`) }, { nombre: n, ruta: rEspecie(slug) }];
     const ahoraL = temporada.filter((t) => t.ahora).map((t) => t.nombre);
-    const intro = E.intro(n, mi, c, modalidades.length ? E.modos(lista(modalidades.map((m) => T.modalidadCorta[m]))) : "", ahoraL.length ? E.ahora(mesLargo(mes), lista(ahoraL)) : "");
+    const intro = E.intro(n, mi, c, P ? P.modos : modalidades.length ? E.modos(lista(modalidades.map((m) => T.modalidadCorta[m]))) : "", ahoraL.length ? E.ahora(mesLargo(mes), lista(ahoraL)) : "");
     const ld = [
       { "@context": "https://schema.org", "@type": "WebPage", name: titulo, url: `${DOMINIO}${rEspecie(slug)}`, inLanguage: T.lang, description: intro, dateModified: especiesDatos.version || undefined,
         about: { "@type": "Thing", name: n, alternateName: [mi, c, e.nombres?.en].filter((x) => x && x !== n) }, publisher: ORG_LD },
       migasJsonLd(migas),
     ];
     const cuerpo = `${migasHtml(migas, idioma)}
-<h1><span aria-hidden="true">${esc(e.emoji || "🐟")}</span> ${esc(n)}</h1>
+<h1><span aria-hidden="true">${esc(e.emoji || "🐟")}</span> ${esc(P ? P.h1 : n)}</h1>
 <p class="cientifico">${c ? `<em>${esc(c)}</em>` : ""}${mi ? ` · ${esc(mi)} <span class="nota">(${E.maori})</span>` : ""}</p>
 <p class="intro">${esc(intro)}</p>
 ${temporada.length ? `<section class="tarjeta" aria-labelledby="t-temp"><h2 id="t-temp">${E.temporada}</h2>
@@ -434,7 +438,7 @@ ${modalidades.length ? `<section aria-labelledby="t-mod"><h2 id="t-mod">${E.como
 ${habitat || prof ? `<section aria-labelledby="t-hab"><h2 id="t-hab">${E.habitat}</h2>
 ${habitat ? `<p>${esc(habitat)}</p>` : ""}${prof ? `<p>${esc(E.prof(prof.valor[0], prof.valor[1], prof.maximo))}</p>` : ""}
 <p class="nota">${E.fuente}</p></section>` : ""}
-${T.cta(E.cta(n.toLowerCase()))}
+${P ? T.cta(P.cta, "seo-nz-species-paua") : T.cta(E.cta(n.toLowerCase()))}
 ${porZona.length ? `<section aria-labelledby="t-donde"><h2 id="t-donde">${esc(E.donde(n.toLowerCase()))}</h2>
 ${porZona.map((z) => `<h3><a href="${esc(rZonaSpots(z.slug))}">${esc(z.nombre)}</a></h3><ul class="chips">${z.spots.map((s) => `<li><a href="${esc(rSpot(s.slug))}">${esc(s.nombre)}</a></li>`).join("")}</ul>`).join("")}
 </section>` : ""}

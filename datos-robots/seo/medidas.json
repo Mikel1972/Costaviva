@@ -415,6 +415,34 @@
         "^/mareas/nz-",
         "^/pt/mareas/nz-"
       ]
+    },
+    {
+      "id": "especie-nz-paua",
+      "nombre": "Pāua NZ: «NZ abalone», normas con fuente, bajamares de hoy, Premium y aviso (2/1)",
+      "fecha": "2027-01-02",
+      "hasta": "2027-01-16",
+      "titulo": "GSC de diciembre: /en/species/nz-paua es la 2.ª página por clics (15, casi todos de búsquedas anónimas) y lo identificado es «is paua and abalone the same», «paua vs abalone», «what is paua», «paua shell», «blackfoot paua», «paua season», «how to measure paua legal», «kaikoura paua». En en/es/pt (functions/_lib/seo/paua-nz.js): título «Pāua, NZ abalone: rules, season and where to gather it», descripción y h1 «Pāua (blackfoot), New Zealand's abalone»; arriba la respuesta (pāua = abalón de NZ; blackfoot Haliotis iris, yellowfoot Haliotis australis), «Pāua rules at a glance» con fuente (reg. 48 de las Fisheries (Amateur Fishing) Regulations 2013: sin equipo de respiración; cómo se mide; tallas distintas blackfoot/yellowfoot y por área; cupo por persona y área; Kaikōura solo con temporada corta de MPI; reservas, mātaitai, taiāpure, rāhui) y enlaces a las 7 áreas de MPI, sin cifras (regla de normativa-nz.js); bajamares de hoy de LINZ en 9 spots de costas de pāua (sin Kaikōura); Premium (utm_campaign seo-nz-species-paua) y aviso gratis de mar bueno (seo-nz-species-paua-alert). Kaikōura deja de salir «de temporada todo el año» (especies.json, presencia vacía con su porqué). Sin guías de surfcasting para moluscos. Se solapa con titulos-gsc-31dic (hasta el 14/1) en esta página.",
+      "metrica": "Clics, CTR y posición de /en/species/nz-paua (consultas_semana y semanas), sobre todo «is paua and abalone the same», «paua vs abalone», «what is paua», «blackfoot paua», «paua season»; visitas a /empieza con campaña seo-nz-species-paua y seo-nz-species-paua-alert (visitas_publicas) y altas con ese origen, frente a 0 antes.",
+      "base": "gsc-consultas.json del 1/1 (hasta el 29/12), búsquedas identificadas: 28 días, /en/species/nz-paua 33 impresiones, 1 clic, CTR 3,0 %, posición 7,3; semana del 21/12, 50 impresiones, 0 clics, posición 14,9. Search Console (resumen de diciembre): 15 clics en el mes. /especies/nz-paua y /pt/especies/nz-paua: 0 impresiones. Campañas seo-nz-species-paua*: 0 visitas (nuevas).",
+      "pr": [],
+      "paginas": [
+        "^(/en|/pt)?/(especies|species)/nz-paua$"
+      ]
+    },
+    {
+      "id": "mareas-nz-otago",
+      "nombre": "Otago: mareas propias de Karitane, Kaka Point, Moeraki y Waikawa (nuevo) y Premium en la ficha de Karitane (2/1)",
+      "fecha": "2027-01-02",
+      "hasta": "2027-01-16",
+      "titulo": "GSC (28 días hasta el 29/12) y «karitane fishing» creciendo en el resumen de diciembre. Con la plantilla de Kawakawa Bay (mareas-nz-propias.js): /en/tides/nz-karitane (Spit Wharf, 16 km, con aviso de que es la entrada del puerto), /en/tides/nz-kaka-point («Kaka Point Tides Today (Catlins)», Nugget Point) y /en/tides/nz-moeraki («Moeraki Tide Times Today», puerto propio de LINZ): título, descripción sin horas, h1 «… tide times today», mareas de hoy arriba y «About the tides at …» con los números de datos/nz/linz-puertos.json. Pueblo nuevo /en/tides/nz-waikawa-catlins (y /mareas, /pt/mareas): LINZ Waikawa Harbour, no aproximado, a unos 5 km de Curio Bay («curio bay tides», «catlins tides»). /en/spots/nz-karitane («karitane fishing»): Premium (seo-nz-spot-karitane) tras «Tides for fishing today» y aviso gratis (seo-nz-spot-alert-karitane) antes de las normas; la ficha ya tenía su mejor hora del índice. Kaka Point y Karitane ya tenían los bloques de mareas-nz-pesca-hoy (#1222). No hecho: Kaiapoi («high tide kaiapoi» 80 impr., pos. 27,8): sin puerto de LINZ en el pueblo (decisión de pueblos-nz.js).",
+      "metrica": "Clics, CTR y posición de «karitane tides», «high tide karitane», «kaka point tides», «tides kaka point», «low tide kaka point», «catlins tides», «moeraki tide times», «low tide moeraki», «curio bay tides» y «karitane fishing» (gsc-consultas.json) a las 2-3 semanas; visitas a /empieza con seo-nz-spot-karitane y seo-nz-spot-alert-karitane.",
+      "base": "28 días hasta el 29/12 (búsquedas identificadas): /en/tides/nz-karitane 308 impresiones, 0 clics, CTR 0 %, posición 6,3 («karitane tides» 258, 6,5); /en/tides/nz-kaka-point 515, 6, 1,2 %, 4,7 («kaka point tides» 246, 4,6; «tides kaka point» 90; «low tide kaka point» 81; «catlins tides» 7, 7,7); /en/tides/nz-moeraki 109, 1, 0,9 %, 8,0 («moeraki tide times» 27, 7,8; «low tide moeraki» 24); /en/spots/nz-karitane 20, 4, 20 %, 7,8 («karitane fishing» 7, 8,7); /en/tides/nz-waikawa-catlins nueva («curio bay tides» 4 impresiones en otras páginas, posición ~50).",
+      "pr": [],
+      "paginas": [
+        "^/en/tides/nz-(karitane|kaka-point|moeraki|waikawa-catlins)$",
+        "^(/pt)?/mareas/nz-waikawa-catlins$",
+        "^/en/spots/nz-karitane$"
+      ]
     }
   ]
 }

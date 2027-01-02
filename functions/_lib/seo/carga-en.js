@@ -14,6 +14,7 @@ import { eventosDePuerto } from "../nz/mareas-linz.js";
 import { reservasCercanas } from "../nz/reservas-doc.js";
 import { spotsNZ, mareasDiasNZ, mareasSemanaNZ, mesNZ } from "./paginas-en.js";
 import { ratosPescaHoyNZ, reglasRatos, especiesTeaserNZ } from "./pesca-hoy-nz.js";
+import { SPOTS_BAJAMAR_PAUA, conPauaNZ, esPaua } from "./paua-nz.js";
 
 // Todos los spots (las páginas /en/ solo enseñan los de NZ: spotsNZ).
 export { SPOTS };
@@ -83,4 +84,28 @@ export function pescaDeMareaNZ(spot, eventos, spotPrev, especiesDatos, ahora = D
   } catch {
     return null;
   }
+}
+
+// Ficha de pāua (2027-01-02, medida especie-nz-paua): las mareas de hoy de
+// LINZ de SPOTS_BAJAMAR_PAUA (misma tabla que /en/tides) y los bloques de
+// paua-nz.js. Otras especies: el HTML tal cual. Nunca rompe la página.
+export async function conFichaPauaNZ(html, context, e, idioma = "en", ahora = Date.now()) {
+  if (!esPaua(e)) return html;
+  let lugares = [];
+  try {
+    const linz = await cargarDatosLinz(context.env, context.request.url, ahora);
+    if (linz.catalogo) {
+      lugares = SPOTS_BAJAMAR_PAUA.map(spotNZ).filter(Boolean).map((s) => {
+        try {
+          return { slug: s.slug, nombre: s.nombre, dias: mareasDiasNZ(eventosDePuerto(s.puerto_linz, linz.catalogo, linz.anios), ahora) };
+        } catch {
+          return null;
+        }
+      }).filter(Boolean);
+    }
+  } catch {
+    lugares = [];
+  }
+  const areas = Object.keys(e.presencia || {}).filter((a) => e.presencia[a]?.meses?.length);
+  return conPauaNZ(html, { idioma, lugares, areas: [...new Set([...areas, "nz_kaikoura"])] });
 }

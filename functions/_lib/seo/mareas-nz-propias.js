@@ -49,6 +49,56 @@ export const MAREAS_NZ_PROPIAS = {
     cerca: ["nz-manukau-heads", "nz-kawakawa-bay", "nz-half-moon-bay", "nz-muriwai"],
     spot: "nz-manukau-heads",
   },
+  // Otago (2027-01-02, medida mareas-nz-otago): «karitane tides» 258 impr.
+  // pos. 6,5 y 0 clics; «kaka point tides» 246, 4,6 (y «tides kaka point»,
+  // «low tide kaka point», «catlins tides»); «moeraki tide times» 27, 7,8
+  // (y «low tide moeraki …»); Waikawa, pueblo nuevo («curio bay tides»,
+  // «catlins tides»). 28 días hasta el 29/12.
+  "nz-karitane": {
+    busqueda: "karitane tides",
+    titulo: "Karitane Tides Today: High & Low Tide Times",
+    descripcion: "Karitane tides today: high and low tide times with heights and a 7-day tide table, from official LINZ predictions for Spit Wharf, Otago Harbour. Free.",
+    h1: "Karitane tide times today",
+    puerto: { id: "6496", nombre: "Spit Wharf", estandar: "Port Chalmers", difPleamar: -13, difBajamar: -24, mhws: 1.9, mhwn: 1.5, mlwn: 0.6, mlws: 0.3, propio: false, km: 16.4, rumbo: "south" },
+    estandarMhws: 2.1, estandarMlws: 0.2,
+    donde: "on the open coast north of Dunedin, at the mouth of the Waikouaiti River",
+    matiz: "Spit Wharf is just inside the entrance to Otago Harbour: on the open coast at Karitane the turn of the tide can come a little earlier or later than the times shown.",
+    cerca: ["nz-aramoana", "nz-moeraki", "nz-oamaru", "nz-kaka-point"],
+    spot: "nz-karitane",
+  },
+  "nz-kaka-point": {
+    busqueda: "kaka point tides",
+    titulo: "Kaka Point Tides Today (Catlins): High & Low Tide Times",
+    descripcion: "Kaka Point tides today in the Catlins: high and low tide times with heights and a 7-day table, from official LINZ predictions for Nugget Point. Free.",
+    h1: "Kaka Point (Catlins) tide times today",
+    puerto: { id: "6500", nombre: "Nugget Point", estandar: "Bluff", difPleamar: 54, difBajamar: 52, mhws: 2.5, mhwn: 2.1, mlwn: 0.9, mlws: 0.7, propio: false, km: 7.7, rumbo: "south" },
+    estandarMhws: 2.8, estandarMlws: 0.6,
+    donde: "on the Catlins coast of South Otago",
+    cerca: ["nz-waikawa-catlins", "nz-karitane", "nz-aramoana", "nz-bluff"],
+    spot: "nz-kaka-point",
+  },
+  "nz-moeraki": {
+    busqueda: "moeraki tide times",
+    titulo: "Moeraki Tide Times Today: High & Low Tides",
+    descripcion: "Moeraki tide times today: high and low tides with heights and a 7-day table, from the official LINZ tide port at Moeraki, North Otago. Free, no account.",
+    h1: "Moeraki tide times today",
+    puerto: { id: "6495", nombre: "Moeraki", estandar: "Timaru", difPleamar: -8, difBajamar: -7, mhws: 2, mhwn: 1.5, mlwn: 0.6, mlws: 0.2, propio: true },
+    estandarMhws: 2.5, estandarMlws: 0.4,
+    donde: "on the North Otago coast south of Oamaru",
+    cerca: ["nz-oamaru", "nz-karitane", "nz-aramoana", "nz-timaru"],
+    spot: "nz-moeraki",
+  },
+  "nz-waikawa-catlins": {
+    busqueda: "waikawa tides",
+    titulo: "Waikawa Tides Today: Catlins & Curio Bay Tide Times",
+    descripcion: "Waikawa tides today in the Catlins, near Curio Bay: high and low tide times with heights and a 7-day table, from the official LINZ port at Waikawa Harbour.",
+    h1: "Waikawa (Catlins) tide times today",
+    puerto: { id: "6501", nombre: "Waikawa Harbour", estandar: "Bluff", difPleamar: 70, difBajamar: 68, mhws: 2.3, mhwn: 1.9, mlwn: 0.7, mlws: 0.3, propio: true },
+    estandarMhws: 2.8, estandarMlws: 0.6,
+    donde: "on Waikawa Harbour in the Catlins, a few kilometres from Curio Bay",
+    cerca: ["nz-kaka-point", "nz-bluff", "nz-halfmoon-bay", "nz-riverton"],
+    spot: "nz-kaka-point",
+  },
 };
 
 export function mareaNZPropia(slug, hoy = new Date().toISOString().slice(0, 10)) {
@@ -84,7 +134,7 @@ export function textoMareaNZPropia(spot, p, lugares = []) {
   const rangoEst = m1(p.estandarMhws - p.estandarMlws);
   const origen = P.propio
     ? `LINZ publishes a tide port at ${n} itself, so the times on this page are predicted for ${n}, ${esc(p.donde)}.`
-    : `${n}, ${esc(p.donde)}, has no LINZ tide port of its own. The times on this page are for ${esc(P.nombre)}, the nearest LINZ secondary port, about ${esc(m1(P.km))} km ${esc(P.rumbo)} of the bay.`;
+    : `${n}, ${esc(p.donde)}, has no LINZ tide port of its own. The times on this page are for ${esc(P.nombre)}, the nearest LINZ secondary port, about ${esc(m1(P.km))} km ${esc(P.rumbo)} of ${n}.${p.matiz ? ` ${esc(p.matiz)}` : ""}`;
   const porLugar = new Map(lugares.map((l) => [l.slug, l]));
   const enlaces = p.cerca.map((s) => porLugar.get(s)).filter(Boolean)
     .map((l) => `<a href="/en/tides/${esc(l.slug)}">${esc(l.nombre)} tides</a> (${esc(km(l.km))} km)`);
