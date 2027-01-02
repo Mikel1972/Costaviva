@@ -15,6 +15,8 @@ import { horaLocalISO, zonaDeSpot } from "../../../assets/js/regiones.js";
 import { datosEspeciesDePais } from "../regiones-activas.js";
 import { calcularValorMarea, slugsConCamara } from "./valor-marea.js";
 import { CAMARAS_EXTERNAS, CONDICIONES } from "../../../assets/js/camaras-externas.js";
+// Color del agua de las cámaras: solo con el interruptor (agua-camaras.js).
+import { turbidezDeUsuario } from "../../../assets/js/agua-camaras.js";
 
 // Las páginas públicas en español son las de España y Portugal: solo sus
 // spots y sus especies. Nueva Zelanda (activa desde el 2026-10-11) tiene las
@@ -56,7 +58,7 @@ export async function cargarSerieSpot(context, spot) {
       ahoraISO,
       tipoFondoEntrada: tipoFondo?.spots?.[spot.slug] || null,
       batimetria: profundidad?.spots?.[spot.slug] || null,
-      turbidez: prevision?.turbidez?.[spot.slug]?.etiqueta || null,
+      turbidez: turbidezDeUsuario(prevision?.turbidez)[spot.slug]?.etiqueta || null,
       caudalRio: rio?.caudal?.categoria || null,
     };
   }
@@ -86,10 +88,10 @@ export async function datosPaginaSpot(context, spot) {
     mes: Number(ahoraISO.slice(5, 7)),
     // Línea «💧 Agua hoy» (agua-hoy.js): la turbidez del spot que ya trae
     // /prevision y la fecha local del spot para ver si es de hoy o de ayer.
-    turbidez: prevision?.turbidez?.[spot.slug] || null,
+    turbidez: turbidezDeUsuario(prevision?.turbidez)[spot.slug] || null,
     hoy: ahoraISO.slice(0, 10),
     // Sin lectura de hoy: el spot más cercano con lectura vigente (agua-hoy.js).
-    aguaAlt: aguaCercana(spot, SPOTS, prevision?.turbidez, ahoraISO.slice(0, 10)),
+    aguaAlt: aguaCercana(spot, SPOTS, turbidezDeUsuario(prevision?.turbidez), ahoraISO.slice(0, 10)),
     mejorHora,
     solLuna: solYLunaHoy(spot.lat, spot.lon, zonaDeSpot(spot)),
     completa: !!(cond && indice),
@@ -126,7 +128,7 @@ export function valorMareaDe(spotPrev, prevision, cargado, ahora = new Date()) {
   const rio = rioDeSpot(spotPrev.slug, prevision?.caudales);
   return calcularValorMarea({
     spot: spotPrev, todos, especiesDatos, horas, tipoFondo, profundidad,
-    turbidez: prevision?.turbidez?.[spotPrev.slug]?.etiqueta || null, caudalRio: rio?.caudal?.categoria || null,
+    turbidez: turbidezDeUsuario(prevision?.turbidez)[spotPrev.slug]?.etiqueta || null, caudalRio: rio?.caudal?.categoria || null,
     conCamara: slugsConCamara(WEBCAMS, prevision?.camaras, CAMARAS_EXTERNAS.filter((c) => (CONDICIONES[c.condiciones]?.modos_permitidos || []).includes("enlace"))),
     ahora,
   });

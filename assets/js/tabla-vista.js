@@ -38,6 +38,7 @@ import { montarDesplazamientoHorizontal } from "./desplazamiento-horizontal.js";
 import { camarasExternasVisibles, htmlCamarasTerceros, htmlCamarasWindy, esCamaraWindy } from "./camaras-externas.js";
 import { REGIONES_ZONAS, regionZonasDe, zonasCercaDe } from "./zonas-sin-pesca.js";
 import { URL_FG } from "./fuentes-url.js";
+import { turbidezDeUsuario } from "./agua-camaras.js";
 import { pescaEn, premiumEn } from "./plan.js";
 import { paisDeRegion, regionPorCoordenadas } from "./regiones.js";
 
@@ -109,7 +110,8 @@ async function cargarPrevision(region = null) {
   return d.spots.filter((s) => !s.error && Number.isFinite(s.lat) && Number.isFinite(s.lon)).map((s) => ({
     id: s.slug, slug: s.slug, tipo: "spot", nombre: s.nombre, lat: s.lat, lon: s.lon,
     zona: s.zona || null, zonaOleaje: s.zonaOleaje || null, oleajeCamara: s.oleajeCamara || null,
-    turbidez: d.turbidez?.[s.slug]?.etiqueta || null, turbidezDato: d.turbidez?.[s.slug] || null,
+    // Color del agua de la cámara: solo con el interruptor (agua-camaras.js).
+    turbidez: turbidezDeUsuario(d.turbidez)[s.slug]?.etiqueta || null, turbidezDato: turbidezDeUsuario(d.turbidez)[s.slug] || null,
     coefHoy: Number.isFinite(s.marea?.coeficiente) ? s.marea.coeficiente : null,
     pais: s.pais || null, region: s.region || null,
     camaraVivo: T.camaraEnVivo(s.slug, d.camaras || {}),

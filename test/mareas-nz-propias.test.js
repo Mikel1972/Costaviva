@@ -35,8 +35,9 @@ const pagina = (slug, d = dias) => {
 };
 
 test("solo Kawakawa Bay y Clarks Beach, desde el 1/1", () => {
-  // Otago desde el 2/1 (medida mareas-nz-otago, test/paua-nz.test.js).
-  assert.deepEqual(Object.keys(MAREAS_NZ_PROPIAS).sort(), ["nz-clarks-beach", "nz-kaka-point", "nz-karitane", "nz-kawakawa-bay", "nz-moeraki", "nz-waikawa-catlins"]);
+  // Otago desde el 2/1 (medida mareas-nz-otago, test/paua-nz.test.js);
+  // Auckland, Northland y Tasman desde el 2/1 (medida mareas-nz-auckland-tasman).
+  assert.deepEqual(Object.keys(MAREAS_NZ_PROPIAS).sort(), ["nz-clarks-beach", "nz-gulf-harbour", "nz-half-moon-bay", "nz-kaiteriteri", "nz-kaka-point", "nz-karitane", "nz-kawakawa-bay", "nz-matiatia", "nz-moeraki", "nz-tutukaka", "nz-waikawa-catlins"]);
   assert.equal(mareaNZPropia("nz-kawakawa-bay", "2026-12-31"), null);
   assert.ok(mareaNZPropia("nz-kawakawa-bay", DESDE_MAREAS_NZ_PROPIAS));
   assert.equal(mareaNZPropia("nz-waihi-beach", "2027-01-01"), null);
@@ -95,7 +96,8 @@ test("texto: puerto, diferencias y alturas iguales a las del catálogo de LINZ",
     }
     const html = pagina(slug);
     const t = des(html.slice(html.indexOf('id="t-sobre"'), html.indexOf("</section>", html.indexOf('id="t-sobre"'))).replace(/<[^>]+>/g, ""));
-    assert.match(t, new RegExp(`about ${Math.abs(p.puerto.difPleamar)} minutes ${p.puerto.difPleamar < 0 ? "earlier" : "later"} than at ${p.puerto.estandar}`));
+    const dp = p.puerto.difPleamar;
+    assert.match(t, dp === 0 ? new RegExp(`high tide is at the same time as at ${p.puerto.estandar}`) : new RegExp(`about ${Math.abs(dp)} minutes? ${dp < 0 ? "earlier" : "later"} than at ${p.puerto.estandar}`));
     assert.match(t, new RegExp(`about ${p.puerto.mhws} m above chart datum`));
   }
 });
@@ -132,4 +134,10 @@ test("medida mareas-nz-kawakawa-clarks apuntada", () => {
   assert.ok(m.base && m.metrica && m.hasta);
   for (const r of ["/en/tides/nz-kawakawa-bay", "/en/tides/nz-clarks-beach", "/en/spots/nz-manukau-heads"]) assert.ok(m.paginas.some((p) => new RegExp(p).test(r)), r);
   assert.ok(!m.paginas.some((p) => new RegExp(p).test("/en/tides/nz-waihi-beach")));
+});
+
+test("medida mareas-nz-auckland-tasman apuntada", () => {
+  const m = JSON.parse(leer("datos-robots/seo/medidas.json")).medidas.find((x) => x.id === "mareas-nz-auckland-tasman");
+  assert.ok(m && m.base && m.metrica && m.hasta);
+  for (const s of ["matiatia", "tutukaka", "kaiteriteri", "gulf-harbour", "half-moon-bay"]) assert.ok(m.paginas.some((p) => new RegExp(p).test(`/en/tides/nz-${s}`)), s);
 });

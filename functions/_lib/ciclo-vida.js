@@ -40,6 +40,8 @@ import { ORIGEN, sugerirSpot } from "./spot-gratis.js";
 import { enlaceActivarMarBueno } from "./mar-bueno-si.js";
 import { TOKEN_RE as TOKEN_MAR_BUENO_RE } from "./mar-bueno.js";
 import { tablaZona } from "./precios.js";
+// «agua turbia» = el color del agua de las cámaras: solo con su interruptor.
+import { AGUA_CAMARAS_VISIBLE } from "../../assets/js/agua-camaras.js";
 import { regionPorCoordenadas, zonaPorCoordenadas, zonaDeSpot, ZONA_POR_DEFECTO } from "../../assets/js/regiones.js";
 
 export const MARCA = "ciclo_vida"; // app_metadata.ciclo_vida = { d1, d7, diario: [..], diario_aviso }
@@ -282,7 +284,7 @@ export const T = {
       puntos: (spot, camara) => [
         `- El índice de pesca y la ventana de actividad por horas${spot ? ` en ${spot} y` : ""} en todos tus spots.`,
         "- La previsión de los 7 días, para elegir el mejor día de la semana.",
-        `- Las webcams${camara && spot ? `, también la de ${spot},` : ""} y las capas del mar: agua turbia, clorofila, temperatura, frentes, corrientes y batimetría.`,
+        `- Las webcams${camara && spot ? `, también la de ${spot},` : ""} y las capas del mar: ${AGUA_CAMARAS_VISIBLE ? "agua turbia, " : ""}clorofila, temperatura, frentes, corrientes y batimetría.`,
         "- La alarma SOS y la identificación de capturas por foto.",
       ],
       precios: (p, zona) => [
@@ -321,7 +323,7 @@ export const T = {
       puntos: (spot, camara) => [
         `- The hourly fishing score and activity window${spot ? ` at ${spot} and` : ""} at every spot.`,
         "- The 7-day forecast, to pick the best day of the week.",
-        `- Webcams${camara && spot ? `, including the one at ${spot},` : ""} and the sea layers: murky water, chlorophyll, temperature, fronts, currents and bathymetry.`,
+        `- Webcams${camara && spot ? `, including the one at ${spot},` : ""} and the sea layers: ${AGUA_CAMARAS_VISIBLE ? "murky water, " : ""}chlorophyll, temperature, fronts, currents and bathymetry.`,
         "- The SOS alarm and catch identification by photo.",
       ],
       precios: (p, zona) => [
@@ -360,7 +362,7 @@ export const T = {
       puntos: (spot, camara) => [
         `- O índice de pesca e a janela de atividade por horas${spot ? ` em ${spot} e` : ""} em todos os seus pesqueiros.`,
         "- A previsão a 7 dias, para escolher o melhor dia da semana.",
-        `- As webcams${camara && spot ? `, também a de ${spot},` : ""} e as camadas do mar: água turva, clorofila, temperatura, frentes, correntes e batimetria.`,
+        `- As webcams${camara && spot ? `, também a de ${spot},` : ""} e as camadas do mar: ${AGUA_CAMARAS_VISIBLE ? "água turva, " : ""}clorofila, temperatura, frentes, correntes e batimetria.`,
         "- O alarme SOS e a identificação de capturas por foto.",
       ],
       precios: (p, zona) => [

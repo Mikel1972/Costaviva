@@ -39,6 +39,7 @@ import { rioDeSpot } from "./_lib/seo/datos.js";
 import { spotGratisActivo } from "./_lib/spot-gratis.js";
 import { cargadorPorDefecto } from "./avisar-finde.js";
 import { isoLocal } from "../assets/js/regiones.js";
+import { turbidezDeUsuario } from "../assets/js/agua-camaras.js";
 import {
   MARCA, CAMPANA, elegirCandidatos, elegirSpotDato, diasResumen, consultasDato, resumenDato, emailDatoSpot,
 } from "./_lib/dato-spot.js";
@@ -169,7 +170,7 @@ export async function ejecutarDatoSpot({
         return resumenDato({
           spot: s, spotPrev, marino, tiempo, especiesDatos, especie: eleccion.especie, dias: diasResumen(s, ahora), idioma,
           opciones: {
-            turbidez: s.propio ? null : prevision?.turbidez?.[s.slug]?.etiqueta || null, caudalRio: rio?.caudal?.categoria || null,
+            turbidez: s.propio ? null : turbidezDeUsuario(prevision?.turbidez)[s.slug]?.etiqueta || null, caudalRio: rio?.caudal?.categoria || null,
             tipoFondoEntrada: s.propio ? null : tipoFondo?.spots?.[s.slug] || null, batimetria: s.propio ? null : profundidad?.spots?.[s.slug] || null,
           },
         });
