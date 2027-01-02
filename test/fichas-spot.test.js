@@ -11,6 +11,7 @@ import { solYLunaHoy, bloqueSolLuna, textoSolLuna } from "../functions/_lib/seo/
 import { mejorHoraDelDia, bloqueMejorHora } from "../functions/_lib/seo/mejor-hora.js";
 import { contextoIndiceSpot } from "../functions/_lib/seo/indice-hoy.js";
 import { lineaAguaHoy, aguaCercana } from "../functions/_lib/seo/agua-hoy.js";
+import { AGUA_CAMARAS_VISIBLE } from "../assets/js/agua-camaras.js";
 import { SPOTS } from "../functions/prevision.js";
 import { spotsIberia } from "../functions/_lib/seo/paginas-ib.js";
 import { spotsNZ } from "../functions/_lib/seo/paginas-en.js";
@@ -111,13 +112,15 @@ test("agua hoy: nunca desaparece con alternativa (temporal o cámara más cercan
   const turb = { bakio: { etiqueta: "no turbia", actualizado: "2026-11-20", lecturas: 40, percentil: 0.5 }, mundaka: { etiqueta: "turbia", actualizado: HOY, lecturas: 40, percentil: 0.5 } };
   const altB = aguaCercana(spot("bakio"), SPOTS, turb, HOY);
   assert.equal(altB.tieneLecturas, true);
-  assert.match(lineaAguaHoy(turb.bakio, HOY, "es", altB), /temporalmente no disponible/);
-  assert.match(lineaAguaHoy(turb.bakio, HOY, "en", altB), /temporarily unavailable/);
+  assert.match(lineaAguaHoy(turb.bakio, HOY, "es", altB, true), /temporalmente no disponible/);
+  assert.match(lineaAguaHoy(turb.bakio, HOY, "en", altB, true), /temporarily unavailable/);
   const altL = aguaCercana(spot("lekeitio"), SPOTS, turb, HOY);
   assert.equal(altL.cercana.slug, "mundaka");
-  assert.match(lineaAguaHoy(undefined, HOY, "pt", altL), /a mais próxima com leitura de hoje está em <a href="\/pt\/spots\/mundaka">Mundaka<\/a> \(\d+(,\d)? km\)/);
-  assert.match(lineaAguaHoy(undefined, HOY, "es", aguaCercana(spot("lekeitio"), SPOTS, {}, HOY)), /no hay ninguna cerca con lectura/);
+  assert.match(lineaAguaHoy(undefined, HOY, "pt", altL, true), /a mais próxima com leitura de hoje está em <a href="\/pt\/spots\/mundaka">Mundaka<\/a> \(\d+(,\d)? km\)/);
+  assert.match(lineaAguaHoy(undefined, HOY, "es", aguaCercana(spot("lekeitio"), SPOTS, {}, HOY), true), /no hay ninguna cerca con lectura/);
   assert.equal(lineaAguaHoy(undefined, HOY, "es"), "", "sin alternativa, como antes");
+  // Interruptor apagado (agua-camaras.js, 2027-01-02): ni «no disponible».
+  if (!AGUA_CAMARAS_VISIBLE) assert.equal(lineaAguaHoy(turb.bakio, HOY, "es", altB), "");
 });
 
 test("mejor hora: misma puntuación y especie que VA.indiceSpot hora a hora", async () => {

@@ -14,6 +14,7 @@ import { chromium } from "playwright";
 import { readFileSync } from "node:fs";
 import { prepararContexto, abrir, ORIGEN, RAIZ } from "./web.mjs";
 import { revisarAccesibilidad, avisarContraste } from "./accesibilidad.mjs";
+import { AGUA_CAMARAS_VISIBLE } from "../../assets/js/agua-camaras.js";
 
 const SUPABASE = "https://imncbmizxkorotpeisic.supabase.co";
 const MOVIL = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
@@ -169,14 +170,17 @@ test("móvil: /tabla lista sitios cercanos (todos iguales, «📷 cámara en viv
   const ahora = await pagina.evaluate(() => {
     const i = [...document.querySelectorAll("#detalleTabla thead tr.hh th")].findIndex((th) => th.classList.contains("ahora"));
     const fila = (re) => [...document.querySelectorAll("#detalleTabla tbody tr")].find((tr) => re.test(tr.querySelector("th").textContent));
-    const celda = (re) => { const td = fila(re).children[i]; return { texto: td.textContent, clase: td.className }; };
+    const celda = (re) => { const tr = fila(re); if (!tr) return null; const td = tr.children[i]; return { texto: td.textContent, clase: td.className }; };
     return { clorofila: celda(/^Clorofila/), normal: celda(/^Agua vs normal/), camara: celda(/^Agua \(cámara\)/), periodo: celda(/^Periodo/) };
   });
   assert.equal(ahora.clorofila.texto, "0,50");
   assert.match(ahora.clorofila.clase, /\bs2\b/);
   assert.match(ahora.normal.texto, /🔥\+1,5/);
   assert.match(ahora.normal.clase, /\bmalo\b/);
-  assert.match(ahora.camara.texto, /más clara/);
+  // «Agua (cámara)», solo con el interruptor de assets/js/agua-camaras.js
+  // (apagado el 2027-01-02: la lectura no es fiable), aunque /prevision la traiga.
+  if (AGUA_CAMARAS_VISIBLE) assert.match(ahora.camara.texto, /más clara/);
+  else assert.equal(ahora.camara, null, "con el interruptor apagado no hay fila «Agua (cámara)»");
   assert.match(ahora.periodo.clase, /\bs[123]\b/, "el periodo también lleva color");
   // Color continuo (2026-12-09): desde ahora, cada casilla con color lleva su
   // degradado (sale de los tokens con color-mix); el pasado, liso.

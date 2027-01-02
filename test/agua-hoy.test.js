@@ -8,6 +8,7 @@ import { lecturaVigente, textoAguaHoy, lineaAguaHoy } from "../functions/_lib/se
 import { clasificarTurbidez, SPOTS } from "../functions/prevision.js";
 import { paginaSpot } from "../functions/_lib/seo/paginas.js";
 import { IB } from "../functions/_lib/seo/paginas-ib.js";
+import { AGUA_CAMARAS_VISIBLE } from "../assets/js/agua-camaras.js";
 
 const especies = JSON.parse(readFileSync(new URL("../assets/datos/especies.json", import.meta.url), "utf8"));
 const HOY = "2026-12-02";
@@ -72,6 +73,14 @@ test("ficha de spot: la línea va en «Condiciones de hoy», no en título, desc
   const turbidez = { etiqueta: "no turbia", actualizado: HOY, lecturas: 65, percentil: 0.95 };
   const con = paginaSpot(spot, SPOTS, { ...base, turbidez });
   const sin = paginaSpot(spot, SPOTS, { ...base, turbidez: { ...turbidez, actualizado: "2026-11-29" } });
+  if (!AGUA_CAMARAS_VISIBLE) {
+    // Interruptor apagado (assets/js/agua-camaras.js, 2027-01-02): la línea
+    // no sale en ningún idioma, ni con lectura de hoy.
+    for (const h of [con.html, ...["en", "pt"].map((l) => IB[l].paginaSpot(spot, SPOTS, { ...base, turbidez, spotPrev: null }).html)]) {
+      assert.doesNotMatch(h, /agua-hoy|💧 Agua hoy|💧 Water today|💧 Água hoje/);
+    }
+    return;
+  }
   assert.match(con.html, /<section class="tarjeta hoy"[^>]*>[\s\S]*?<p class="agua-hoy"><strong>💧 Agua hoy: más clara de lo normal[\s\S]*?<\/section>/);
   assert.doesNotMatch(sin.html, /agua-hoy/);
   // Mismo título, descripción y h1 con y sin la línea (medidas de SEO en curso).

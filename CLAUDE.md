@@ -5540,7 +5540,7 @@ si el spot no tiene (la más cercana con distancia) y frase de abrigo
 
 **Nunca esconder un bloque** (regla de Mikel): sin datos de hoy,
 «Temporalmente no disponible» (en/pt igual); sin especies este mes, en qué
-mes vuelven y cuáles; «💧 Agua hoy» ya no desaparece: `lineaAguaHoy(…, alt)`
+mes vuelven y cuáles; «💧 Agua hoy» (apagada desde el 2/1/2027, ver «Color del agua de las cámaras: apagado») ya no desaparecía: `lineaAguaHoy(…, alt)`
 con `aguaCercana` dice «temporalmente no disponible» si la cámara no ha leído
 hoy ni ayer, o la cámara más cercana con lectura si el spot no tiene.
 Medida `fichas-spot-valor-propio`. Test `test/fichas-spot.test.js`.
@@ -9635,7 +9635,7 @@ para mí»). Nunca se cita ni se nombra a quien lo escribió.
   turbidez. Mismo flujo con veto de 12 h.
 - Test: `test/turbidez-visibilidad.test.js`.
 - **Parado desde el 2027-01-02** (Mikel vetó #1213): la lectura no es fiable; ver «Guarda de frescura y plausibilidad de los reels de datos».
-- **Línea «💧 Agua hoy» en las fichas públicas** (propuesta
+- **Línea «💧 Agua hoy» en las fichas públicas** (APAGADA desde el 2/1/2027, `AGUA_CAMARAS_VISIBLE`; propuesta
   `costaviva-visibilidad-visible`, aceptada por Mikel el 2026-12-02):
   `functions/_lib/seo/agua-hoy.js` (puro, `test/agua-hoy.test.js`), dentro
   del bloque «Condiciones de hoy» de `/spots/<slug>`, `/en/spots/<slug>` y
@@ -10741,9 +10741,44 @@ Crédito en pantalla: «Datos: Copernicus Marine Service (E.U.)».
   sale nunca, ni forzado, y `frescuraAlPublicar` la rechaza sin
   `validadaDosFuentes`. Además quita las cámaras sin señal o congeladas
   (`camaras` de `/prevision`) y el texto lleva la fecha real de la lectura.
-  **La línea «💧 Agua» de la app y «💧 Agua hoy» de las fichas usan la misma
-  lectura y siguen encendidas**: pendiente de decidir con Mikel (no se quitan
-  funciones de la app sin decírselo).
+  La línea «💧 Agua» de la app y «💧 Agua hoy» de las fichas usaban la misma
+  lectura: **apagadas el 2/1/2027** (Mikel), ver «Color del agua de las
+  cámaras: apagado».
+
+## Color del agua de las cámaras: apagado (2027-01-02, Mikel, tras la auditoría de #1226)
+
+Interruptor único `AGUA_CAMARAS_VISIBLE` en `assets/js/agua-camaras.js` (hoy
+`false`) + `turbidezDeUsuario(mapa)` (apagado, `{}`). Motivo: ver #1213 arriba
+(Mundaka congelada desde el 25/10 y se seguía guardando, saturación media del
+65 % de abajo de un fotograma, ruido ≈ todo el rango, contradijo el temporal).
+Toda la turbidez que veía un usuario salía de esa lectura (no hay turbidez de
+satélite ni de ríos en la app; los avisos de «agua dulce del río» y la
+clorofila «posible floración, agua turbia» son otras fuentes y siguen).
+
+- **Apagado**: «💧 Agua» del globo/panel del spot (`index.html`: `TURBIDEZ`
+  solo se llena con `window.AguaCamaras.AGUA_CAMARAS_VISIBLE === true`, y
+  `lineaTurbidezHtml` devuelve ""); «💧 Agua hoy» de `/spots`, `/en/spots`,
+  `/pt/spots` (`lineaAguaHoy`, ni «temporalmente no disponible»); la fila
+  «Agua (cámara)» de /tabla y de la lista, y su predicción (`VARIABLES`,
+  `CAMPOS_LISTA`, `FILAS_SIMULADAS` de `tabla.js`); el índice de pesca deja de
+  usarla (app, /tabla, planificador, fichas, mareas, emails de finde y dato del
+  spot: todos pasan por `turbidezDeUsuario`, así no sale «agua clara/turbia» en
+  el porqué); «agua turbia» de los emails de ciclo de vida y novedades 2027
+  (detrás del interruptor). Textos de publicidad quitados a mano (vuelven a
+  mano): `login.f_condiciones`, `empieza.f2`, `prec.premium_incluye`,
+  `guia.mod_submarina_1.texto` (es/en/pt) y `clubes.html`. El reel de
+  visibilidad ya estaba parado.
+- **Sigue recogiendo**: `turbidez.yml` (`medir-turbidez.mjs` →
+  `turbidez_historico`), `/prevision` sigue sirviendo `turbidez` (vigía de
+  frescura, aprendizaje, simulaciones de claridad, series) y la línea de tiempo
+  del admin la enseña. Nada de eso lo ve un usuario.
+- **Volver a encenderla**: cuando el CAD valide una métrica nueva, `true` en
+  `agua-camaras.js` y devolver los textos de publicidad.
+- Test `test/agua-camaras.test.js` (tests.yml): con el interruptor apagado
+  falla si vuelve cualquiera de esas superficies o si un fichero de
+  `functions/` o `assets/js/` lee `….turbidez` de /prevision sin
+  `turbidezDeUsuario`. `test/navegador/tabla.test.mjs` comprueba que no hay
+  fila «Agua (cámara)» aunque /prevision la traiga.
 
 ## Robot de reels de datos: borradores sin IA que aprenden de las métricas (2026-12-12)
 

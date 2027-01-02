@@ -28,6 +28,8 @@
 // (reacciones en los grupos), escamas (ESCAMAS_ACTIVO), spot (spot gratis).
 
 import { ORIGEN } from "./spot-gratis.js";
+// «agua turbia» = el color del agua de las cámaras: solo con su interruptor.
+import { AGUA_CAMARAS_VISIBLE } from "../../assets/js/agua-camaras.js";
 import { esAdmin, pagando, BAJAS, idiomaNovedades } from "./novedades.js";
 
 export const ID_2027 = "2027-01";
@@ -83,7 +85,7 @@ const T = {
       spots: "- El índice de pesca y la ventana de actividad por horas en todos los spots y en tus ubicaciones.",
       voyAPor: "- 🎯 «Hoy voy a por…» completo: todos los spots cercanos con su mejor hora, cebos y técnica.",
       dias: "- La previsión de 7 días.",
-      camaras: "- Las webcams y las capas del mar (agua turbia, temperatura, clorofila, frentes, corrientes y batimetría).",
+      camaras: `- Las webcams y las capas del mar (${AGUA_CAMARAS_VISIBLE ? "agua turbia, " : ""}temperatura, clorofila, frentes, corrientes y batimetría).`,
       foto: "- La identificación de capturas por foto y la alarma SOS.",
     },
     novedadesPremium: "# 🆕 Y además, en tu cuenta",
@@ -120,7 +122,7 @@ const T = {
       spots: "- The hourly fishing index and activity window for every spot and for your own locations.",
       voyAPor: "- 🎯 The full “Today I'm after…”: every nearby spot with its best hour, baits and technique.",
       dias: "- The 7-day forecast.",
-      camaras: "- Webcams and sea layers (murky water, temperature, chlorophyll, fronts, currents and bathymetry).",
+      camaras: `- Webcams and sea layers (${AGUA_CAMARAS_VISIBLE ? "murky water, " : ""}temperature, chlorophyll, fronts, currents and bathymetry).`,
       foto: "- Catch identification by photo and the SOS alarm.",
     },
     novedadesPremium: "# 🆕 Also in your account",
@@ -157,7 +159,7 @@ const T = {
       spots: "- O índice de pesca e a janela de atividade por horas em todos os pesqueiros e nas suas localizações.",
       voyAPor: "- 🎯 «Hoje vou ao…» completo: todos os pesqueiros próximos com a melhor hora, iscos e técnica.",
       dias: "- A previsão a 7 dias.",
-      camaras: "- As webcams e as camadas do mar (água turva, temperatura, clorofila, frentes, correntes e batimetria).",
+      camaras: `- As webcams e as camadas do mar (${AGUA_CAMARAS_VISIBLE ? "água turva, " : ""}temperatura, clorofila, frentes, correntes e batimetria).`,
       foto: "- A identificação de capturas por foto e o alarme SOS.",
     },
     novedadesPremium: "# 🆕 E ainda, na sua conta",

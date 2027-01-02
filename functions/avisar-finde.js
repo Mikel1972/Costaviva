@@ -27,6 +27,7 @@ import { enviarEmail } from "./_lib/email.js";
 import { fetchConTiempo } from "./_lib/fetch-con-tiempo.js";
 import { SPOTS } from "./prevision.js";
 import { zonaDeSpot } from "../assets/js/regiones.js";
+import { turbidezDeUsuario } from "../assets/js/agua-camaras.js";
 import { datosEspeciesDePais } from "./_lib/regiones-activas.js";
 import { rioDeSpot } from "./_lib/seo/datos.js";
 import {
@@ -142,7 +143,7 @@ export async function ejecutarAvisoFinde({ env, ahora = Date.now(), origen = "ht
         const rio = rioDeSpot(p.spot.slug, prev?.caudales);
         const res = resumenFinde({
           spot: p.spot, spotPrev, marino, tiempo, especiesDatos, conPesca: p.conPesca, semana: p.semana,
-          turbidez: prev?.turbidez?.[p.spot.slug]?.etiqueta || null, caudalRio: rio?.caudal?.categoria || null,
+          turbidez: turbidezDeUsuario(prev?.turbidez)[p.spot.slug]?.etiqueta || null, caudalRio: rio?.caudal?.categoria || null,
           tipoFondoEntrada: tipoFondo?.spots?.[p.spot.slug] || null, batimetria: profundidad?.spots?.[p.spot.slug] || null,
         });
         return res ? { res, especiesDatos } : null;
