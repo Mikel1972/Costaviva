@@ -1,0 +1,23 @@
+name: Sonda temporal del nucleo privado
+on:
+  push:
+    branches: [claude/sonda-nucleo]
+permissions:
+  contents: read
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Acceso de los tokens al nucleo y a comun
+        env:
+          T1: ${{ secrets.APRENDIZAJE_TOKEN }}
+          T2: ${{ secrets.NUCLEO_TOKEN }}
+        run: |
+          for n in T1 T2; do v="${!n}"; [ -z "$v" ] && { echo "$n vacio"; continue; }
+            for r in costaviva-nucleo comun; do
+              if git ls-remote "https://x-access-token:${v}@github.com/Mikel1972/$r.git" >/dev/null 2>&1; then echo "$n lee $r"; else echo "$n NO lee $r"; fi
+            done
+            code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $v" https://api.github.com/repos/Mikel1972/costaviva-nucleo); echo "$n api nucleo $code"
+            curl -s -I -H "Authorization: Bearer $v" https://api.github.com/user | grep -i "x-oauth-scopes\|github-authentication-token-expiration" || echo "$n sin x-oauth-scopes (fine-grained?)"
+          done
